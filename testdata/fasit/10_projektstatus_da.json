@@ -1,0 +1,105 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/10_projektstatus_da.pptx",
+  "format": "pptx",
+  "language": "da",
+  "split": "tune",
+  "description": "Dansk statuspresentasjon med talenotater, roller med kolon og regioner.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Mette Lykke Sørensen",
+      "count": 2,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Frederik Holm Kjær",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Lærke Bach",
+      "count": 1,
+      "required": true,
+      "note": "I talenotat"
+    },
+    {
+      "category": "person_name",
+      "text": "Asger Thorsen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Asger",
+      "count": 1,
+      "required": false,
+      "note": "Fornavn alene i talenotat"
+    },
+    {
+      "category": "person_name",
+      "text": "Nadia Petersen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Kasper Bo Madsen",
+      "count": 1,
+      "required": true,
+      "note": "Tvetydig mellomnavn"
+    },
+    {
+      "category": "person_name",
+      "text": "Ida Marie Kristensen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "lærke.bach@firma.example",
+      "count": 1,
+      "required": true,
+      "note": "Ikke-ASCII lokaldel"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "STATUS OG RISICI",
+      "must_not_be": "person_name",
+      "reason": "Overskrift"
+    },
+    {
+      "text": "Data Warehouse",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Delta Lake",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Azure DevOps",
+      "must_not_be": "person_name",
+      "reason": "Produkt"
+    },
+    {
+      "text": "Nordjylland",
+      "must_not_be": "person_name",
+      "reason": "Region"
+    },
+    {
+      "text": "Sønderjylland",
+      "must_not_be": "person_name",
+      "reason": "Region"
+    },
+    {
+      "text": "Random Forest",
+      "must_not_be": "person_name",
+      "reason": "Algoritme"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/12_ressursplan.xlsx",
+  "format": "xlsx",
+  "language": "nb",
+  "split": "tune",
+  "description": "Ressursplan i regneark: navn i konsulentkolonnen, teknologier og steder i andre kolonner.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Marius Dahle",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Hope Nwosu",
+      "count": 1,
+      "required": true,
+      "note": "Fornavn som også er ord"
+    },
+    {
+      "category": "person_name",
+      "text": "Lindqvist, Petra",
+      "count": 1,
+      "required": true,
+      "note": "Etternavn, fornavn"
+    },
+    {
+      "category": "person_name",
+      "text": "Wojciech Nowak",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Thi Mai Pham",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Mark Olsen",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Delta Lake",
+      "must_not_be": "person_name",
+      "reason": "Teknologi i kompetansekolonne"
+    },
+    {
+      "text": "Apache Spark",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Random Forest",
+      "must_not_be": "person_name",
+      "reason": "Algoritme"
+    },
+    {
+      "text": "Robot Framework",
+      "must_not_be": "person_name",
+      "reason": "Verktøy"
+    },
+    {
+      "text": "Prince Two",
+      "must_not_be": "person_name",
+      "reason": "Metode"
+    },
+    {
+      "text": "Silicon Valley",
+      "must_not_be": "person_name",
+      "reason": "Sted"
+    },
+    {
+      "text": "Azure Data Factory",
+      "must_not_be": "person_name",
+      "reason": "Tjeneste"
+    },
+    {
+      "text": "Great Expectations",
+      "must_not_be": "person_name",
+      "reason": "Verktøy"
+    },
+    {
+      "text": "Trondheim",
+      "must_not_be": "person_name",
+      "reason": "Sted"
+    },
+    {
+      "text": "Göteborg",
+      "must_not_be": "person_name",
+      "reason": "Sted"
+    }
+  ]
+}

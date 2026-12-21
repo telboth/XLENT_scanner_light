@@ -1,0 +1,37 @@
+From: Torunn Vatne <torunn.vatne@drift.example>
+To: Kevin O'Brien <kevin.obrien@vendor.example>
+Cc: =?utf-8?q?J=C3=B8rgen?= Hauge <jorgen.hauge@drift.example>
+Subject: RE: Incident i Delta Lake-jobben
+Date: Tue, 10 Mar 2026 08:30:00 +0100
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hi Kevin,
+
+The nightly job failed again. Root Cause Analysis points to Schema Evolution =
+in the
+Bronze Layer. J=C3=B8rgen restarted the job at 06:15. Could Aisha Rahman from=
+ your team
+look at the Spark Structured Streaming checkpoint?
+
+We also see warnings from Azure Key Vault. NB: Siv Moe i sikkerhetsteamet ba =
+om at
+ingen n=C3=B8kler sendes p=C3=A5 e-post.
+
+DEN STORE FEILEN i mars skyldtes samme problem.
+
+Best regards,
+Torunn Vatne
+Driftsleder
+
+-----Original Message-----
+From: Kevin O'Brien <kevin.obrien@vendor.example>
+Sent: 9 March 2026 17:40
+
+Hei Torunn,
+
+We rolled out the new Gradient Boosting model on Monday. Talk to Bjarne Sveen
+if the Power BI report looks odd.
+
+Kevin

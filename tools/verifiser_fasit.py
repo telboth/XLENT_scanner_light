@@ -64,7 +64,11 @@ def text_eml(p):
     return heads + "\n" + m.get_body().get_content()
 
 
-READERS = {"docx": text_docx, "xlsx": text_xlsx, "pdf": text_pdf, "pptx": text_pptx, "eml": text_eml}
+def text_plain(p):
+    return p.read_text(encoding="utf-8")
+
+
+READERS = {"txt": text_plain, "md": text_plain, "docx": text_docx, "xlsx": text_xlsx, "pdf": text_pdf, "pptx": text_pptx, "eml": text_eml}
 
 
 def main(root: Path) -> int:

@@ -48,20 +48,23 @@ def test_reported_false_positives_stay_fixed(text):
         ("Møtet ble ledet av Grace West.", "Grace West"),  # West som etternavn
         ("Hilsen\nAdam North", "Adam North"),  # North som etternavn
         ("Brian Lake skrev rapporten.", "Brian Lake"),  # Lake som etternavn
+        # Tidligere kjente bommer, rettet i milepæl 5:
+        ("Prosjektleder Emily Carter bekreftet planen.", "Emily Carter"),  # tittel foran
+        ("Fagansvarlig Tariq Mahmood svarte.", "Tariq Mahmood"),  # tittel foran
+        ("Kari Nordmann sa ja.", "Kari Nordmann"),  # «sa» er verb, ikke S.A.
     ],
 )
 def test_real_names_with_word_like_surnames_are_kept(text, expected):
     assert expected in names(text)
 
 
-@pytest.mark.xfail(reason="Kjente bommer fra før, tas i milepæl 5", strict=False)
+@pytest.mark.xfail(reason="Versaler uten kontekst og ukjent etternavn: for lite bevis", strict=False)
 @pytest.mark.parametrize(
     "text, expected",
     [
         ("OLA NORDMANN", "OLA NORDMANN"),
-        ("Prosjektleder Emily Carter bekreftet planen.", "Emily Carter"),
-        ("Kari Nordmann sa ja.", "Kari Nordmann"),
     ],
 )
 def test_known_misses(text, expected):
+    # Bevisst akseptert: uten kontekst er et ukjent etternavn i versaler ikke nok.
     assert expected in names(text)

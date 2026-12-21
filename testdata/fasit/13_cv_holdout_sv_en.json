@@ -1,0 +1,142 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/13_cv_holdout_sv_en.docx",
+  "format": "docx",
+  "language": "sv+en",
+  "split": "holdout",
+  "description": "HOLDOUT. Svensk/engelsk CV. Ikke bruk til justering.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Amira Hassan Lindblad",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Amira",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Gustav Ek",
+      "count": 2,
+      "required": true,
+      "note": "Kort etternavn"
+    },
+    {
+      "category": "person_name",
+      "text": "Linnea Hägg",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Omar Saleh",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Ciara Byrne",
+      "count": 2,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "PATRIK SUNDBERG",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "amira.lindblad@cv.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "+46 70 987 65 43",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Apache Flink",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Delta Lake",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Southern Norway",
+      "must_not_be": "person_name",
+      "reason": "Region"
+    },
+    {
+      "text": "Central Europe",
+      "must_not_be": "person_name",
+      "reason": "Region"
+    },
+    {
+      "text": "Stream Processing",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Kafka Connect",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Schema Registry",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Random Forest",
+      "must_not_be": "person_name",
+      "reason": "Algoritme"
+    },
+    {
+      "text": "Survival Analysis",
+      "must_not_be": "person_name",
+      "reason": "Metode"
+    },
+    {
+      "text": "Kafka Streams",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Iceberg Tables",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Infrastructure as Code",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Azure Monitor",
+      "must_not_be": "person_name",
+      "reason": "Tjeneste"
+    },
+    {
+      "text": "PROFIL",
+      "must_not_be": "person_name",
+      "reason": "Overskrift"
+    },
+    {
+      "text": "ERFARENHET",
+      "must_not_be": "person_name",
+      "reason": "Overskrift"
+    }
+  ]
+}

@@ -81,6 +81,18 @@ _TRIGGER_BEFORE = re.compile(
     re.IGNORECASE,
 )
 _ROLE_COLON = re.compile(r"\b[\wæøåäöü/ -]{2,40}:\s*$", re.IGNORECASE)
+# Etiketter foran kolon som typisk innleder et personnavn (Prosjektleder:, Kontakt:, Fra:).
+_ROLE_LABEL = re.compile(
+    r"(?:leder|ledare|ansvarlig|ansvarig|ansvar|arkitekt|utvikler|udvikler|utvecklare|tester|"
+    r"konsulent|konsult|rådgiver|rådgivare|advisor|adviser|consultant|referent|kontakt\w*|deltak\w*|deltag\w*|chef|"
+    r"manager|officer|owner|eier|ejer|lead|engineer|ingeniør|analytiker|analyst|beställare|"
+    r"bestiller|oppdragsgiver|forfatter|författare|author|godkjent av|godkendt af|godkänd av|"
+    r"approved by|signert|facilitator|fasilitator|sekretær|sekreterare|ordstyrer|navn|name|namn|"
+    r"fra|from|från|til|to|till|cc|kopi|attn|v/|saksbehandler|handläggare|sagsbehandler|"
+    r"medarbeider|medarbetare|ansatt|anställd|ansat|person|teknisk ledare|veileder|handledare|"
+    r"vejleder|supervisor|mentor|sponsor|eier)\s*:\s*$",
+    re.IGNORECASE,
+)
 _TRIGGER_AFTER = re.compile(
     r"^(?:\s*\((?:ceo|cto|cfo|coo|cio|ciso|daglig leder|vd|adm\. dir\.)\)|"
     r"\s+(?:orienterte|bekreftet|bekræftede|bekräftade|ba|bad|sa|sagde|sade|sier|siger|säger|"
@@ -210,6 +222,7 @@ def find_candidates(blocks: list[Block]) -> list[_Cand]:
                     cand = rest
                 else:
                     break
+            cand, start = _strip_leading_title(cand, start)
             tokens = _tokens(cand)
             if not tokens:
                 continue
@@ -219,6 +232,27 @@ def find_candidates(blocks: list[Block]) -> list[_Cand]:
                 s0 = start + part_start
                 out.append(_Cand(part_text, part_tokens, i, s0, s0 + len(part_text)))
     return out
+
+
+def _strip_leading_title(cand: str, start: int) -> tuple[str, int]:
+    """Skrell av et ukjent ord foran et tydelig fornavn: «Fagansvarlig Tariq Mahmood»,
+    «Utarbeidet av Lars Henrik Strøm». Ordet står ikke i noen navneliste, og neste ledd
+    (etter eventuelle partikler) er et vanlig fornavn."""
+    wl = load_wordlists()
+    while True:
+        words = cand.split(" ")
+        if len(words) < 3 or _is_caps(words[0]) or _in_first(words[0]) or _in_last(words[0]):
+            return cand, start
+        j = 1
+        while j < len(words) and re.fullmatch(_PARTICLE, words[j]):
+            j += 1
+        if j >= len(words) - 1:
+            return cand, start
+        info = wl.first(words[j])
+        if info is None or info.bucket < 3:
+            return cand, start
+        cut = len(" ".join(words[:j])) + 1
+        cand, start = cand[cut:], start + cut
 
 
 def _split_names(text: str, tokens: list[str]):
@@ -278,6 +312,9 @@ def _score_lists(c: _Cand) -> None:
         if info is not None and info.bucket <= 2:
             # Sjeldne fornavn er ofte vanlige ord (Delta Lake, Random Forest, Southern ...).
             c.add("sjeldent fornavn", -2)
+            sur = load_wordlists().surname(toks[-1])
+            if sur is None or sur.bucket <= 3:
+                c.add("svakt etternavn", -1)
 
 
 def _score_context(c: _Cand, blocks: list[Block], lex: dict, filt: dict) -> None:
@@ -290,15 +327,21 @@ def _score_context(c: _Cand, blocks: list[Block], lex: dict, filt: dict) -> None
 
     if _TRIGGER_BEFORE.search(before):
         c.add("kontekstord foran", 3)
-    elif _ROLE_COLON.search(before) and not before.rstrip().endswith("::"):
-        c.add("rolle eller felt med kolon foran", 2)
+    elif (m := _ROLE_COLON.search(before)) and not before.rstrip().endswith("::"):
+        if _ROLE_LABEL.search(m.group(0)):
+            c.add("rolle eller felt med kolon foran", 2)
+        else:
+            c.add("annen etikett med kolon foran", 1)
     if _TRIGGER_AFTER.search(after):
         c.add("rolle eller verb etter", 2)
 
     nxt = re.match(r"\s*([\w/.&]+)", after)
     nxt_word = normalize(nxt.group(1)) if nxt else ""
     org = lex["organization"]
-    if nxt_word in org["suffixes"] or toks_n[-1] in org["suffixes"]:
+    # Korte endelser med små bokstaver er vanlige ord (sa, as, ab), ikke AS/SA/AB.
+    raw_next = nxt.group(1) if nxt else ""
+    short_lower = len(raw_next) <= 3 and raw_next.islower()
+    if (nxt_word in org["suffixes"] and not short_lower) or toks_n[-1] in org["suffixes"]:
         c.add("firmaendelse", -6)
     if any(t in org["head_words"] for t in toks_n) or nxt_word in org["head_words"]:
         c.add("firmaord", -3)
@@ -355,6 +398,7 @@ def _closing_followers(blocks: list[Block]) -> set[int]:
 def _score_emails(c: _Cand, local_parts: list[list[str]]) -> None:
     toks = [fold_ascii(t).replace("'", "").replace("’", "") for t in c.tokens]
     for parts in local_parts:
+        parts = [fold_ascii(p) for p in parts]
         hits = sum(1 for p in parts if p in toks or any(t.startswith(p) and len(p) == 1 for t in toks))
         if hits >= 2 or (hits == 1 and len(parts) == 1 and len(c.tokens) == 1):
             c.add("matcher e-postadresse", 2)

@@ -1,0 +1,115 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/15_workshop_holdout_da_nb.pdf",
+  "format": "pdf",
+  "language": "da+nb",
+  "split": "holdout",
+  "description": "HOLDOUT. Dansk/norsk workshop-referat i PDF. Ikke bruk til justering.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Nikolaj Brandt Juhl",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Signe Dalgaard",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Troels Vinther",
+      "count": 2,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Hilde Marie Rønning",
+      "count": 2,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Arvid Solheim",
+      "count": 2,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Signe",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Troels",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Hilde",
+      "count": 1,
+      "required": false
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "DELTAGERE",
+      "must_not_be": "person_name",
+      "reason": "Overskrift"
+    },
+    {
+      "text": "HOVEDPUNKTER",
+      "must_not_be": "person_name",
+      "reason": "Overskrift"
+    },
+    {
+      "text": "Data Mesh",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Central Platform",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Hybrid Model",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Region Midtjylland",
+      "must_not_be": "person_name",
+      "reason": "Region"
+    },
+    {
+      "text": "Vestlandet",
+      "must_not_be": "person_name",
+      "reason": "Region"
+    },
+    {
+      "text": "Nord-Norge",
+      "must_not_be": "person_name",
+      "reason": "Region"
+    },
+    {
+      "text": "Large Language Models",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Retrieval Augmented Generation",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "DEN NÆSTE FASE",
+      "must_not_be": "person_name",
+      "reason": "Versaler"
+    }
+  ]
+}

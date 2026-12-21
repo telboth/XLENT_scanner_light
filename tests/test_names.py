@@ -22,10 +22,20 @@ def names(text: str) -> list[str]:
     return [f.text for f in detect_names(extract_text(text))]
 
 
-def test_testset_meets_target():
-    total = measure()
-    assert total["required_found"] >= 29, total
+def test_tune_set_meets_target():
+    total = measure(split="tune")
+    # Mål: minst 90 % av påkrevde navn og ingen falske treff på negativlisten.
+    assert total["required_found"] >= 0.9 * total["required"], total
     assert total["false_positives"] == 0, total
+
+
+def test_holdout_regression_guard():
+    # Holdout brukes ikke til justering. Grensen er en vakt mot store tilbakefall,
+    # satt under målingen før justering (16 av 17, 0 falske), ikke et mål å optimere mot.
+    total = measure(split="holdout")
+    assert total["required"] == 17, total
+    assert total["required_found"] >= 14, total
+    assert total["false_positives"] <= 1, total
 
 
 @pytest.mark.parametrize(

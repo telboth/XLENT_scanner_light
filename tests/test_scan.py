@@ -136,10 +136,13 @@ def test_csv_is_excel_friendly_and_safe(tmp_path):
     assert all(not c.startswith("=") for r in rows for c in r)
 
 
-def test_html_escapes(tmp_path):
-    (tmp_path / "<script>.txt").write_text(SENSITIVE, encoding="utf-8")
-    out = report.render(scan_path(tmp_path), "html")
-    assert "<script>.txt" not in out and "&lt;script&gt;.txt" in out
+def test_html_escapes():
+    # Windows tillater ikke < og > i filnavn, så resultatet bygges direkte.
+    from xlent_scanner_light.scan import BatchResult, FileResult
+
+    batch = BatchResult("<b>mappe</b>", files=[FileResult("x", "<script>.txt", error="<i>feil</i>", status="error")])
+    out = report.render(batch, "html")
+    assert "<script>" not in out and "&lt;script&gt;.txt" in out and "<i>" not in out
 
 
 def test_redact_batch(folder, tmp_path):

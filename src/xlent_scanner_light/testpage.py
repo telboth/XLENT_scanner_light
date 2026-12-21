@@ -29,7 +29,7 @@ from xlent_scanner_light.extract import (
     extract_text,
 )
 from xlent_scanner_light.names import detect_names
-from xlent_scanner_light.patterns import EMAIL_RE
+from xlent_scanner_light.patterns import CATEGORIES, detect_patterns
 
 MAX_UPLOAD = 25 * 1024 * 1024
 HOST = "127.0.0.1"
@@ -37,35 +37,53 @@ HOST = "127.0.0.1"
 
 def analyze_document(doc) -> dict:
     names = detect_names(doc)
-    emails = []
-    for i, block in enumerate(doc.blocks):
-        for m in EMAIL_RE.finditer(block.text):
-            emails.append({"text": m.group(0), "location": block.location, "block": i, "start": m.start(), "end": m.end()})
+    patterns = detect_patterns(doc)
     findings = [
         {
             "category": "Navn",
+            "kind": "name",
             "text": f.text,
             "level": "sikker" if f.level == "sure" else "mulig",
             "score": f.score,
             "location": f.location,
             "signals": [{"name": n, "weight": w} for n, w in f.signals],
+            "reason": "",
             "block": f.block_index,
             "start": f.start,
             "end": f.end,
         }
         for f in names
     ] + [
-        {"category": "E-post", "level": "sikker", "score": None, "signals": [], **e} for e in emails
+        {
+            "category": CATEGORIES[p.category],
+            "kind": "email" if p.category == "email" else "other",
+            "text": p.text,
+            "level": "sikker" if p.level == "sure" else "mulig",
+            "score": None,
+            "location": p.location,
+            "signals": [],
+            "reason": p.reason,
+            "block": p.block_index,
+            "start": p.start,
+            "end": p.end,
+        }
+        for p in patterns
     ]
+    findings.sort(key=lambda f: (f["block"], f["start"]))
     blocks = []
     for i, block in enumerate(doc.blocks):
-        spans = sorted((f["start"], f["end"], f["category"], f["level"]) for f in findings if f["block"] == i)
+        # Mønsterfunn markeres foran navn når de overlapper (f.eks. navn inne i en e-postadresse).
+        spans = sorted(
+            (f["start"], f["kind"] == "name", -f["end"], f["end"], f["kind"], f["level"])
+            for f in findings
+            if f["block"] == i
+        )
         out, pos = [], 0
-        for start, end, cat, level in spans:
+        for start, _n, _e, end, kind, level in spans:
             if start < pos:
                 continue
             out.append(html.escape(block.text[pos:start]))
-            cls = "name" if cat == "Navn" else "email"
+            cls = kind
             if level == "mulig":
                 cls += " possible"
             out.append(f'<mark class="{cls}">{html.escape(block.text[start:end])}</mark>')
@@ -81,7 +99,11 @@ def analyze_document(doc) -> dict:
         "summary": {
             "names_sure": sum(1 for f in names if f.level == "sure"),
             "names_possible": sum(1 for f in names if f.level == "possible"),
-            "emails": len(emails),
+            "other": {
+                label: sum(1 for p in patterns if CATEGORIES[p.category] == label)
+                for label in CATEGORIES.values()
+                if any(CATEGORIES[p.category] == label for p in patterns)
+            },
         },
     }
 
@@ -217,6 +239,8 @@ th { color:var(--muted); font-weight:600; font-size:12px; text-transform:upperca
 mark.name { background:var(--name); padding:0 2px; border-radius:3px; }
 mark.name.possible { background:var(--possible); outline:1px dashed #d4a72c; }
 mark.email { background:var(--email); padding:0 2px; border-radius:3px; }
+mark.other { background:#f8c9c4; padding:0 2px; border-radius:3px; }
+mark.other.possible, mark.email.possible { outline:1px dashed #b5473a; }
 .doc { max-height:380px; overflow:auto; border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin-top:12px; font-size:14px; }
 .doc div { padding:1px 0; } .doc .loc { color:var(--muted); font-size:11px; margin-right:8px; }
 .empty { color:var(--muted); }
@@ -242,7 +266,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 function render(data, label) {
   if (data.error) { result.innerHTML = `<div class="warn err">${esc(data.error)}</div>`; return; }
   const s = data.summary;
-  let h = `<div class="summary"><span class="pill">${esc(label)}</span><span class="pill">Navn, sikre: ${s.names_sure}</span><span class="pill">Navn, mulige: ${s.names_possible}</span><span class="pill">E-post: ${s.emails}</span></div>`;
+  let h = `<div class="summary"><span class="pill">${esc(label)}</span><span class="pill">Navn, sikre: ${s.names_sure}</span><span class="pill">Navn, mulige: ${s.names_possible}</span>` + Object.entries(s.other).map(([k, v]) => `<span class="pill">${esc(k)}: ${v}</span>`).join("") + `</div>`;
   if (data.status === "not_checked") h += `<div class="warn">Ikke kontrollert.</div>`;
   for (const w of data.warnings) h += `<div class="warn">${esc(w)}</div>`;
   if (!data.findings.length) h += `<p class="empty">Ingen funn.</p>`;
@@ -250,7 +274,7 @@ function render(data, label) {
     h += `<table><thead><tr><th>Funn</th><th>Type</th><th>Nivå</th><th>Hvor</th><th>Begrunnelse</th></tr></thead><tbody>`;
     for (const f of data.findings) {
       const sig = f.signals.map(x => `<span class="${x.weight >= 0 ? "pos" : "neg"}">${esc(x.name)} (${x.weight > 0 ? "+" : ""}${x.weight})</span>`).join(", ");
-      h += `<tr><td><b>${esc(f.text)}</b></td><td>${esc(f.category)}</td><td>${esc(f.level)}${f.score !== null ? ` (${f.score})` : ""}</td><td class="sig">${esc(f.location)}</td><td class="sig">${sig || "mønster"}</td></tr>`;
+      h += `<tr><td><b>${esc(f.text)}</b></td><td>${esc(f.category)}</td><td>${esc(f.level)}${f.score !== null ? ` (${f.score})` : ""}</td><td class="sig">${esc(f.location)}</td><td class="sig">${sig || esc(f.reason)}</td></tr>`;
     }
     h += `</tbody></table>`;
   }

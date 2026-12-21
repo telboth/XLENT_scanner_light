@@ -1,10 +1,56 @@
-"""Enkle mønstre som navnegjenkjenningen trenger (e-post). Flere detektorer kommer."""
+"""Mønsterdetektorer: e-post, telefon, nordiske ID-numre, kontonummer, IBAN,
+organisasjonsnummer, betalingskort og hemmeligheter.
+
+Portert og forenklet fra XLENT Scanner v1.9.20. Alle tallbaserte funn valideres
+(kontrollsiffer, dato, kjent prefiks) der formatet har en kontroll. Tall som har
+riktig format men feil kontrollsiffer gis nivå "possible" og egen begrunnelse,
+slik at brukeren ser hvorfor.
+
+Hvert funn har en kategori, et nivå ("sure" eller "possible") og en kort
+begrunnelse. Overlappende funn løses etter prioritet (mest spesifikk vinner).
+"""
 from __future__ import annotations
 
+import math
 import re
+from dataclasses import dataclass
+from datetime import date
 
+from xlent_scanner_light.extract import Document
+
+# Kategorier, i prioritet ved overlapp (først vinner).
+CATEGORIES = {
+    "secret": "Hemmelighet",
+    "credit_card": "Betalingskort",
+    "iban": "IBAN",
+    "fodselsnummer_no": "Fødselsnummer (NO)",
+    "personnummer_se": "Personnummer (SE)",
+    "cpr_dk": "CPR-nummer (DK)",
+    "bank_account_no": "Kontonummer (NO)",
+    "org_nr_no": "Org.nr. (NO)",
+    "org_nr_se": "Org.nr. (SE)",
+    "email": "E-post",
+    "phone": "Telefon",
+}
+_PRIORITY = {c: i for i, c in enumerate(CATEGORIES)}
+
+
+@dataclass
+class PatternFinding:
+    category: str
+    text: str
+    level: str  # "sure" eller "possible"
+    reason: str
+    block_index: int
+    start: int
+    end: int
+    location: str = ""
+
+
+# ------------------------------------------------------------------ e-post
+# Lokaldelen tillater bokstaver utenfor ASCII (lærke.bach@...), som moderne e-post gjør.
 EMAIL_RE = re.compile(
-    r"(?<![\w.+-])([A-Za-z0-9._%+-]+)@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})(?![\w-])"
+    r"(?<![\w.+-])([\w.%+-]{1,64})@([\w-]{1,63}(?:\.[\w-]{1,63})*\.[^\W\d_]{2,})(?![\w-])"
 )
 
 
@@ -16,3 +62,310 @@ def email_local_parts(text: str) -> list[list[str]]:
         if tokens:
             parts.append(tokens)
     return parts
+
+
+# ------------------------------------------------------------------ hjelpere
+def _digits(s: str) -> str:
+    return re.sub(r"\D", "", s)
+
+
+def _mod11(digits: list[int], weights: list[int]) -> int:
+    rest = sum(d * w for d, w in zip(digits, weights)) % 11
+    if rest == 0:
+        return 0
+    ctrl = 11 - rest
+    return -1 if ctrl == 10 else ctrl
+
+
+def _luhn(digits: str) -> bool:
+    total = 0
+    parity = len(digits) % 2
+    for i, ch in enumerate(digits):
+        v = int(ch) * 2 if i % 2 == parity else int(ch)
+        total += v - 9 if v > 9 else v
+    return total % 10 == 0
+
+
+def _valid_date(year: int, month: int, day: int) -> bool:
+    try:
+        date(year, month, day)
+        return True
+    except ValueError:
+        return False
+
+
+# ------------------------------------------------------------------ Norge
+_FNR_RE = re.compile(r"(?<![\d.,])(\d{6}) ?(\d{5})(?!\d|[.,]\d)")
+_K1 = [3, 7, 6, 1, 8, 9, 4, 5, 2]
+_K2 = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
+
+
+def _fnr_date_ok(s: str) -> tuple[bool, bool]:
+    """(gyldig dato, er D-nummer)."""
+    day, month = int(s[:2]), int(s[2:4])
+    dnr = 40 < day <= 71
+    if dnr:
+        day -= 40
+    return 1 <= day <= 31 and 1 <= month <= 12, dnr
+
+
+def valid_fnr(s: str) -> bool:
+    if len(s) != 11 or not s.isdigit() or not _fnr_date_ok(s)[0]:
+        return False
+    d = [int(c) for c in s]
+    k1 = _mod11(d[:9], _K1)
+    k2 = _mod11(d[:10], _K2)
+    return k1 == d[9] and k2 == d[10]
+
+
+_KONTO_RE = re.compile(
+    r"(?<![\d.,])(?:(\d{4})[. ](\d{2})[. ](\d{5})|(\d{11}))(?!\d|[.,]\d)"
+)
+_KONTO_W = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
+
+
+def valid_konto(s: str) -> bool:
+    if len(s) != 11 or not s.isdigit():
+        return False
+    d = [int(c) for c in s]
+    k = _mod11(d[:10], _KONTO_W)
+    return k != -1 and k == d[10]
+
+
+_ORGNR_RE = re.compile(r"(?<![\d.,])([89]\d{2}) ?(\d{3}) ?(\d{3})(?!\d|[.,]\d)")
+_ORGNR_W = [3, 2, 7, 6, 5, 4, 3, 2]
+
+
+def valid_orgnr_no(s: str) -> bool:
+    if len(s) != 9 or not s.isdigit():
+        return False
+    d = [int(c) for c in s]
+    k = _mod11(d[:8], _ORGNR_W)
+    return k != -1 and k == d[8]
+
+
+# ------------------------------------------------------------------ Sverige og Danmark
+# 6+4 med bindestrek eller pluss (ÅÅMMDD-NNNK), eller 12 siffer (ÅÅÅÅMMDDNNNK).
+_SE_DK_RE = re.compile(r"(?<![\d.,-])(?:(\d{2})?(\d{6})([-+])(\d{4})|((?:19|20)\d{10}))(?!\d|[.,]\d)")
+_CPR_W = [4, 3, 2, 7, 6, 5, 4, 3, 2, 1]
+
+
+def _se_kind(ten: str) -> str | None:
+    """'personnummer', 'samordningsnummer', 'orgnr' eller None."""
+    mm, dd = int(ten[2:4]), int(ten[4:6])
+    if not _luhn(ten):
+        return None
+    if int(ten[2]) >= 2:
+        return "orgnr"
+    if 1 <= mm <= 12 and 1 <= dd <= 31:
+        return "personnummer"
+    if 1 <= mm <= 12 and 61 <= dd <= 91:
+        return "samordningsnummer"
+    return None
+
+
+def _cpr_date_ok(ten: str) -> bool:
+    day, month = int(ten[:2]), int(ten[2:4])
+    return 1 <= day <= 31 and 1 <= month <= 12
+
+
+# ------------------------------------------------------------------ IBAN og kort
+_IBAN_RE = re.compile(r"(?<![A-Z0-9])([A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?)(?![A-Z0-9])")
+
+
+def valid_iban(raw: str) -> bool:
+    s = raw.replace(" ", "").upper()
+    if not 15 <= len(s) <= 34:
+        return False
+    rearranged = s[4:] + s[:4]
+    num = "".join(str(int(c, 36)) for c in rearranged)
+    return int(num) % 97 == 1
+
+
+_CARD_RE = re.compile(
+    r"(?<![\d-])(\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{4}|\d{4}[ -]?\d{6}[ -]?\d{5})(?![\d-])"
+)
+
+
+def _card_brand(d: str) -> str | None:
+    if len(d) == 16:
+        if d[0] == "4":
+            return "Visa"
+        if d[:2] in {"51", "52", "53", "54", "55"} or "2221" <= d[:4] <= "2720":
+            return "Mastercard"
+        if d[:4] == "6011" or d[:2] == "65":
+            return "Discover"
+    if len(d) == 15 and d[:2] in {"34", "37"}:
+        return "American Express"
+    return None
+
+
+# ------------------------------------------------------------------ telefon
+_PHONE_RE = re.compile(
+    r"(?<![\w+])(?:"
+    # Internasjonalt: +47 / 0047 / +46 osv. fulgt av 6-12 siffer i grupper.
+    r"(?:\+|00)(?:47|46|45|358|354|44|49|33|34|31|32|41|43|48|1)[ -]?(?:\(0\)[ -]?)?\d{1,4}(?:[ -]?\d{2,4}){1,4}"
+    # Norge uten landkode: mobil og fast.
+    r"|[49]\d{2} ?\d{2} ?\d{3}|[49]\d ?\d{2} ?\d{2} ?\d{2}|[49]\d{7}"
+    r"|[2357]\d ?\d{2} ?\d{2} ?\d{2}|[2357]\d{7}"
+    # Sverige uten landkode: 07X-XXX XX XX, 08-XXX XX XX, 0XX-XX XX XX.
+    r"|07\d[- ]?\d{3} ?\d{2} ?\d{2}|08[- ]?\d{3} ?\d{2} ?\d{2}|0[1-9]\d[- ]\d{2} ?\d{2} ?\d{2}"
+    r")(?![\w-])"
+)
+_PHONE_CONTEXT = re.compile(
+    r"(?i)\b(?:tlf|tel|telefon|phone|mobil|mobile|mob|fax|ring|call|sms|direkte|direct)\b\.?:?\s*$"
+)
+_INVOICE_CONTEXT = re.compile(
+    r"(?i)(?:faktura|invoice|ordre|order|sak|case|ref|kundenr|kunde-nr|avtalenr)\w*\s*(?:nr|no|nummer|number)?\.?\s*[:#-]?\s*$"
+)
+
+
+def _looks_like_date(digits: str) -> bool:
+    if len(digits) != 8:
+        return False
+    d, m, y = int(digits[:2]), int(digits[2:4]), int(digits[4:])
+    if 1900 <= y <= 2099 and _valid_date(y, m, d):
+        return True
+    y, m, d = int(digits[:4]), int(digits[4:6]), int(digits[6:])
+    return 1900 <= y <= 2099 and _valid_date(y, m, d)
+
+
+# ------------------------------------------------------------------ hemmeligheter
+_SECRET_PATTERNS = [
+    ("AWS-nøkkel", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
+    ("OpenAI-nøkkel", re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9_\-]{40,}\b")),
+    ("Anthropic-nøkkel", re.compile(r"\bsk-ant-[A-Za-z0-9_\-]{40,}\b")),
+    ("GitHub-token", re.compile(r"\bgh[pousr]_[A-Za-z0-9_]{36,}\b")),
+    ("Azure Storage-nøkkel", re.compile(r"AccountKey=[A-Za-z0-9+/=]{40,}")),
+    ("JWT", re.compile(r"\beyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+")),
+    ("Privat nøkkel (PEM)", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----")),
+    ("Bearer-token", re.compile(r"(?i)\bbearer\s+[A-Za-z0-9_\-.=]{20,}")),
+    (
+        "Passord eller nøkkel i klartekst",
+        re.compile(
+            r"(?i)\b(?:passord|password|passwd|pwd|lösenord|losenord|adgangskode|kodeord|"
+            r"api[_ -]?key|api[_ -]?nøkkel|secret|client[_ -]?secret|token)\s*[:=]\s*['\"]?[^\s'\",;]{6,}"
+        ),
+    ),
+]
+_ENTROPY_RE = re.compile(r"(?<![\w+/=-])([A-Za-z0-9_+/=-]{24,100})(?![\w+/=-])")
+
+
+def _entropy(s: str) -> float:
+    n = len(s)
+    counts: dict[str, int] = {}
+    for c in s:
+        counts[c] = counts.get(c, 0) + 1
+    return -sum(k / n * math.log2(k / n) for k in counts.values())
+
+
+def _random_token(s: str) -> bool:
+    """Lang streng med høy entropi og blanding av tegnklasser (ikke et ord eller en URL-sti)."""
+    classes = sum(bool(re.search(p, s)) for p in (r"[a-z]", r"[A-Z]", r"\d"))
+    # Minst fire siffer skiller nøkler fra filnavn som «Prosjektplan_Versjon2_Endelig».
+    return classes >= 3 and sum(c.isdigit() for c in s) >= 4 and _entropy(s) >= 4.0
+
+
+# ------------------------------------------------------------------ hovedfunksjon
+def _scan_block(text: str) -> list[tuple[str, int, int, str, str]]:
+    """Returnerer (kategori, start, slutt, nivå, begrunnelse) for én tekstblokk."""
+    out: list[tuple[str, int, int, str, str]] = []
+
+    for label, rx in _SECRET_PATTERNS:
+        for m in rx.finditer(text):
+            out.append(("secret", m.start(), m.end(), "sure", label))
+    for m in _ENTROPY_RE.finditer(text):
+        if _random_token(m.group(1)):
+            out.append(("secret", m.start(1), m.end(1), "possible", "lang tilfeldig streng (mulig nøkkel)"))
+
+    for m in _CARD_RE.finditer(text):
+        d = _digits(m.group(1))
+        brand = _card_brand(d)
+        if brand and _luhn(d):
+            out.append(("credit_card", m.start(1), m.end(1), "sure", f"{brand}, gyldig Luhn"))
+
+    for m in _IBAN_RE.finditer(text):
+        if valid_iban(m.group(1)):
+            out.append(("iban", m.start(1), m.end(1), "sure", "gyldig IBAN-kontroll (mod 97)"))
+
+    for m in _FNR_RE.finditer(text):
+        s = m.group(1) + m.group(2)
+        date_ok, dnr = _fnr_date_ok(s)
+        if valid_fnr(s):
+            out.append(("fodselsnummer_no", m.start(), m.end(), "sure",
+                        "D-nummer, gyldige kontrollsifre" if dnr else "gyldig dato og kontrollsifre"))
+        elif date_ok and not valid_konto(s):
+            out.append(("fodselsnummer_no", m.start(), m.end(), "possible",
+                        "format som fødselsnummer, men feil kontrollsiffer"))
+
+    for m in _SE_DK_RE.finditer(text):
+        if m.group(5):
+            ten = m.group(5)[2:]
+        else:
+            century, six, _sep, four = m.group(1), m.group(2), m.group(3), m.group(4)
+            if century and century not in {"19", "20"}:
+                continue
+            ten = six + four
+        kind = _se_kind(ten)
+        if kind in {"personnummer", "samordningsnummer"}:
+            out.append(("personnummer_se", m.start(), m.end(), "sure", f"{kind}, gyldig Luhn"))
+        elif kind == "orgnr":
+            out.append(("org_nr_se", m.start(), m.end(), "sure", "svensk org.nr., gyldig Luhn"))
+        elif m.group(3) == "-" and not m.group(1) and _cpr_date_ok(ten):
+            mod11 = sum(int(c) * w for c, w in zip(ten, _CPR_W)) % 11 == 0
+            # CPR utstedt etter 2007 følger ikke alltid mod 11, så datoformatet alene gir "mulig".
+            out.append(("cpr_dk", m.start(), m.end(), "sure" if mod11 else "possible",
+                        "CPR, gyldig mod 11" if mod11 else "datoformat ddmmåå-nnnn (CPR uten mod 11)"))
+
+    for m in _KONTO_RE.finditer(text):
+        d = _digits(m.group(0))
+        if valid_konto(d) and not valid_fnr(d):
+            out.append(("bank_account_no", m.start(), m.end(), "sure", "gyldig kontrollsiffer (mod 11)"))
+
+    for m in _ORGNR_RE.finditer(text):
+        if valid_orgnr_no(_digits(m.group(0))):
+            out.append(("org_nr_no", m.start(), m.end(), "sure", "gyldig kontrollsiffer (mod 11)"))
+
+    for m in EMAIL_RE.finditer(text):
+        out.append(("email", m.start(), m.end(), "sure", "e-postadresse"))
+
+    for m in _PHONE_RE.finditer(text):
+        raw = m.group(0)
+        d = _digits(raw)
+        before = text[max(0, m.start() - 40) : m.start()]
+        intl = raw.startswith(("+", "00"))
+        if not intl and _looks_like_date(d):
+            continue
+        if _INVOICE_CONTEXT.search(before):
+            continue
+        if re.fullmatch(r"(?:19|20)\d{2}-(?:19|20)\d{2}", raw):
+            continue
+        has_context = bool(_PHONE_CONTEXT.search(before))
+        if not intl and not has_context and (
+            re.search(r"\d[ ,;]+$", before) or re.match(r"[ ,;]+\d", text[m.end() :])
+        ):
+            continue  # del av en lengre tallrekke (tabell, akse), ikke et telefonnummer
+        if intl:
+            reason = "internasjonalt nummer med landkode"
+        elif has_context:
+            reason = "telefonformat med «tlf/mobil» foran"
+        else:
+            reason = "nordisk telefonformat"
+        out.append(("phone", m.start(), m.end(), "sure", reason))
+    return out
+
+
+def detect_patterns(doc: Document) -> list[PatternFinding]:
+    findings: list[PatternFinding] = []
+    for i, block in enumerate(doc.blocks):
+        raw = _scan_block(block.text)
+        # Mest spesifikke kategori vinner ved overlapp; ved lik kategori vinner lengste.
+        raw.sort(key=lambda r: (_PRIORITY[r[0]], r[3] != "sure", -(r[2] - r[1])))
+        taken: list[tuple[int, int]] = []
+        for cat, s, e, level, reason in raw:
+            if any(s < te and ts < e for ts, te in taken):
+                continue
+            taken.append((s, e))
+            findings.append(PatternFinding(cat, block.text[s:e], level, reason, i, s, e, block.location))
+    findings.sort(key=lambda f: (f.block_index, f.start))
+    return findings

@@ -29,6 +29,21 @@ Programmet går aldri på nett; listene sjekkes inn. Kilder, kreditering og kjen
 står i [data/SOURCES.md](src/xlent_scanner_light/data/SOURCES.md). Håndkuraterte lister
 (tvetydige navn, firma- og gateendelser, måneder, produkter) ligger i `data/lexicon.toml`.
 
+## Kom i gang
+
+Krever [uv](https://docs.astral.sh/uv/). Python 3.13 og 3.14 er testet.
+
+```
+git clone https://github.com/telboth/XLENT_scanner_light
+cd XLENT_scanner_light
+uv sync
+uv run xlent-scanner-light-test
+```
+
+Den siste kommandoen starter en lokal testside i nettleseren der du kan lime inn tekst eller slippe en fil og se hvilke navn som blir funnet, og hvorfor.
+
+**Windows og OneDrive:** Ligger mappen i en OneDrive-synket mappe (for eksempel under Dokumenter eller Skrivebord), kan uv feile med `os error 396` fordi OneDrive ikke tåler hardlenker. Prosjektet ber uv kopiere filer i stedet (`link-mode = "copy"` i `pyproject.toml`), men en eldre uv eller global innstilling kan overstyre det. Da hjelper det å slette `.venv` og kjøre `$env:UV_LINK_MODE="copy"; uv sync` i PowerShell, eller å legge repoet utenfor OneDrive, for eksempel i `C:\dev`.
+
 ## Utvikling
 
 ```

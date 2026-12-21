@@ -14,12 +14,19 @@ dependencies = [
     "python-pptx>=1.0.2",
 ]
 
+[project.scripts]
+xlent-scanner-light-test = "xlent_scanner_light.testpage:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.0",
     "reportlab>=4.0",
     "ruff>=0.16.4",
 ]
+
+[tool.uv]
+# Kopier i stedet for hardlenker: hardlenker feiler i OneDrive-synkede mapper på Windows (os error 396).
+link-mode = "copy"
 
 [tool.ruff]
 target-version = "py313"

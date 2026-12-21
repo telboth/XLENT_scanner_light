@@ -185,11 +185,12 @@ class Handler(BaseHTTPRequestHandler):
                 # Filen strømmes rett til en midlertidig mappe og slettes når svaret er sendt.
                 with tempfile.TemporaryDirectory(prefix="xlent-light-", ignore_cleanup_errors=True) as tmp:
                     name, src = self._receive_file(Path(tmp), length)
-                    if self.path == "/analyze-file":
-                        result = analyze_document(extract(src))
-                        result["file_name"] = name
-                        return self._json(HTTPStatus.OK, result)
-                    return self._send_redacted(name, src, Path(tmp))
+                    if self.path == "/redact-file":
+                        return self._send_redacted(name, src, Path(tmp))
+                    result = analyze_document(extract(src))
+                    result["file_name"] = name
+                # Svaret sendes først når den midlertidige mappen er slettet.
+                return self._json(HTTPStatus.OK, result)
             self._drain(length)
         except UnsupportedFormat as exc:
             _log(f"{self.path}: {exc}")

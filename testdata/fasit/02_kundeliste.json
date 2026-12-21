@@ -1,0 +1,178 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/02_kundeliste.xlsx",
+  "format": "xlsx",
+  "language": "nb",
+  "description": "Kundeliste med navn i separate kolonner, omvendt rekkefølge og store bokstaver.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Mæland",
+      "count": 1,
+      "required": true,
+      "note": "Fornavn og etternavn i separate kolonner; hver celle skal flagges"
+    },
+    {
+      "category": "person_name",
+      "text": "Åkesson",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Siri",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Bjørn",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Kari",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Rita",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Nilsen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Berg",
+      "count": 1,
+      "required": false,
+      "note": "Etternavn som også er stedsnavn (Poststed=Berg)"
+    },
+    {
+      "category": "person_name",
+      "text": "Haugen, Ingrid",
+      "count": 1,
+      "required": true,
+      "note": "Etternavn, fornavn"
+    },
+    {
+      "category": "person_name",
+      "text": "INGRID SOLBERG HAUGEN",
+      "count": 1,
+      "required": true,
+      "note": "Store bokstaver"
+    },
+    {
+      "category": "fodselsnummer_no",
+      "text": "02079140034",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "fodselsnummer_no",
+      "text": "31126240042",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "fodselsnummer_no",
+      "text": "08089940096",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "siri.maeland@post.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "bjorn.akesson@epost.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "k.berg@firma.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "rita.nilsen@firma.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "+4741234567",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "41 23 45 68",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "99 88 77 66",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "bank_account_no",
+      "text": "99980543214",
+      "count": 1,
+      "required": true,
+      "note": "Uformatert i celle"
+    },
+    {
+      "category": "iban",
+      "text": "NO1599980543214",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Stavanger",
+      "must_not_be": "person_name",
+      "reason": "Stedsnavn"
+    },
+    {
+      "text": "Halden",
+      "must_not_be": "person_name",
+      "reason": "Stedsnavn"
+    },
+    {
+      "text": "Tromsø",
+      "must_not_be": "person_name",
+      "reason": "Stedsnavn"
+    },
+    {
+      "text": "mars",
+      "must_not_be": "person_name",
+      "reason": "Månedsnavn"
+    },
+    {
+      "text": "1001",
+      "must_not_be": "phone",
+      "reason": "Kundenummer"
+    },
+    {
+      "text": "Kontaktperson",
+      "must_not_be": "person_name",
+      "reason": "Kolonneoverskrift"
+    }
+  ]
+}

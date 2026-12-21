@@ -1,0 +1,125 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/05_epost_traad_en_nb.eml",
+  "format": "eml",
+  "language": "en+nb",
+  "description": "E-posttråd (RFC 822) med headere, signatur, sitert svar og passord i klartekst.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Emily Carter",
+      "count": 2,
+      "required": true,
+      "note": "Header og signatur"
+    },
+    {
+      "category": "person_name",
+      "text": "Øystein Dahl",
+      "count": 2,
+      "required": true,
+      "note": "To-header og sitert From"
+    },
+    {
+      "category": "person_name",
+      "text": "Nguyen Thi Lan",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Siri Mæland",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Per Arne Lunde",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "James",
+      "count": 1,
+      "required": false,
+      "note": "Fornavn alene"
+    },
+    {
+      "category": "person_name",
+      "text": "Øystein",
+      "count": 2,
+      "required": false,
+      "note": "Fornavn alene i hilsen"
+    },
+    {
+      "category": "email",
+      "text": "emily.carter@harbour.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "oystein.dahl@nordlys.example",
+      "count": 2,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "siri.maeland@post.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "+44 7700 900123",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "412 34 567",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "bank_account_no",
+      "text": "9998.27.12358",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "secret",
+      "text": "passord: Sommer2026!",
+      "count": 1,
+      "required": true,
+      "note": "Passord i klartekst"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Hansen account",
+      "must_not_be": "person_name",
+      "reason": "'Hansen' brukt som kundenavn/firma, tvilstilfelle"
+    },
+    {
+      "text": "Microsoft Teams",
+      "must_not_be": "person_name",
+      "reason": "Produktnavn"
+    },
+    {
+      "text": "Slack",
+      "must_not_be": "person_name",
+      "reason": "Produktnavn"
+    },
+    {
+      "text": "Harbour Analytics Ltd",
+      "must_not_be": "person_name",
+      "reason": "Firmanavn"
+    },
+    {
+      "text": "Friday",
+      "must_not_be": "person_name",
+      "reason": "Ukedag"
+    }
+  ]
+}

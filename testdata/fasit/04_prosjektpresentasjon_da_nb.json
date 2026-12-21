@@ -1,0 +1,108 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/04_prosjektpresentasjon_da_nb.pptx",
+  "format": "pptx",
+  "language": "da+nb",
+  "description": "Presentasjon med funn i lysbilder, tekstbokser og talenotater, dansk/norsk.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Mette Kjærgaard",
+      "count": 2,
+      "required": true,
+      "note": "Lysbilde og notater"
+    },
+    {
+      "category": "person_name",
+      "text": "Rasmus Holm Nielsen",
+      "count": 2,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Oluwaseun Adeyemi",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Anne-Lise Bakke-Olsen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "OLA NORDMANN",
+      "count": 1,
+      "required": true,
+      "note": "Store bokstaver"
+    },
+    {
+      "category": "person_name",
+      "text": "Rasmus",
+      "count": 1,
+      "required": false,
+      "note": "Fornavn alene i notater"
+    },
+    {
+      "category": "phone",
+      "text": "+45 20 12 34 56",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "20 12 34 56",
+      "count": 1,
+      "required": false,
+      "note": "Dansk nummer uten landskode i notater"
+    },
+    {
+      "category": "email",
+      "text": "mette.kjaergaard@fjord.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "ola.nordmann@fjord.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "cpr_dk",
+      "text": "120488-1234",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "secret",
+      "text": "xlt_fake_9Qm2Rv7Kp4Zw8Lc3Ty6Hn1Bd",
+      "count": 1,
+      "required": true,
+      "note": "Oppdiktet nøkkel med høy entropi; må fanges uten leverandørspesifikt mønster"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Grønn Energi AS",
+      "must_not_be": "person_name",
+      "reason": "Firmanavn"
+    },
+    {
+      "text": "Stortinget",
+      "must_not_be": "person_name",
+      "reason": "Institusjon"
+    },
+    {
+      "text": "Fjordbro",
+      "must_not_be": "person_name",
+      "reason": "Prosjektnavn"
+    },
+    {
+      "text": "marts",
+      "must_not_be": "person_name",
+      "reason": "Månedsnavn (dansk)"
+    }
+  ]
+}

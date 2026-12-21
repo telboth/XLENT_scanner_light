@@ -137,3 +137,41 @@ def test_server_logs_request_without_content(server, capsys):
     assert status == 200
     out = capsys.readouterr().out
     assert "/analyze-text" in out and "Kari" not in out and "912" not in out
+
+
+def _app_server(save_dialog):
+    srv = testpage.serve(0, open_browser=False, save_dialog=save_dialog)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
+
+
+def test_app_mode_saves_via_dialog(tmp_path):
+    target = tmp_path / "valgt.pdf"
+    asked = []
+    srv = _app_server(lambda name: asked.append(name) or str(target))
+    try:
+        assert srv.server_address[1] != testpage.PREFERRED_PORT
+        token = srv.RequestHandlerClass.token
+        with urllib.request.urlopen(_url(srv)) as r:
+            page = r.read().decode()
+        assert "const APP = true" in page and "<title>XLENT scanner light</title>" in page
+        data = (ROOT / "testdata" / "dokumenter" / "03_avtale_sv_en.pdf").read_bytes()
+        status, result = _post(srv, "/redact-file", data, _file_headers(token, "avtale.pdf"))
+        assert status == 200 and result["saved"] == str(target)
+        assert asked == ["avtale_sladdet.pdf"]
+        assert target.read_bytes().startswith(b"%PDF")
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_app_mode_cancelled_dialog_saves_nothing(tmp_path):
+    srv = _app_server(lambda name: None)
+    try:
+        token = srv.RequestHandlerClass.token
+        data = (ROOT / "testdata" / "dokumenter" / "11_fagartikkel_en.md").read_bytes()
+        status, result = _post(srv, "/redact-file", data, _file_headers(token, "artikkel.md"))
+        assert status == 200 and result.get("cancelled") is True
+    finally:
+        srv.shutdown()
+        srv.server_close()

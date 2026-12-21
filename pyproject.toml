@@ -14,11 +14,20 @@ dependencies = [
     "python-pptx>=1.0.2",
 ]
 
+[project.optional-dependencies]
+# Programvinduet. På Windows trekker dette inn pythonnet for Edge WebView2.
+app = ["pywebview>=6.2"]
+
+[project.gui-scripts]
+xlent-scanner-light = "xlent_scanner_light.app:main"
+
 [project.scripts]
 xlent-scanner-light-test = "xlent_scanner_light.testpage:main"
 xlent-scanner-light-redact = "xlent_scanner_light.redact:main"
 
 [dependency-groups]
+# Bygging av Windows-installer (PyInstaller). Brukes bare i bygg-pipelinen.
+build = ["pyinstaller>=6.11"]
 dev = [
     "pytest>=8.0",
     "reportlab>=4.0",

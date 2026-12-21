@@ -128,6 +128,9 @@ def _log(msg: str) -> None:
 class Handler(BaseHTTPRequestHandler):
     server_version = "xlent-light-test"
     token: str = ""
+    # I programvinduet: funksjon som viser en lagre-dialog og returnerer valgt sti (eller None).
+    save_dialog = None
+    app_mode: bool = False
 
     def log_message(self, fmt, *args):  # ingen logging av innhold
         pass
@@ -155,6 +158,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.split("?")[0] != "/":
             return self._send(HTTPStatus.NOT_FOUND, b"Not found", "text/plain")
         page = PAGE.replace("__TOKEN__", self.token).replace("__VERSION__", __version__)
+        page = page.replace("__APP__", "true" if self.app_mode else "false")
+        page = page.replace("__TITLE__", "XLENT scanner light" if self.app_mode else "XLENT scanner light – testside")
         page = page.replace("__SUFFIXES__", ", ".join(sorted(SUPPORTED_SUFFIXES)))
         self._send(HTTPStatus.OK, page.encode("utf-8"), "text/html; charset=utf-8")
 
@@ -251,27 +256,45 @@ class Handler(BaseHTTPRequestHandler):
                 HTTPStatus.UNPROCESSABLE_ENTITY,
                 {"error": f"Sladdingen er ikke komplett: {len(rep.residue)} funn finnes fortsatt i kopien. Filen er ikke sendt."},
             )
+        stem = Path(name).stem
+        if self.save_dialog is not None:
+            # Programvinduet: brukeren velger hvor kopien lagres; ingen nedlasting via nettleseren.
+            target = self.save_dialog(f"{stem}_sladdet{suffix}")
+            if not target:
+                return self._json(HTTPStatus.OK, {**report, "cancelled": True})
+            target = Path(target)
+            if target.resolve() == src.resolve():
+                raise UnsupportedFormat("Kopien kan ikke lagres over filen som ble sladdet.")
+            shutil.copyfile(dst, target)
+            _log(f"Sladdet kopi lagret ({dst.stat().st_size / 1e6:.1f} MB).")
+            return self._json(HTTPStatus.OK, {**report, "saved": str(target)})
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", "application/octet-stream")
         self.send_header("Content-Length", str(dst.stat().st_size))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Redaction-Report", quote(json.dumps(report, ensure_ascii=False)))
-        stem = Path(name).stem
         self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quote(stem + '_sladdet' + suffix)}")
         self.end_headers()
         with dst.open("rb") as fh:
             shutil.copyfileobj(fh, self.wfile, 1 << 20)
 
 
-def serve(port: int = 0, open_browser: bool = True) -> ThreadingHTTPServer:
-    handler = type("TokenHandler", (Handler,), {"token": secrets.token_urlsafe(24)})
+def serve(port: int = 0, open_browser: bool = True, save_dialog=None) -> ThreadingHTTPServer:
+    """Starter den lokale serveren. Med ``save_dialog`` kjører siden som programvindu:
+    tilfeldig port, og sladdede kopier lagres via en lagre-dialog i stedet for nedlasting."""
+    attrs = {"token": secrets.token_urlsafe(24), "app_mode": save_dialog is not None}
+    if save_dialog is not None:
+        attrs["save_dialog"] = staticmethod(save_dialog)
+    handler = type("TokenHandler", (Handler,), attrs)
+    preferred = port or (0 if save_dialog is not None else PREFERRED_PORT)
     try:
-        server = ThreadingHTTPServer((HOST, port or PREFERRED_PORT), handler)
+        server = ThreadingHTTPServer((HOST, preferred), handler)
     except OSError:  # porten er opptatt: la systemet velge
         server = ThreadingHTTPServer((HOST, 0), handler)
     url = f"http://{HOST}:{server.server_address[1]}/"
-    print(f"XLENT scanner light testside: {url}  (Ctrl+C for å avslutte)")
+    if save_dialog is None:
+        print(f"XLENT scanner light testside: {url}  (Ctrl+C for å avslutte)")
     if open_browser:
         threading.Timer(0.5, webbrowser.open, args=(url,)).start()
     return server
@@ -294,7 +317,7 @@ def main() -> int:
 
 PAGE = """<!DOCTYPE html>
 <html lang="no"><head><meta charset="utf-8">
-<title>XLENT scanner light – testside</title>
+<title>__TITLE__</title>
 <style>
 :root { --ink:#1d2330; --muted:#5d6675; --line:#d9dde4; --bg:#f6f7f9; --accent:#0b5cad; --name:#ffe08a; --possible:#fff3c9; --email:#cfe8ff; }
 * { box-sizing:border-box; }
@@ -329,7 +352,7 @@ mark.other.possible, mark.email.possible { outline:1px dashed #b5473a; }
 .empty { color:var(--muted); }
 </style></head>
 <body>
-<header><h1>XLENT scanner light – testside</h1><span>v__VERSION__ · alt kjøres lokalt på denne maskinen</span></header>
+<header><h1>__TITLE__</h1><span>v__VERSION__ · alt kjøres lokalt på denne maskinen</span></header>
 <main>
 <section>
   <h2>Lim inn tekst</h2>
@@ -344,6 +367,7 @@ mark.other.possible, mark.email.possible { outline:1px dashed #b5473a; }
 </main>
 <script>
 const TOKEN = "__TOKEN__";
+const APP = __APP__;
 const result = document.getElementById("result");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function render(data, label) {
@@ -370,12 +394,13 @@ async function post(path, body, headers, label) {
   try {
     r = await fetch(path, { method: "POST", body, headers: { "X-Token": TOKEN, ...headers } });
   } catch (e) {
-    render({ error: `Fikk ikke kontakt med testsiden (${e.message}). Kjører vinduet med testsiden fortsatt? Er den startet på nytt, bruk fanen som åpnet seg sist, eller last inn siden på nytt.` }, label);
+    render({ error: APP ? `Fikk ikke kontakt med programmets motor (${e.message}). Start programmet på nytt.`
+      : `Fikk ikke kontakt med testsiden (${e.message}). Kjører vinduet med testsiden fortsatt? Er den startet på nytt, bruk fanen som åpnet seg sist, eller last inn siden på nytt.` }, label);
     return false;
   }
   let data;
   try { data = await r.json(); }
-  catch (e) { data = { error: `Uventet svar fra testsiden (HTTP ${r.status}).` }; }
+  catch (e) { data = { error: `Uventet svar (HTTP ${r.status}).` }; }
   render(data, label);
   return r.ok;
 }
@@ -396,7 +421,7 @@ async function sendFile(file) {
   catch (e) { render({ error: e.message }, file.name); return; }
   post("/analyze-file", lastFile, fileHeaders(lastFile), file.name).then(() => {
     if (!result.querySelector(".err")) result.insertAdjacentHTML("afterbegin",
-      `<p><button id="btn-redact">Sladd og last ned kopi</button> <span class="note" id="redact-note">Originalen endres ikke. «Mulige» funn sladdes også.</span></p>`);
+      `<p><button id="btn-redact">${APP ? "Sladd og lagre kopi" : "Sladd og last ned kopi"}</button> <span class="note" id="redact-note">Originalen endres ikke. «Mulige» funn sladdes også.</span></p>`);
     const b = document.getElementById("btn-redact"); if (b) b.onclick = redactFile;
   });
 }
@@ -405,7 +430,14 @@ async function redactFile() {
   note.textContent = "Sladder ...";
   try {
     const r = await fetch("/redact-file", { method: "POST", body: lastFile, headers: { "X-Token": TOKEN, ...fileHeaders(lastFile) } });
+    // I programvinduet åpnes en lagre-dialog; svaret kommer når brukeren har valgt.
     if (!r.ok) { note.textContent = (await r.json()).error; return; }
+    if (APP) {
+      const rep = await r.json();
+      note.textContent = rep.cancelled ? "Avbrutt. Ingen fil er lagret."
+        : `Lagret: ${rep.saved}. ${rep.replaced} erstatninger, kontrollert uten rester.` + (rep.warnings || []).map(w => " " + w).join("");
+      return;
+    }
     const rep = JSON.parse(decodeURIComponent(r.headers.get("X-Redaction-Report") || "%7B%7D"));
     const blob = await r.blob();
     const a = document.createElement("a");

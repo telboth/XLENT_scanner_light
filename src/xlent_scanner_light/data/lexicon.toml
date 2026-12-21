@@ -78,3 +78,52 @@ names = [
   "visma", "tripletex", "dynamics", "power bi", "power apps", "servicenow", "finder",
   "quick look", "spotlight", "windows", "macos", "linux", "android", "iphone",
 ]
+
+[geography]
+# Retningsord som innleder et stedsnavn (Southern California, Nord-Norge, Västra Götaland).
+# Gjelder bare som FØRSTE ledd, slik at etternavn som West eller North ikke rammes.
+directions = [
+  "north", "south", "east", "west", "northern", "southern", "eastern", "western",
+  "central", "northeast", "northwest", "southeast", "southwest", "upper", "lower", "greater",
+  "nord", "sør", "syd", "øst", "vest", "nordre", "søndre", "østre", "vestre", "midt",
+  "norra", "södra", "östra", "västra", "mellersta", "nordlige", "sydlige", "østlige", "vestlige",
+]
+# Land, delstater, regioner og storbyer utenfor de nordiske stedslistene.
+# Steder som også er vanlige fornavn (Jordan, Georgia, Victoria, Sydney, Austin,
+# Charlotte, Florence, Madison, Lincoln, Chad, Israel) er utelatt med vilje.
+places = [
+  "europe", "europa", "asia", "africa", "afrika", "america", "amerika", "oceania", "oseania",
+  "scandinavia", "skandinavia", "skandinavien", "norden", "baltikum", "balkan",
+  "usa", "united states", "canada", "mexico", "brazil", "brasil", "argentina", "chile",
+  "peru", "colombia", "united kingdom", "great britain", "storbritannia", "england",
+  "scotland", "skottland", "wales", "ireland", "irland", "germany", "tyskland", "france",
+  "frankrike", "spain", "spania", "portugal", "italy", "italia", "netherlands", "nederland",
+  "belgium", "belgia", "luxembourg", "switzerland", "sveits", "austria", "østerrike",
+  "poland", "polen", "czechia", "tsjekkia", "slovakia", "hungary", "ungarn", "romania",
+  "bulgaria", "greece", "hellas", "turkey", "tyrkia", "ukraine", "russia", "russland",
+  "estonia", "estland", "latvia", "latvia", "lithuania", "litauen", "finland", "iceland",
+  "island", "denmark", "danmark", "sweden", "sverige", "norway", "norge", "china", "kina",
+  "japan", "korea", "india", "pakistan", "bangladesh", "indonesia", "vietnam", "thailand",
+  "singapore", "malaysia", "philippines", "filippinene", "australia", "new zealand",
+  "egypt", "nigeria", "kenya", "ethiopia", "etiopia", "south africa", "sør-afrika", "morocco",
+  "marokko", "iran", "iraq", "irak", "saudi arabia", "dubai", "qatar", "silicon valley",
+  "alabama", "alaska", "arizona", "arkansas", "california", "colorado", "connecticut",
+  "delaware", "florida", "hawaii", "idaho", "illinois", "indiana", "iowa", "kansas",
+  "kentucky", "louisiana", "maine", "maryland", "massachusetts", "michigan", "minnesota",
+  "mississippi", "missouri", "montana", "nebraska", "nevada", "new hampshire",
+  "new jersey", "new mexico", "new york", "north carolina", "north dakota", "ohio",
+  "oklahoma", "oregon", "pennsylvania", "rhode island", "south carolina", "south dakota",
+  "tennessee", "texas", "utah", "vermont", "washington dc", "west virginia", "wisconsin",
+  "wyoming", "ontario", "quebec", "bavaria", "bayern", "catalonia", "catalunya",
+  "london", "manchester", "birmingham", "edinburgh", "dublin", "berlin", "hamburg",
+  "munich", "münchen", "frankfurt", "amsterdam", "rotterdam", "brussels", "brussel",
+  "madrid", "barcelona", "lisbon", "lisboa", "rome", "roma", "milan", "milano", "vienna",
+  "wien", "zurich", "zürich", "geneva", "genève", "prague", "praha", "warsaw", "warszawa",
+  "budapest", "athens", "athen", "istanbul", "moscow", "moskva", "kyiv", "tallinn", "riga",
+  "vilnius", "helsinki", "reykjavik", "copenhagen", "københavn", "stockholm", "gothenburg",
+  "göteborg", "oslo", "bergen", "tokyo", "beijing", "shanghai", "hong kong", "seoul",
+  "mumbai", "delhi", "bangalore", "bengaluru", "toronto", "vancouver", "montreal",
+  "chicago", "boston", "seattle", "los angeles", "san francisco", "san diego",
+  "new orleans", "las vegas", "miami", "atlanta", "denver", "detroit", "philadelphia",
+  "melbourne", "auckland", "cape town", "nairobi", "lagos", "cairo", "kairo", "johannesburg",
+]

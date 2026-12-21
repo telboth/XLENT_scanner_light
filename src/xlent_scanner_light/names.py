@@ -59,7 +59,11 @@ CANDIDATE_RE = re.compile(
 _LEAD_STOP = frozenset(
     "hi hei heisann hej hallo hello dear kjære kære the a an re sv fw fwd vs til to cc "
     "from fra sent subject emne takk tack thanks thank mvh hilsen best regards og and och "
-    "med with for ved by av af hos".split()
+    "med with for ved by av af hos "
+    # Bestemmerord og pronomen: «DEN VIKTIGE KONSEKVENSEN», «The Board», «Denne Rapporten».
+    "den det dei dette denne disse detta denna dessa this that these those our your their "
+    "vår vårt våre min mitt mine din ditt dine hans hennes deres vores jeres ny nye new "
+    "alle all alla samtlige every each".split()
 )
 REVERSED_RE = re.compile(rf"^({_TOKEN}), ({_TOKEN}(?: {_TOKEN})?)$")
 
@@ -265,6 +269,15 @@ def _score_lists(c: _Cand) -> None:
     unknown = sum(1 for f, la, li in zip(first, last, listed) if not (f or la or li))
     if unknown:
         c.add("ukjent ledd", -1.5 * unknown)
+        info0 = load_wordlists().first(toks[0])
+        if all(_is_caps(t) for t in toks) and (info0 is None or info0.bucket <= 2):
+            # Overskrifter i STORE BOKSTAVER: et navn med versaler starter med et vanlig fornavn.
+            c.add("STORE BOKSTAVER med vanlige ord", -3)
+    if first[0] and len(toks) >= 2:
+        info = load_wordlists().first(toks[0])
+        if info is not None and info.bucket <= 2:
+            # Sjeldne fornavn er ofte vanlige ord (Delta Lake, Random Forest, Southern ...).
+            c.add("sjeldent fornavn", -2)
 
 
 def _score_context(c: _Cand, blocks: list[Block], lex: dict, filt: dict) -> None:
@@ -297,6 +310,11 @@ def _score_context(c: _Cand, blocks: list[Block], lex: dict, filt: dict) -> None
         c.add("stedsnavn", -3)
         if _PLACE_PREP.search(before):
             c.add("i/fra + sted", -1)
+    geo = lex["geography"]
+    if len(c.tokens) >= 2 and toks_n[0] in geo["directions"]:
+        c.add("retningsord + sted", -4)
+    elif norm in geo["places"] or any(t in geo["places"] for t in toks_n):
+        c.add("sted (land/region/by)", -3)
     tw = lex["time_words"]
     if norm in tw["months"] or norm in tw["weekdays"] or any(t in tw["weekdays"] for t in toks_n):
         c.add("måned eller ukedag", -5)
@@ -354,6 +372,29 @@ def _propagate(cands: list[_Cand]) -> None:
             c.add("fullt navn funnet i dokumentet", 3)
 
 
+_ENUM_SEP = re.compile(r"^\s*(?:,|;|/|og|and|och|eller|or|samt)\s*$", re.IGNORECASE)
+
+
+def _score_enumerations(cands: list[_Cand], blocks: list[Block]) -> None:
+    """Navn ramses gjerne opp sammen med andre navn. Står kandidaten i en oppramsing
+    med ord som ikke finnes i noen navneliste (Random Forest, Gradient Boosting og
+    Logistic Regression), er den trolig et fagbegrep."""
+    by_block: dict[int, list[_Cand]] = {}
+    for c in cands:
+        by_block.setdefault(c.block_index, []).append(c)
+    for i, group in by_block.items():
+        group.sort(key=lambda c: c.start)
+        text = blocks[i].text
+        for k, c in enumerate(group):
+            neighbours = []
+            if k > 0 and _ENUM_SEP.match(text[group[k - 1].end : c.start]):
+                neighbours.append(group[k - 1])
+            if k + 1 < len(group) and _ENUM_SEP.match(text[c.end : group[k + 1].start]):
+                neighbours.append(group[k + 1])
+            if any(not n.listed for n in neighbours):
+                c.add("oppramset sammen med ikke-navn", -2)
+
+
 def detect_names(doc: Document) -> list[NameFinding]:
     blocks = doc.blocks
     lex = load_lexicon()
@@ -366,6 +407,7 @@ def detect_names(doc: Document) -> list[NameFinding]:
         _score_structure(c, blocks, closing)
         _score_context(c, blocks, lex, filt)
         _score_emails(c, local_parts)
+    _score_enumerations(cands, blocks)
     _propagate(cands)
     for c in cands:
         # Navn som også er vanlige ord (Per, Liv, Bo) krever et signal utover navnelisten.

@@ -1,0 +1,78 @@
+name: windows
+
+# Bygger Windows-installeren, kjører selvtest på det bygde programmet og sjekker størrelsen.
+# Kjører på pull requests (slik at bygget alltid er testet), manuelt og på versjonstagger.
+# På en tag v* lastes installeren opp til en GitHub-release.
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: Avhengigheter
+        run: uv sync --locked --extra app --group build
+      - name: Tester
+        run: uv run pytest -q
+      - name: PyInstaller
+        working-directory: packaging
+        run: uv run pyinstaller xlent_scanner_light.spec --noconfirm --distpath ..\dist --workpath ..\build
+      - name: Selvtest av bygget program
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\XLENT scanner light\XLENT scanner light.exe" -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { throw "Selvtest feilet med kode $($p.ExitCode)" }
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { choco install innosetup --yes --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          $version = (uv run python -c "import xlent_scanner_light; print(xlent_scanner_light.__version__)").Trim()
+          & $iscc "/DAppVersion=$version" packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC feilet" }
+      - name: Størrelsesgrense
+        run: uv run python tools/check_size.py --dir "dist/XLENT scanner light" --installer "dist/installer/*.exe"
+      - name: Stille installasjon og selvtest av installert program
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist\installer\*.exe | Select-Object -First 1
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installasjon feilet med kode $($p.ExitCode)" }
+          $exe = Join-Path $env:LOCALAPPDATA "Programs\XLENT scanner light\XLENT scanner light.exe"
+          $t = Start-Process -FilePath $exe -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
+          if ($t.ExitCode -ne 0) { throw "Selvtest av installert program feilet" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xlent-scanner-light-windows
+          path: dist/installer/*.exe
+          retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: xlent-scanner-light-windows
+      - name: Last opp til release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "Windows-installer bygget av GitHub Actions."
+          gh release upload "$GITHUB_REF_NAME" *.exe --repo "$GITHUB_REPOSITORY" --clobber

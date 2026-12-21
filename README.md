@@ -29,6 +29,23 @@ Programmet går aldri på nett; listene sjekkes inn. Kilder, kreditering og kjen
 står i [data/SOURCES.md](src/xlent_scanner_light/data/SOURCES.md). Håndkuraterte lister
 (tvetydige navn, firma- og gateendelser, måneder, produkter) ligger i `data/lexicon.toml`.
 
+## Installer (Windows)
+
+Installeren bygges av GitHub Actions (`.github/workflows/windows.yml`) på hver pull request og
+lastes opp til en release når en versjonstag (`v*`) pushes. Den installerer per bruker uten
+administratorrettigheter, under `%LOCALAPPDATA%\Programs\XLENT scanner light`. Programmet bruker
+Edge WebView2, som følger med Windows 10 og 11.
+
+Bygget sjekkes mot en størrelsesgrense (`tools/check_size.py`: installer høyst 60 MB, installert
+mappe høyst 150 MB) og kjører en selvtest (`--selftest`) både før og etter installasjon.
+
+Programvinduet kan også startes fra kildekoden:
+
+```
+uv sync --extra app
+uv run xlent-scanner-light
+```
+
 ## Kom i gang
 
 Krever [uv](https://docs.astral.sh/uv/). Python 3.13 og 3.14 er testet.

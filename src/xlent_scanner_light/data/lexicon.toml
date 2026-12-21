@@ -11,7 +11,7 @@ nb = [
   "rune", "bjørn", "ørn", "storm", "mai", "eli", "rein", "lin", "lill", "ruth",
   "berg", "strand", "dal", "holm", "lie", "haug", "bakke", "vik", "sand", "stein",
   "elv", "fjell", "foss", "lund", "eng", "hagen", "lind", "bakken", "hall", "rosa",
-  "fred", "hjelm",
+  "fred", "hjelm", "de", "den", "dem", "man",
 ]
 sv = [
   "per", "liv", "sol", "bo", "ask", "dag", "tor", "kaj", "sten", "björn", "örn",
@@ -75,5 +75,6 @@ names = [
   "teams", "microsoft teams", "slack", "excel", "word", "powerpoint", "outlook",
   "sharepoint", "onedrive", "zoom", "google meet", "copilot", "chatgpt", "gemini",
   "jira", "confluence", "github", "gitlab", "azure", "aws", "salesforce", "hubspot",
-  "visma", "tripletex", "dynamics", "power bi", "power apps", "servicenow",
+  "visma", "tripletex", "dynamics", "power bi", "power apps", "servicenow", "finder",
+  "quick look", "spotlight", "windows", "macos", "linux", "android", "iphone",
 ]

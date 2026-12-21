@@ -68,3 +68,9 @@ def test_sources_document_credits_ssb_and_scb():
     text = (DATA / "SOURCES.md").read_text(encoding="utf-8")
     assert "CC BY 4.0" in text and "Statistisk sentralbyrå" in text
     assert "SCB" in text and "CC0" in text
+
+
+def test_us_first_names_from_ssa():
+    info = wl.load_wordlists().first("Emily")
+    assert "us" in info.sources
+    assert wl.load_wordlists().first("Oluwaseun") is not None

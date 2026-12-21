@@ -1,6 +1,9 @@
 """Bygger navne- og stedslister for XLENT scanner light fra offentlig statistikk.
 
-Kjør fra repo-roten (krever nett):  uv run python tools/build_wordlists.py
+Kjør fra repo-roten (krever nett):  uv run python tools/build_wordlists.py [--ssa-zip names.zip]
+
+--ssa-zip: lokal kopi av SSAs "National data" (https://www.ssa.gov/oact/babynames/names.zip).
+SSA avviser automatiske nedlastinger, så filen lastes ned manuelt i en nettleser.
 Resultat: src/xlent_scanner_light/data/wordlists.tsv.gz og data/SOURCES.md.
 
 Programmet selv går aldri på nett; listene bygges her og sjekkes inn.
@@ -14,6 +17,7 @@ import sys
 import time
 import unicodedata
 import urllib.request
+import zipfile
 from datetime import date
 from pathlib import Path
 
@@ -26,7 +30,9 @@ USER_AGENT = "xlent-scanner-light-wordlist-builder/0.1"
 
 # Omtrentlig folketall for perioden dataene gjelder. Brukes bare til å
 # gruppere navn i frekvensklasser (antall per million), ikke som statistikk.
-POPULATION = {"no": 5_600_000, "se": 10_380_000}
+POPULATION = {"no": 5_600_000, "se": 10_380_000, "us": 0}  # "us" settes fra SSA-dataene
+SSA_FROM_YEAR = 1950  # omtrent dagens yrkesaktive og eldre
+SSA_MIN_BIRTHS = 100
 
 SSB_PX = "https://data.ssb.no/api/pxwebapi/v2/tables/{table}/data"
 SSB_KLASS = "https://data.ssb.no/api/klass/v1/classifications/{cls}/codesAt.json?date={day}"
@@ -121,6 +127,25 @@ def scb_kommuner() -> list[str]:
     return out
 
 
+# ------------------------------------------------------------------ SSA
+def ssa_names(zip_path: Path) -> tuple[dict[str, int], int]:
+    """Fornavn -> antall fødte (begge kjønn) fra SSA_FROM_YEAR, og totalt antall fødte."""
+    totals: dict[str, int] = {}
+    births = 0
+    with zipfile.ZipFile(zip_path) as zf:
+        for info in zf.infolist():
+            name = info.filename
+            if not (name.startswith("yob") and name.endswith(".txt")) or "/" in name:
+                continue
+            if int(name[3:7]) < SSA_FROM_YEAR:
+                continue
+            for line in zf.read(info).decode("ascii").splitlines():
+                first, _sex, count = line.split(",")
+                totals[first] = totals.get(first, 0) + int(count)
+                births += int(count)
+    return {k: v for k, v in totals.items() if v >= SSA_MIN_BIRTHS}, births
+
+
 # ------------------------------------------------------------------ bygg
 def bucket(count: int, country: str) -> int:
     per_million = count / POPULATION[country] * 1_000_000
@@ -136,6 +161,9 @@ def bucket(count: int, country: str) -> int:
 
 
 def main() -> int:
+    ssa_zip = None
+    if "--ssa-zip" in sys.argv:
+        ssa_zip = Path(sys.argv[sys.argv.index("--ssa-zip") + 1])
     today = date.today().isoformat()
     entries: dict[tuple[str, str], dict] = {}
 
@@ -159,6 +187,14 @@ def main() -> int:
         counts[table] = len(names)
         for name, n in names.items():
             add(kind, name, "se", n)
+
+    counts["ssa"] = 0
+    if ssa_zip is not None:
+        ssa, births = ssa_names(ssa_zip)
+        POPULATION["us"] = births
+        counts["ssa"] = len(ssa)
+        for name, n in ssa.items():
+            add("F", name, "us", n)
 
     places_no = ssb_klass(131, "2026-01-01") + ssb_klass(110, "2026-01-01")
     places_se = scb_kommuner()
@@ -200,6 +236,7 @@ Bygget {today} med `tools/build_wordlists.py`. Filen `wordlists.tsv.gz` er avled
 | Svenske förnamn (minst 10 bærere, 2020) | SCB, BE0001FNamn10 | CC0 | {counts['BE0001FNamn10']} |
 | Svenske efternamn (minst 10 bærere, 2020) | SCB, BE0001ENamn10 | CC0 | {counts['BE0001ENamn10']} |
 | Svenske kommuner | SCB, BE0101A regioner | CC0 | {counts['places_se']} |
+| Amerikanske fornavn (minst {SSA_MIN_BIRTHS} fødte {SSA_FROM_YEAR}–2025) | US Social Security Administration, national baby names (names.zip) | Offentlig eie (US Government work) | {counts['ssa']} |
 
 SSB-data: Inneholder data under Norsk lisens for offentlige data / CC BY 4.0 fra
 Statistisk sentralbyrå (https://www.ssb.no). Lisens: https://creativecommons.org/licenses/by/4.0/.
@@ -212,8 +249,9 @@ SCB-data: Källa: SCB (CC0).
 
 - Danske navn: Danmarks Statistik har ingen nedlastbar navneliste med oppgitt lisens.
   Danske navn dekkes delvis av de norske og svenske listene.
-- Engelske navn: US Census og SSA avviser automatiske nedlastinger. Mange engelske
-  fornavn finnes i SCBs lister.
+- Engelske etternavn: US Census 2010-listen mangler. Census avviser automatiske
+  nedlastinger, og den manuelle nedlastingen ga også en feilside. Mange engelske
+  etternavn finnes i SCBs lister. SSA-fornavn må lastes ned manuelt og gis med --ssa-zip.
 - Danske stedsnavn: Dataforsyningen krever innlogging.
 """,
         encoding="utf-8",

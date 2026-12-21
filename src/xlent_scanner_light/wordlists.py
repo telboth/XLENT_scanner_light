@@ -9,7 +9,7 @@ import gzip
 import tomllib
 import unicodedata
 from dataclasses import dataclass
-from functools import cache
+from functools import cache, cached_property
 from importlib import resources
 
 _ASCII_MAP = str.maketrans({
@@ -39,8 +39,15 @@ class Wordlists:
     first_names: dict[str, NameInfo]
     surnames: dict[str, NameInfo]
     places: frozenset[str]
-    ascii_first: dict[str, str]
-    ascii_surnames: dict[str, str]
+
+    @cached_property
+    def ascii_first(self) -> dict[str, str]:
+        """ASCII-variant -> navn, bygges først ved behov (e-postmatching)."""
+        return {fold_ascii(k): k for k in self.first_names}
+
+    @cached_property
+    def ascii_surnames(self) -> dict[str, str]:
+        return {fold_ascii(k): k for k in self.surnames}
 
     def first(self, token: str) -> NameInfo | None:
         return self.first_names.get(normalize(token))
@@ -57,6 +64,7 @@ def load_wordlists() -> Wordlists:
     first: dict[str, NameInfo] = {}
     last: dict[str, NameInfo] = {}
     places: set[str] = set()
+    infos: dict[tuple[str, str], NameInfo] = {}  # deler like objekter, raskere lasting
     path = resources.files("xlent_scanner_light") / "data" / "wordlists.tsv.gz"
     with path.open("rb") as raw, gzip.open(raw, "rt", encoding="utf-8") as fh:
         for line in fh:
@@ -66,15 +74,11 @@ def load_wordlists() -> Wordlists:
             if kind == "P":
                 places.add(key)
                 continue
-            info = NameInfo(int(bucket), frozenset(sources.split(",")))
+            info = infos.get((bucket, sources))
+            if info is None:
+                info = infos[(bucket, sources)] = NameInfo(int(bucket), frozenset(sources.split(",")))
             (first if kind == "F" else last)[key] = info
-    return Wordlists(
-        first_names=first,
-        surnames=last,
-        places=frozenset(places),
-        ascii_first={fold_ascii(k): k for k in first},
-        ascii_surnames={fold_ascii(k): k for k in last},
-    )
+    return Wordlists(first_names=first, surnames=last, places=frozenset(places))
 
 
 @cache

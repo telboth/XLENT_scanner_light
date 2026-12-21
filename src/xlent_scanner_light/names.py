@@ -387,6 +387,12 @@ def _score_context(c: _Cand, blocks: list[Block], lex: dict, filt: dict) -> None
     if any(t in filt["stopwords"] or t in filt["generic_title_case_words"] for t in toks_n):
         c.add("vanlig fagord", -3)
     if len(c.tokens) == 1:
+        if any(norm in words for words in lex["function_words"].values()):
+            c.add("funksjonsord (spørreord, pronomen ...)", -10)
+        info = wl.first(c.tokens[0])
+        if info is not None and info.bucket <= 2 and not _TRIGGER_BEFORE.search(before):
+            # Sjeldne fornavn alene er ofte forkortelser eller titler (Geo, Dev, Fin).
+            c.add("sjeldent fornavn alene", -1.5)
         if re.search(r"(?:^|[.!?:]\s+)$", before) and not c.has_positive_context():
             c.add("første ord i setning", -1)
         if block.kind == HEADING:

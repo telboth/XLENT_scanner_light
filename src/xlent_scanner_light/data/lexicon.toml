@@ -1,0 +1,79 @@
+# Håndkuraterte lister for navnegjenkjenning i XLENT scanner light.
+# Skrevet for dette prosjektet (Apache-2.0). Alle oppslag skjer uten hensyn til
+# store/små bokstaver. Hold listene generelle: ikke legg inn ord fra testsettet
+# bare for å få et testtilfelle til å passere.
+
+[ambiguous_names]
+# Fornavn eller etternavn som også er vanlige ord. Krever et ekstra signal
+# (kontekst, struktur eller fullt navn) før de regnes som navn.
+nb = [
+  "per", "liv", "sol", "bo", "ask", "dag", "tor", "kai", "stig", "vår", "siv",
+  "rune", "bjørn", "ørn", "storm", "mai", "eli", "rein", "lin", "lill", "ruth",
+  "berg", "strand", "dal", "holm", "lie", "haug", "bakke", "vik", "sand", "stein",
+  "elv", "fjell", "foss", "lund", "eng", "hagen", "lind", "bakken", "hall", "rosa",
+  "fred", "hjelm",
+]
+sv = [
+  "per", "liv", "sol", "bo", "ask", "dag", "tor", "kaj", "sten", "björn", "örn",
+  "storm", "maj", "ros", "berg", "strand", "holm", "lind", "lund", "sand",
+  "sjö", "ström", "ek", "malm", "fors", "hall", "bäck", "eng", "frid", "vide",
+]
+da = [
+  "per", "liv", "sol", "bo", "ask", "dag", "kaj", "sten", "storm", "maj", "ib",
+  "holm", "lund", "strand", "berg", "skov", "dal", "bach", "krog", "bent",
+]
+en = [
+  "will", "bill", "may", "june", "april", "august", "frank", "grace", "hope", "joy",
+  "dawn", "summer", "art", "pat", "sue", "max", "jack", "ray", "dean", "drew",
+  "faith", "lane", "page", "rich", "rob", "mark", "rose", "else", "even", "glen",
+  "victor", "baker", "smith", "miller", "cook", "king", "young", "white",
+  "black", "brown", "green", "hill", "wood", "stone", "ward", "price", "rice",
+]
+
+[organization]
+# Selskapsformer som etterledd. Et ord rett før er normalt del av et firmanavn.
+suffixes = [
+  "as", "asa", "ab", "a/s", "aps", "i/s", "ans", "da", "ks", "sa", "ltd", "limited",
+  "inc", "inc.", "corp", "corp.", "corporation", "gmbh", "ag", "oy", "oyj", "bv",
+  "nv", "llc", "plc", "lp", "llp", "srl", "spa", "sas", "kb", "hb", "publ",
+]
+# Ord som tyder på at hele uttrykket er en organisasjon, ikke en person.
+head_words = [
+  "konsult", "consulting", "rådgivning", "advokatfirma", "revisjon", "energi",
+  "analytics", "group", "gruppen", "holding", "partners", "solutions", "systems",
+  "services", "technologies", "technology", "software", "bank", "sparebank",
+  "forsikring", "kommune", "fylkeskommune", "universitet", "university",
+  "sykehus", "sjukhus", "hospital", "stiftelse", "foundation", "institute",
+  "institutt", "forening", "förening", "forbund", "controls", "industries",
+  "international", "nordic", "norge", "sverige", "danmark", "invest", "capital",
+]
+
+[address]
+street_suffixes = [
+  "gate", "gata", "gaten", "gatan", "vei", "veien", "veg", "vegen", "vej", "vejen",
+  "väg", "vägen", "allé", "alle", "plass", "plassen", "plads", "torg", "torget",
+  "torv", "stræde", "stredet", "gränd", "street", "st.", "road", "rd.", "avenue",
+  "ave.", "lane", "way", "boulevard", "square",
+]
+
+[time_words]
+months = [
+  "januar", "februar", "mars", "april", "mai", "juni", "juli", "august",
+  "september", "oktober", "november", "desember", "december", "januari",
+  "februari", "maj", "augusti", "marts", "january", "february", "march", "june",
+  "july", "october",
+]
+weekdays = [
+  "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag",
+  "måndag", "tisdag", "lördag", "söndag", "monday", "tuesday", "wednesday",
+  "thursday", "friday", "saturday", "sunday",
+]
+
+[products]
+# Programvare og tjenester som ofte står med stor forbokstav i arbeidsdokumenter.
+names = [
+  "teams", "microsoft teams", "slack", "excel", "word", "powerpoint", "outlook",
+  "sharepoint", "onedrive", "zoom", "google meet", "copilot", "chatgpt", "gemini",
+  "jira", "confluence", "github", "gitlab", "azure", "aws", "salesforce", "hubspot",
+  "visma", "tripletex", "dynamics", "power bi", "power apps", "servicenow",
+]

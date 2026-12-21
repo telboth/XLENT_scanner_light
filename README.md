@@ -4,7 +4,7 @@ Lett, lokal variant av XLENT Scanner. Finner sensitiv informasjon (navn, fødsel
 telefon, e-post, kontonummer, IBAN, hemmeligheter m.m.) i dokumenter før innhold deles
 med nettbaserte AI-tjenester, og kan anonymisere dem.
 
-**Status:** tidlig skjelett. Foreløpig finnes bare testsett, fasit og måleverktøy.
+**Status:** tidlig utvikling. Testsett, fasit, måleverktøy og ordlister finnes; detektorene kommer.
 
 ## Prinsipper
 
@@ -20,6 +20,14 @@ med nettbaserte AI-tjenester, og kan anonymisere dem.
 Apache License 2.0, se [LICENSE](LICENSE). Alle avhengigheter har tillatende lisenser
 (PDF håndteres med pypdfium2/PDFium, Apache-2.0/BSD-3). PyMuPDF brukes ikke, fordi
 den er AGPL-lisensiert.
+
+## Ordlister
+
+Navne- og stedslister ligger i `src/xlent_scanner_light/data/` og bygges fra offentlig
+statistikk (SSB, CC BY 4.0, og SCB, CC0) med `uv run python tools/build_wordlists.py`.
+Programmet går aldri på nett; listene sjekkes inn. Kilder, kreditering og kjente hull
+står i [data/SOURCES.md](src/xlent_scanner_light/data/SOURCES.md). Håndkuraterte lister
+(tvetydige navn, firma- og gateendelser, måneder, produkter) ligger i `data/lexicon.toml`.
 
 ## Utvikling
 

@@ -1,0 +1,129 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/08_arkitekturnotat_nb.docx",
+  "format": "docx",
+  "language": "nb",
+  "split": "tune",
+  "description": "Teknisk arkitekturnotat med få navn, mange fagbegreper og overskrifter i versaler.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Lars Henrik Strøm",
+      "count": 1,
+      "required": true,
+      "note": "Topptekst etter 'Utarbeidet av'"
+    },
+    {
+      "category": "person_name",
+      "text": "Ragnhild Furu",
+      "count": 1,
+      "required": true,
+      "note": "Ansvarlig-kolonne"
+    },
+    {
+      "category": "person_name",
+      "text": "Bo Lindqvist",
+      "count": 1,
+      "required": true,
+      "note": "Tvetydig fornavn i ansvarlig-kolonne"
+    },
+    {
+      "category": "person_name",
+      "text": "Ahmed Yusuf Ali",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Elin Marie Haugland",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Ragnhild",
+      "count": 1,
+      "required": false,
+      "note": "Fornavn alene; fullt navn finnes"
+    },
+    {
+      "category": "person_name",
+      "text": "Bo",
+      "count": 1,
+      "required": false,
+      "note": "Tvetydig fornavn alene; fullt navn finnes"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "DEN VIKTIGE KONSEKVENSEN",
+      "must_not_be": "person_name",
+      "reason": "Overskrift i versaler"
+    },
+    {
+      "text": "RISIKO OG TILTAK",
+      "must_not_be": "person_name",
+      "reason": "Overskrift i versaler"
+    },
+    {
+      "text": "ARKITEKTURNOTAT",
+      "must_not_be": "person_name",
+      "reason": "Overskrift"
+    },
+    {
+      "text": "Data Warehouse",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Event Driven Architecture",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Apache Kafka",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Change Data Capture",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Delta Lake",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Apache Iceberg",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Unity Catalog",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Microsoft Purview",
+      "must_not_be": "person_name",
+      "reason": "Produkt"
+    },
+    {
+      "text": "Clean Architecture",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Twelve Factor App",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Alternativ A",
+      "must_not_be": "person_name",
+      "reason": "Vanlig ord"
+    }
+  ]
+}

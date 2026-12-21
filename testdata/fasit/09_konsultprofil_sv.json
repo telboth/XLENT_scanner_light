@@ -1,0 +1,120 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/09_konsultprofil_sv.docx",
+  "format": "docx",
+  "language": "sv",
+  "split": "tune",
+  "description": "Svensk konsulentprofil med navn i løpende tekst, regioner og fagbegreper.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Elsa Bergström Nyqvist",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Elsa",
+      "count": 3,
+      "required": false,
+      "note": "Fornavn alene; fullt navn finnes"
+    },
+    {
+      "category": "person_name",
+      "text": "Johan Lindgren",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Fatima Haddad",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Karin Sjöberg",
+      "count": 2,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Mikael Åström",
+      "count": 2,
+      "required": true,
+      "note": "Kolon foran + referanse"
+    },
+    {
+      "category": "person_name",
+      "text": "Sara Holm",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Sol Andersson",
+      "count": 1,
+      "required": true,
+      "note": "Fornavn som også er vanlig ord"
+    },
+    {
+      "category": "email",
+      "text": "elsa.nyqvist@konsult.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "070-123 45 67",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Domain Driven Design",
+      "must_not_be": "person_name",
+      "reason": "Metode"
+    },
+    {
+      "text": "Test Driven Development",
+      "must_not_be": "person_name",
+      "reason": "Metode"
+    },
+    {
+      "text": "Västra Götaland",
+      "must_not_be": "person_name",
+      "reason": "Region"
+    },
+    {
+      "text": "Norra Sverige",
+      "must_not_be": "person_name",
+      "reason": "Region"
+    },
+    {
+      "text": "Event Sourcing",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Azure Service Bus",
+      "must_not_be": "person_name",
+      "reason": "Tjeneste"
+    },
+    {
+      "text": "Spring Boot",
+      "must_not_be": "person_name",
+      "reason": "Rammeverk"
+    },
+    {
+      "text": "Apache Camel",
+      "must_not_be": "person_name",
+      "reason": "Rammeverk"
+    },
+    {
+      "text": "Stockholm",
+      "must_not_be": "person_name",
+      "reason": "Sted"
+    }
+  ]
+}

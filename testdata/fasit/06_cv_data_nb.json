@@ -1,0 +1,184 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/06_cv_data_nb.docx",
+  "format": "docx",
+  "language": "nb",
+  "split": "tune",
+  "description": "Norsk CV med mange fagbegreper, overskrifter i versaler, titler foran navn og referanser.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Henrik Aasland Bøe",
+      "count": 1,
+      "required": true,
+      "note": "Overskrift i CV"
+    },
+    {
+      "category": "person_name",
+      "text": "Henrik",
+      "count": 2,
+      "required": false,
+      "note": "Fornavn alene; fullt navn finnes"
+    },
+    {
+      "category": "person_name",
+      "text": "Kristin Myhre Eide",
+      "count": 2,
+      "required": true,
+      "note": "Tittel foran + referanse"
+    },
+    {
+      "category": "person_name",
+      "text": "Tariq Mahmood",
+      "count": 1,
+      "required": true,
+      "note": "Tittel med stor forbokstav foran"
+    },
+    {
+      "category": "person_name",
+      "text": "Sunniva Lie",
+      "count": 1,
+      "required": true,
+      "note": "Etternavn som også er vanlig ord"
+    },
+    {
+      "category": "person_name",
+      "text": "Marit Østby",
+      "count": 1,
+      "required": true,
+      "note": "Etter 'professor'"
+    },
+    {
+      "category": "person_name",
+      "text": "JONAS WIIK",
+      "count": 1,
+      "required": true,
+      "note": "STORE BOKSTAVER"
+    },
+    {
+      "category": "email",
+      "text": "henrik.boe@konsulent.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "916 42 873",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "951 22 384",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Delta Lake",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Random Forest",
+      "must_not_be": "person_name",
+      "reason": "Algoritme"
+    },
+    {
+      "text": "Gradient Boosting",
+      "must_not_be": "person_name",
+      "reason": "Algoritme"
+    },
+    {
+      "text": "Logistic Regression",
+      "must_not_be": "person_name",
+      "reason": "Algoritme"
+    },
+    {
+      "text": "Apache Spark",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Unity Catalog",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Data Vault",
+      "must_not_be": "person_name",
+      "reason": "Metode"
+    },
+    {
+      "text": "Neural Networks",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Event Hubs",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Domain Driven Design",
+      "must_not_be": "person_name",
+      "reason": "Metode"
+    },
+    {
+      "text": "Medallion Architecture",
+      "must_not_be": "person_name",
+      "reason": "Metode"
+    },
+    {
+      "text": "Change Data Capture",
+      "must_not_be": "person_name",
+      "reason": "Metode"
+    },
+    {
+      "text": "Great Expectations",
+      "must_not_be": "person_name",
+      "reason": "Verktøy"
+    },
+    {
+      "text": "Apache Airflow",
+      "must_not_be": "person_name",
+      "reason": "Verktøy"
+    },
+    {
+      "text": "Southern California",
+      "must_not_be": "person_name",
+      "reason": "Sted"
+    },
+    {
+      "text": "Western Australia",
+      "must_not_be": "person_name",
+      "reason": "Sted"
+    },
+    {
+      "text": "Northern Ireland",
+      "must_not_be": "person_name",
+      "reason": "Sted"
+    },
+    {
+      "text": "SAMMENDRAG",
+      "must_not_be": "person_name",
+      "reason": "Overskrift"
+    },
+    {
+      "text": "NØKKELKOMPETANSE",
+      "must_not_be": "person_name",
+      "reason": "Overskrift"
+    },
+    {
+      "text": "PROSJEKTERFARING",
+      "must_not_be": "person_name",
+      "reason": "Overskrift"
+    },
+    {
+      "text": "Universitetet i Bergen",
+      "must_not_be": "person_name",
+      "reason": "Institusjon"
+    }
+  ]
+}

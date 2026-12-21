@@ -1,0 +1,124 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/14_epost_holdout_nb_en.eml",
+  "format": "eml",
+  "language": "en+nb",
+  "split": "holdout",
+  "description": "HOLDOUT. E-posttråd om driftshendelse med headere og fagbegreper. Ikke bruk til justering.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Torunn Vatne",
+      "count": 2,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Kevin O'Brien",
+      "count": 2,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Jørgen Hauge",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Aisha Rahman",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Siv Moe",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Bjarne Sveen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Kevin",
+      "count": 2,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Jørgen",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Torunn",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "email",
+      "text": "torunn.vatne@drift.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "kevin.obrien@vendor.example",
+      "count": 2,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "jorgen.hauge@drift.example",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Delta Lake",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Root Cause Analysis",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Schema Evolution",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Bronze Layer",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Spark Structured Streaming",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Azure Key Vault",
+      "must_not_be": "person_name",
+      "reason": "Tjeneste"
+    },
+    {
+      "text": "DEN STORE FEILEN",
+      "must_not_be": "person_name",
+      "reason": "Versaler"
+    },
+    {
+      "text": "Gradient Boosting",
+      "must_not_be": "person_name",
+      "reason": "Algoritme"
+    }
+  ]
+}

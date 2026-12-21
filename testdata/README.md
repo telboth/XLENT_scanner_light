@@ -1,6 +1,6 @@
 # Syntetisk testsett – XLENT scanner light
 
-Fem dokumenter med fasit for å måle navnedeteksjon og øvrige identifikatorer.
+Femten dokumenter med fasit for å måle navnedeteksjon og øvrige identifikatorer.
 **Alt innhold er syntetisk.** Navn er vanlige navnekombinasjoner; fødselsnumre,
 kontonumre, org.nr, personnummer og IBAN er generert med gyldige kontrollsifre
 (kontonumre med fiktivt bankregister 9998). Kortnummeret er det kjente Visa-testnummeret,
@@ -14,6 +14,24 @@ Ingen ekte kundedata skal inn her.
 | 03_avtale_sv_en | pdf (tekstlag) | sv+en | Firmanavn som ligner personnavn, ikke-nordiske navn, titler; brukes også for PDF-sladding |
 | 04_prosjektpresentasjon_da_nb | pptx | da+nb | Lysbilder, tekstbokser og talenotater, CPR, hemmelighet |
 | 05_epost_traad_en_nb | eml | en+nb | Headere, signatur, sitert svar, passord i klartekst |
+| 06_cv_data_nb | docx | nb | CV med mange fagbegreper (Delta Lake, Random Forest), versaloverskrifter, titler foran navn |
+| 07_cv_ml_en | pdf | en | CV med ML-begreper, «Chief Data Officer Daniel …», fornavn som er ord (Will) |
+| 08_arkitekturnotat_nb | docx | nb | Teknisk notat med få navn, «DEN VIKTIGE KONSEKVENSEN», ansvarlig-kolonne |
+| 09_konsultprofil_sv | docx | sv | Svensk profil, regioner (Västra Götaland), Sol som fornavn |
+| 10_projektstatus_da | pptx | da | Talenotater, roller med kolon, danske regioner |
+| 11_fagartikkel_en | md | en | Forfattere, referanser, metoder oppkalt etter steder/personer |
+| 12_ressursplan | xlsx | nb | Navn i konsulentkolonne, teknologier og steder i andre kolonner |
+| 13_cv_holdout_sv_en | docx | sv+en | **Holdout** |
+| 14_epost_holdout_nb_en | eml | en+nb | **Holdout** |
+| 15_workshop_holdout_da_nb | pdf | da+nb | **Holdout** |
+
+## Justering og holdout
+
+Feltet `split` i fasit er `tune` (01–12, standard) eller `holdout` (13–15). Vekter og
+lister justeres bare mot `tune`. Holdout-dokumentene ble skrevet og målt før justeringen
+i milepæl 5 startet, og brukes bare til måling (`uv run python tools/measure_names.py --holdout`).
+Endres et holdout-dokument etter at det er sett i justeringen, må det erstattes av et nytt.
+Dokument 06–15 lages med `tools/lag_testsett_m5.py`.
 
 ## Fasitformat (`fasit/*.json`, schema `xlent-light-fasit/1`)
 

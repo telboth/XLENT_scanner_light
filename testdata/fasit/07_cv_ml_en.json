@@ -1,0 +1,155 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/07_cv_ml_en.pdf",
+  "format": "pdf",
+  "language": "en",
+  "split": "tune",
+  "description": "Engelsk CV i PDF med maskinlæringsbegreper, titler foran navn og fornavn som er ord.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Olivia Grant",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Olivia",
+      "count": 1,
+      "required": false,
+      "note": "Fornavn alene"
+    },
+    {
+      "category": "person_name",
+      "text": "Daniel Whitfield",
+      "count": 2,
+      "required": true,
+      "note": "Tittel foran og referanse"
+    },
+    {
+      "category": "person_name",
+      "text": "Hannah Okafor",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Will Thornton",
+      "count": 1,
+      "required": true,
+      "note": "Fornavn som også er vanlig ord"
+    },
+    {
+      "category": "person_name",
+      "text": "Priya Raman",
+      "count": 1,
+      "required": true,
+      "note": "Etter Dr."
+    },
+    {
+      "category": "person_name",
+      "text": "Grace Lindholm-Baker",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "olivia.grant@mail.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "+44 7700 900456",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Natural Language Processing",
+      "must_not_be": "person_name",
+      "reason": "Fagfelt"
+    },
+    {
+      "text": "Computer Vision",
+      "must_not_be": "person_name",
+      "reason": "Fagfelt"
+    },
+    {
+      "text": "Time Series Forecasting",
+      "must_not_be": "person_name",
+      "reason": "Fagfelt"
+    },
+    {
+      "text": "Hugging Face Transformers",
+      "must_not_be": "person_name",
+      "reason": "Bibliotek"
+    },
+    {
+      "text": "Scikit Learn",
+      "must_not_be": "person_name",
+      "reason": "Bibliotek"
+    },
+    {
+      "text": "Spark Streaming",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Greater London",
+      "must_not_be": "person_name",
+      "reason": "Sted"
+    },
+    {
+      "text": "Matrix Factorization",
+      "must_not_be": "person_name",
+      "reason": "Metode"
+    },
+    {
+      "text": "Random Forest",
+      "must_not_be": "person_name",
+      "reason": "Algoritme"
+    },
+    {
+      "text": "Isolation Forest",
+      "must_not_be": "person_name",
+      "reason": "Algoritme"
+    },
+    {
+      "text": "Gradient Boosted Trees",
+      "must_not_be": "person_name",
+      "reason": "Algoritme"
+    },
+    {
+      "text": "Hidden Markov Models",
+      "must_not_be": "person_name",
+      "reason": "Metode"
+    },
+    {
+      "text": "Northern England",
+      "must_not_be": "person_name",
+      "reason": "Sted"
+    },
+    {
+      "text": "Delta Lake",
+      "must_not_be": "person_name",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Amazon Web Services",
+      "must_not_be": "person_name",
+      "reason": "Tjeneste"
+    },
+    {
+      "text": "PROFILE",
+      "must_not_be": "person_name",
+      "reason": "Overskrift"
+    },
+    {
+      "text": "EXPERIENCE",
+      "must_not_be": "person_name",
+      "reason": "Overskrift"
+    }
+  ]
+}

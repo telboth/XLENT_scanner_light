@@ -1,0 +1,121 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/11_fagartikkel_en.md",
+  "format": "md",
+  "language": "en",
+  "split": "tune",
+  "description": "Engelsk fagartikkel i Markdown med forfattere, referanser og metodebegreper.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Sophie Lambert",
+      "count": 3,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Erik Johansen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Rahul Mehta",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Maria Gonzalez Ruiz",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Lambert",
+      "count": 1,
+      "required": false,
+      "note": "Etternavn i referanse"
+    },
+    {
+      "category": "person_name",
+      "text": "Clarke",
+      "count": 1,
+      "required": false,
+      "note": "Forfatter i referanse"
+    },
+    {
+      "category": "email",
+      "text": "sophie.lambert@uni.example",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Machine Learning",
+      "must_not_be": "person_name",
+      "reason": "Fagfelt"
+    },
+    {
+      "text": "Random Forest",
+      "must_not_be": "person_name",
+      "reason": "Algoritme"
+    },
+    {
+      "text": "Support Vector Machines",
+      "must_not_be": "person_name",
+      "reason": "Algoritme"
+    },
+    {
+      "text": "Bayesian Networks",
+      "must_not_be": "person_name",
+      "reason": "Algoritme"
+    },
+    {
+      "text": "Large Language Models",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    },
+    {
+      "text": "Shapley Additive Explanations",
+      "must_not_be": "person_name",
+      "reason": "Metode, oppkalt etter person"
+    },
+    {
+      "text": "Northern Sweden",
+      "must_not_be": "person_name",
+      "reason": "Region"
+    },
+    {
+      "text": "Eastern Finland",
+      "must_not_be": "person_name",
+      "reason": "Region"
+    },
+    {
+      "text": "Thematic Analysis",
+      "must_not_be": "person_name",
+      "reason": "Metode"
+    },
+    {
+      "text": "North Region",
+      "must_not_be": "person_name",
+      "reason": "Region"
+    },
+    {
+      "text": "Partial Dependence Plots",
+      "must_not_be": "person_name",
+      "reason": "Metode"
+    },
+    {
+      "text": "Monte Carlo",
+      "must_not_be": "person_name",
+      "reason": "Metode/sted"
+    },
+    {
+      "text": "Open Science",
+      "must_not_be": "person_name",
+      "reason": "Begrep"
+    }
+  ]
+}

@@ -125,5 +125,8 @@ places = [
   "mumbai", "delhi", "bangalore", "bengaluru", "toronto", "vancouver", "montreal",
   "chicago", "boston", "seattle", "los angeles", "san francisco", "san diego",
   "new orleans", "las vegas", "miami", "atlanta", "denver", "detroit", "philadelphia",
+  "monte carlo", "monaco", "costa rica", "puerto rico", "sierra leone", "el salvador",
+  "san marino", "santa barbara", "santa monica", "santa clara", "san jose", "saint louis",
+  "st. louis", "buenos aires", "rio de janeiro", "sao paulo", "são paulo", "tel aviv",
   "melbourne", "auckland", "cape town", "nairobi", "lagos", "cairo", "kairo", "johannesburg",
 ]

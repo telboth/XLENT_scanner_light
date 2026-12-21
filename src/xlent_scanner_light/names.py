@@ -297,7 +297,12 @@ def _score_lists(c: _Cand) -> None:
     if first[0] and last[-1]:
         c.add("fornavn + etternavn", 4)
     elif all(listed):
-        c.add("alle ledd i navnelister", 3.5)
+        wl = load_wordlists()
+        if any((i := wl.first(t)) is not None and i.bucket >= 3 for t in toks):
+            c.add("alle ledd i navnelister", 3.5)
+        else:
+            # Bare sjeldne eller etternavnsledd (Caspian Sea, Black Forest): svakt bevis.
+            c.add("alle ledd i navnelister, ingen vanlige fornavn", 2)
     elif first[0]:
         c.add("fornavn + ukjent ledd", 2)
     else:
@@ -356,6 +361,20 @@ def _score_context(c: _Cand, blocks: list[Block], lex: dict, filt: dict) -> None
         if _PLACE_PREP.search(before):
             c.add("i/fra + sted", -1)
     geo = lex["geography"]
+    if len(c.tokens) >= 2 and (toks_n[-1] in geo["feature_suffixes"] or toks_n[0] in geo["feature_prefixes"]):
+        first_info = wl.first(c.tokens[0])
+        # «Caspian Sea» og «Lake Superior» er steder. «Brian Lake» er en person: Lake er også
+        # et etternavn, og Brian er et vanlig fornavn. Sea, Ocean og River er ikke etternavn.
+        last_is_surname = wl.surname(c.tokens[-1]) is not None
+        if (
+            toks_n[0] in geo["feature_prefixes"]
+            or not last_is_surname
+            or first_info is None
+            or first_info.bucket < 3
+        ):
+            c.add("geografisk betegnelse", -4)
+    if any(t.endswith(tuple(geo["feature_endings"])) and len(t) > 6 for t in toks_n):
+        c.add("geografisk betegnelse", -4)
     if len(c.tokens) >= 2 and toks_n[0] in geo["directions"]:
         c.add("retningsord + sted", -4)
     elif norm in geo["places"] or any(t in geo["places"] for t in toks_n):
@@ -368,6 +387,12 @@ def _score_context(c: _Cand, blocks: list[Block], lex: dict, filt: dict) -> None
     if any(t in filt["stopwords"] or t in filt["generic_title_case_words"] for t in toks_n):
         c.add("vanlig fagord", -3)
     if len(c.tokens) == 1:
+        if any(norm in words for words in lex["function_words"].values()):
+            c.add("funksjonsord (spørreord, pronomen ...)", -10)
+        info = wl.first(c.tokens[0])
+        if info is not None and info.bucket <= 2 and not _TRIGGER_BEFORE.search(before):
+            # Sjeldne fornavn alene er ofte forkortelser eller titler (Geo, Dev, Fin).
+            c.add("sjeldent fornavn alene", -1.5)
         if re.search(r"(?:^|[.!?:]\s+)$", before) and not c.has_positive_context():
             c.add("første ord i setning", -1)
         if block.kind == HEADING:

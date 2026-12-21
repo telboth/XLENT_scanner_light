@@ -11,15 +11,17 @@ from __future__ import annotations
 import html
 import json
 import secrets
+import shutil
 import sys
 import tempfile
 import threading
+import time
+import traceback
 import webbrowser
-from email.parser import BytesParser
-from email.policy import default as email_policy
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import quote, unquote
 
 from xlent_scanner_light import __version__
 from xlent_scanner_light.extract import (
@@ -30,9 +32,15 @@ from xlent_scanner_light.extract import (
 )
 from xlent_scanner_light.names import detect_names
 from xlent_scanner_light.patterns import CATEGORIES, detect_patterns
+from xlent_scanner_light.redact import redact
 
-MAX_UPLOAD = 25 * 1024 * 1024
+MAX_UPLOAD = 250 * 1024 * 1024
+# Så mange tekstblokker vises i dokumentvisningen; alle analyseres uansett.
+MAX_SHOWN_BLOCKS = 3000
 HOST = "127.0.0.1"
+# Fast port når den er ledig, slik at en gammel fane etter omstart får en forståelig melding
+# (last inn på nytt) i stedet for «fikk ikke kontakt».
+PREFERRED_PORT = 8765
 
 
 def analyze_document(doc) -> dict:
@@ -71,7 +79,7 @@ def analyze_document(doc) -> dict:
     ]
     findings.sort(key=lambda f: (f["block"], f["start"]))
     blocks = []
-    for i, block in enumerate(doc.blocks):
+    for i, block in enumerate(doc.blocks[:MAX_SHOWN_BLOCKS]):
         # Mønsterfunn markeres foran navn når de overlapper (f.eks. navn inne i en e-postadresse).
         spans = sorted(
             (f["start"], f["kind"] == "name", -f["end"], f["end"], f["kind"], f["level"])
@@ -92,7 +100,12 @@ def analyze_document(doc) -> dict:
         blocks.append({"kind": block.kind, "location": block.location, "html": "".join(out)})
     return {
         "status": doc.status,
-        "warnings": doc.warnings,
+        "warnings": doc.warnings
+        + (
+            [f"Dokumentet har {len(doc.blocks)} tekstblokker. Alle er analysert, men bare de første {MAX_SHOWN_BLOCKS} vises."]
+            if len(doc.blocks) > MAX_SHOWN_BLOCKS
+            else []
+        ),
         "format": doc.format,
         "findings": findings,
         "blocks": blocks,
@@ -106,6 +119,10 @@ def analyze_document(doc) -> dict:
             },
         },
     }
+
+
+def _log(msg: str) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -142,51 +159,117 @@ class Handler(BaseHTTPRequestHandler):
         self._send(HTTPStatus.OK, page.encode("utf-8"), "text/html; charset=utf-8")
 
     def do_POST(self):
-        if not self._host_ok() or not secrets.compare_digest(self.headers.get("X-Token", ""), self.token):
-            return self._json(HTTPStatus.FORBIDDEN, {"error": "Ugyldig forespørsel."})
         length = int(self.headers.get("Content-Length") or 0)
+        if not self._host_ok() or not secrets.compare_digest(self.headers.get("X-Token", ""), self.token):
+            self._drain(length)
+            _log("Avvist forespørsel: siden er fra en tidligere oppstart, eller kom fra en annen side.")
+            return self._json(
+                HTTPStatus.FORBIDDEN,
+                {"error": "Siden hører til en tidligere oppstart av testsiden. Last inn siden på nytt (F5)."},
+            )
         if length > MAX_UPLOAD:
-            return self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "Filen er større enn 25 MB."})
-        body = self.rfile.read(length)
+            self._drain(length)  # les ut hele forespørselen, ellers ser nettleseren et brutt samband
+            _log(f"Avvist: filen er {length / 1e6:.1f} MB (grense {MAX_UPLOAD // 2**20} MB).")
+            return self._json(
+                HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": f"Filen er større enn {MAX_UPLOAD // 2**20} MB."}
+            )
+        started = time.monotonic()
         try:
             if self.path == "/analyze-text":
+                body = self.rfile.read(length)
                 if not (self.headers.get("Content-Type") or "").startswith("application/json"):
                     return self._json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "Forventet JSON."})
                 text = json.loads(body.decode("utf-8")).get("text", "")
                 return self._json(HTTPStatus.OK, analyze_document(extract_text(text)))
-            if self.path == "/analyze-file":
-                return self._json(HTTPStatus.OK, self._analyze_upload(body))
+            if self.path in {"/analyze-file", "/redact-file"}:
+                # Filen strømmes rett til en midlertidig mappe og slettes når svaret er sendt.
+                with tempfile.TemporaryDirectory(prefix="xlent-light-", ignore_cleanup_errors=True) as tmp:
+                    name, src = self._receive_file(Path(tmp), length)
+                    if self.path == "/redact-file":
+                        return self._send_redacted(name, src, Path(tmp))
+                    result = analyze_document(extract(src))
+                    result["file_name"] = name
+                # Svaret sendes først når den midlertidige mappen er slettet.
+                return self._json(HTTPStatus.OK, result)
+            self._drain(length)
         except UnsupportedFormat as exc:
+            _log(f"{self.path}: {exc}")
             return self._json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
         except Exception as exc:  # vis feilen i siden, ikke krasj serveren
-            return self._json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"Kunne ikke lese filen: {type(exc).__name__}"})
+            # Bare feiltype og sted logges, aldri innhold fra dokumentet.
+            tb = traceback.extract_tb(exc.__traceback__)[-1]
+            _log(f"{self.path}: FEIL {type(exc).__name__} i {Path(tb.filename).name}:{tb.lineno} ({length / 1e6:.1f} MB)")
+            return self._json(
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                {"error": f"Kunne ikke lese filen ({type(exc).__name__}). Se vinduet der testsiden kjører."},
+            )
+        finally:
+            if self.path in {"/analyze-text", "/analyze-file", "/redact-file"}:
+                _log(f"{self.path}: {length / 1e6:.1f} MB på {time.monotonic() - started:.2f} s")
         return self._json(HTTPStatus.NOT_FOUND, {"error": "Ukjent adresse."})
 
-    def _analyze_upload(self, body: bytes) -> dict:
-        ctype = self.headers.get("Content-Type") or ""
-        if not ctype.startswith("multipart/form-data"):
-            raise UnsupportedFormat("Forventet filopplasting.")
-        msg = BytesParser(policy=email_policy).parsebytes(
-            b"Content-Type: " + ctype.encode("latin-1") + b"\r\n\r\n" + body
-        )
-        part = next((p for p in msg.iter_parts() if p.get_filename()), None)
-        if part is None:
-            raise UnsupportedFormat("Ingen fil i forespørselen.")
-        name = Path(part.get_filename()).name
+    def _drain(self, length: int) -> None:
+        remaining = length
+        while remaining > 0:
+            chunk = self.rfile.read(min(remaining, 1 << 20))
+            if not chunk:
+                break
+            remaining -= len(chunk)
+
+    def _receive_file(self, folder: Path, length: int) -> tuple[str, Path]:
+        """Leser en rå filopplasting (application/octet-stream) til disk i biter.
+        Filnavnet kommer URL-kodet i X-File-Name; bare endelsen brukes på disk."""
+        name = Path(unquote(self.headers.get("X-File-Name") or "")).name
         suffix = Path(name).suffix.lower()
         if suffix not in SUPPORTED_SUFFIXES:
+            self._drain(length)
             raise UnsupportedFormat(f"Filtypen {suffix or '(ingen)'} støttes ikke.")
-        with tempfile.TemporaryDirectory(prefix="xlent-light-") as tmp:
-            path = Path(tmp) / f"opplastet{suffix}"
-            path.write_bytes(part.get_payload(decode=True) or b"")
-            result = analyze_document(extract(path))
-        result["file_name"] = name
-        return result
+        path = folder / f"opplastet{suffix}"
+        remaining = length
+        with path.open("wb") as fh:
+            while remaining > 0:
+                chunk = self.rfile.read(min(remaining, 1 << 20))
+                if not chunk:
+                    raise UnsupportedFormat("Opplastingen ble avbrutt.")
+                fh.write(chunk)
+                remaining -= len(chunk)
+        return name, path
+
+    def _send_redacted(self, name: str, src: Path, folder: Path) -> None:
+        """Sladder filen og sender kopien tilbake. Ingenting lagres etter svaret."""
+        suffix = src.suffix
+        dst = folder / f"sladdet{suffix}"
+        rep = redact(src, dst)
+        report = {
+            "replaced": rep.replaced,
+            "targets": len(rep.targets),
+            "residue": len(rep.residue),
+            "warnings": rep.warnings,
+        }
+        if not rep.ok:
+            return self._json(
+                HTTPStatus.UNPROCESSABLE_ENTITY,
+                {"error": f"Sladdingen er ikke komplett: {len(rep.residue)} funn finnes fortsatt i kopien. Filen er ikke sendt."},
+            )
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Length", str(dst.stat().st_size))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Redaction-Report", quote(json.dumps(report, ensure_ascii=False)))
+        stem = Path(name).stem
+        self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quote(stem + '_sladdet' + suffix)}")
+        self.end_headers()
+        with dst.open("rb") as fh:
+            shutil.copyfileobj(fh, self.wfile, 1 << 20)
 
 
 def serve(port: int = 0, open_browser: bool = True) -> ThreadingHTTPServer:
     handler = type("TokenHandler", (Handler,), {"token": secrets.token_urlsafe(24)})
-    server = ThreadingHTTPServer((HOST, port), handler)
+    try:
+        server = ThreadingHTTPServer((HOST, port or PREFERRED_PORT), handler)
+    except OSError:  # porten er opptatt: la systemet velge
+        server = ThreadingHTTPServer((HOST, 0), handler)
     url = f"http://{HOST}:{server.server_address[1]}/"
     print(f"XLENT scanner light testside: {url}  (Ctrl+C for å avslutte)")
     if open_browser:
@@ -283,14 +366,56 @@ function render(data, label) {
 }
 async function post(path, body, headers, label) {
   result.innerHTML = `<p class="empty">Analyserer ...</p>`;
+  let r;
   try {
-    const r = await fetch(path, { method: "POST", body, headers: { "X-Token": TOKEN, ...headers } });
-    render(await r.json(), label);
-  } catch (e) { render({ error: "Fikk ikke kontakt med testsiden. Kjører den fortsatt?" }, label); }
+    r = await fetch(path, { method: "POST", body, headers: { "X-Token": TOKEN, ...headers } });
+  } catch (e) {
+    render({ error: `Fikk ikke kontakt med testsiden (${e.message}). Kjører vinduet med testsiden fortsatt? Er den startet på nytt, bruk fanen som åpnet seg sist, eller last inn siden på nytt.` }, label);
+    return false;
+  }
+  let data;
+  try { data = await r.json(); }
+  catch (e) { data = { error: `Uventet svar fra testsiden (HTTP ${r.status}).` }; }
+  render(data, label);
+  return r.ok;
 }
 document.getElementById("btn-text").onclick = () =>
   post("/analyze-text", JSON.stringify({ text: document.getElementById("text").value }), { "Content-Type": "application/json" }, "Innlimt tekst");
-function sendFile(file) { const fd = new FormData(); fd.append("file", file); post("/analyze-file", fd, {}, file.name); }
+let lastFile = null;
+const MAX_MB = 250;
+async function readFile(file) {
+  // Les filen før sending. Filer i OneDrive som ikke er lastet ned, eller som endres mens de
+  // lastes opp, gir ellers en uforståelig nettverksfeil i nettleseren.
+  if (file.size > MAX_MB * 1024 * 1024) throw new Error(`Filen er ${(file.size / 1048576).toFixed(1)} MB. Grensen er ${MAX_MB} MB.`);
+  try { await file.slice(0, 1).arrayBuffer(); await file.slice(Math.max(0, file.size - 1)).arrayBuffer(); return file; }
+  catch (e) { throw new Error(`Nettleseren fikk ikke lest filen (${e.name}). Ligger den i OneDrive eller SharePoint uten å være lastet ned? Høyreklikk filen og velg «Behold alltid på denne enheten», eller kopier den til en lokal mappe. Er den åpen i Word eller Excel, lukk den først.`); }
+}
+const fileHeaders = f => ({ "Content-Type": "application/octet-stream", "X-File-Name": encodeURIComponent(f.name) });
+async function sendFile(file) {
+  try { lastFile = await readFile(file); }
+  catch (e) { render({ error: e.message }, file.name); return; }
+  post("/analyze-file", lastFile, fileHeaders(lastFile), file.name).then(() => {
+    if (!result.querySelector(".err")) result.insertAdjacentHTML("afterbegin",
+      `<p><button id="btn-redact">Sladd og last ned kopi</button> <span class="note" id="redact-note">Originalen endres ikke. «Mulige» funn sladdes også.</span></p>`);
+    const b = document.getElementById("btn-redact"); if (b) b.onclick = redactFile;
+  });
+}
+async function redactFile() {
+  const note = document.getElementById("redact-note");
+  note.textContent = "Sladder ...";
+  try {
+    const r = await fetch("/redact-file", { method: "POST", body: lastFile, headers: { "X-Token": TOKEN, ...fileHeaders(lastFile) } });
+    if (!r.ok) { note.textContent = (await r.json()).error; return; }
+    const rep = JSON.parse(decodeURIComponent(r.headers.get("X-Redaction-Report") || "%7B%7D"));
+    const blob = await r.blob();
+    const a = document.createElement("a");
+    const dot = lastFile.name.lastIndexOf(".");
+    a.href = URL.createObjectURL(blob);
+    a.download = lastFile.name.slice(0, dot) + "_sladdet" + lastFile.name.slice(dot);
+    a.click();
+    note.textContent = `Ferdig: ${rep.replaced} erstatninger, kontrollert uten rester.` + (rep.warnings || []).map(w => " " + w).join("");
+  } catch (e) { note.textContent = "Sladdingen feilet."; }
+}
 document.getElementById("file").onchange = e => e.target.files[0] && sendFile(e.target.files[0]);
 const drop = document.getElementById("drop");
 drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };

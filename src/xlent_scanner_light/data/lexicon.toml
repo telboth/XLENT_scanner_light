@@ -89,6 +89,20 @@ directions = [
   "nord", "sør", "syd", "øst", "vest", "nordre", "søndre", "østre", "vestre", "midt",
   "norra", "södra", "östra", "västra", "mellersta", "nordlige", "sydlige", "østlige", "vestlige",
 ]
+# Geografiske betegnelser som siste ledd (Caspian Sea, Hudson River) eller første ledd
+# (Lake Superior, Mount Everest). Gjelder bare når første ledd ikke er et vanlig fornavn,
+# slik at «Brian Lake» og «Adam Hill» fortsatt er personer.
+feature_suffixes = [
+  "sea", "ocean", "lake", "river", "bay", "gulf", "strait", "channel", "sound", "fjord",
+  "mountain", "mountains", "hills", "valley", "canyon", "desert", "forest", "island",
+  "islands", "peninsula", "coast", "glacier", "falls", "creek", "delta", "basin",
+  "sjø", "sjøen", "havet", "hav", "innsjø", "elv", "elva", "elven", "fjell", "fjellet",
+  "øy", "øya", "øyene", "dal", "dalen", "bukt", "bukta", "sjön", "älv", "älven", "berget",
+  "ön", "skogen", "sø", "søen", "å", "åen", "bjerg", "skov", "halvø",
+]
+feature_prefixes = ["lake", "mount", "mt.", "cape", "gulf", "bay", "isle", "river", "kapp", "kap"]
+# Endelser i sammensatte stedsnavn: Oslofjorden, Mjøsa er i stedslisten, Hardangervidda.
+feature_endings = ["fjorden", "fjord", "vidda", "breen", "sjøen", "elva", "fjellet", "sundet", "havet", "bukta"]
 # Land, delstater, regioner og storbyer utenfor de nordiske stedslistene.
 # Steder som også er vanlige fornavn (Jordan, Georgia, Victoria, Sydney, Austin,
 # Charlotte, Florence, Madison, Lincoln, Chad, Israel) er utelatt med vilje.
@@ -130,4 +144,38 @@ places = [
   "san marino", "santa barbara", "santa monica", "santa clara", "san jose", "saint louis",
   "st. louis", "buenos aires", "rio de janeiro", "sao paulo", "são paulo", "tel aviv",
   "melbourne", "auckland", "cape town", "nairobi", "lagos", "cairo", "kairo", "johannesburg",
+]
+
+[function_words]
+# Spørreord, pronomen, konjunksjoner og andre funksjonsord. De er aldri et navn alene,
+# selv om noen av dem står i navnelistene (How, Vad, Hur ...).
+en = [
+  "how", "why", "what", "who", "whom", "whose", "when", "where", "which", "while", "whether",
+  "this", "that", "these", "those", "there", "here", "then", "than", "thus", "hence",
+  "if", "but", "or", "nor", "so", "yet", "also", "although", "because", "since", "unless",
+  "we", "you", "they", "he", "she", "it", "our", "your", "their", "his", "her", "its",
+  "yes", "no", "not", "all", "any", "some", "each", "every", "both", "either", "neither",
+  "please", "note", "see", "read", "use", "make", "let", "do", "does", "did", "can", "could",
+  "should", "would", "will", "shall", "may", "might", "must", "is", "are", "was", "were",
+]
+nb = [
+  "hvordan", "hvorfor", "hva", "hvem", "hvor", "hvilken", "hvilket", "hvilke", "når",
+  "om", "men", "eller", "også", "fordi", "siden", "selv", "derfor", "dermed", "likevel",
+  "vi", "du", "dere", "de", "han", "hun", "den", "det", "denne", "dette", "disse", "vår",
+  "ja", "nei", "ikke", "alle", "noen", "ingen", "hver", "begge", "se", "merk", "les",
+  "bruk", "kan", "skal", "vil", "må", "bør", "er", "var", "blir", "ble", "har", "hadde",
+]
+sv = [
+  "hur", "varför", "vad", "vem", "var", "vilken", "vilket", "vilka", "när", "om", "men",
+  "eller", "också", "eftersom", "därför", "dock", "vi", "ni", "de", "han", "hon", "den",
+  "det", "denna", "detta", "dessa", "vår", "ja", "nej", "inte", "alla", "några", "ingen",
+  "varje", "båda", "se", "obs", "läs", "använd", "kan", "ska", "vill", "måste", "bör",
+  "är", "blir", "blev", "har", "hade",
+]
+da = [
+  "hvordan", "hvorfor", "hvad", "hvem", "hvor", "hvilken", "hvilket", "hvilke", "hvornår",
+  "når", "om", "men", "eller", "også", "fordi", "derfor", "dog", "vi", "du", "i", "de",
+  "han", "hun", "den", "det", "denne", "dette", "disse", "vores", "ja", "nej", "ikke",
+  "alle", "nogle", "ingen", "hver", "begge", "se", "bemærk", "læs", "brug", "kan", "skal",
+  "vil", "må", "bør", "er", "var", "bliver", "blev", "har", "havde",
 ]

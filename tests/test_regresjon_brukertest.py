@@ -68,3 +68,46 @@ def test_real_names_with_word_like_surnames_are_kept(text, expected):
 def test_known_misses(text, expected):
     # Bevisst akseptert: uten kontekst er et ukjent etternavn i versaler ikke nok.
     assert expected in names(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # Innmeldt 2026-12-21: «Caspian Sea». Generalisert til geografiske betegnelser.
+        "Oljefeltene ligger ved Caspian Sea.",
+        "Turen gikk til Lake Superior og Mount Everest.",
+        "Vi seilte i Oslofjorden og Hardangerfjorden.",
+        "Red River Valley og Pacific Ocean.",
+        "Black Forest ligger i Tyskland.",
+        "Vi fløy over Persian Gulf og Arabian Sea.",
+    ],
+)
+def test_geographic_features_are_not_names(text):
+    assert names(text) == []
+
+
+def test_person_with_feature_surname_is_kept():
+    assert "Brian Lake" in names("Brian Lake skrev rapporten.")
+    assert "Emma Hill" in names("Kontaktperson: Emma Hill")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # Innmeldt 2026-12-21: «How» (spørreord) og «Geo» (forkortelse for geofysiker).
+        "How do we interpret the seismic data?",
+        "How said yes.",
+        "Why, What and How.",
+        "Hvordan gjør vi dette? Hur gör vi? Hvorfor? Hvad nu?",
+        "Team: Geo, Petro and Drilling.",
+        "Rolle: Geo",
+        "Geo said the well is dry.",
+        "Kari Hansen, Geo",
+    ],
+)
+def test_function_words_and_rare_single_names(text):
+    assert [n for n in names(text) if n in {"How", "Geo", "Why", "What", "Hvordan", "Hur", "Hvorfor", "Hvad", "Petro"}] == []
+
+
+def test_rare_single_name_still_found_with_strong_context():
+    assert "Geo" in names("Rapporten er skrevet av Geo.")

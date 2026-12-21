@@ -17,13 +17,6 @@ jobs:
   build:
     runs-on: windows-2022
     timeout-minutes: 30
-    permissions:
-      contents: read
-      id-token: write  # OIDC-innlogging i Azure for kodesignering
-    env:
-      # Kodesignering med Azure Artifact Signing slås på når repo-variabelen
-      # ARTIFACT_SIGNING_ACCOUNT er satt. Se docs/kodesignering.md.
-      SIGN: ${{ vars.ARTIFACT_SIGNING_ACCOUNT != '' && (github.event_name != 'pull_request' || vars.ARTIFACT_SIGNING_ON_PR == 'true') }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -41,24 +34,6 @@ jobs:
         run: |
           $p = Start-Process -FilePath "dist\XLENT scanner light\XLENT scanner light.exe" -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
           if ($p.ExitCode -ne 0) { throw "Selvtest feilet med kode $($p.ExitCode)" }
-      - name: Azure-innlogging (kodesignering)
-        if: env.SIGN == 'true'
-        uses: azure/login@v3
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - name: Signer programfilen
-        if: env.SIGN == 'true'
-        uses: azure/artifact-signing-action@v2
-        with:
-          endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
-          signing-account-name: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
-          certificate-profile-name: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
-          files: ${{ github.workspace }}\dist\XLENT scanner light\XLENT scanner light.exe
-          file-digest: SHA256
-          timestamp-rfc3161: http://timestamp.acs.microsoft.com
-          timestamp-digest: SHA256
       - name: Inno Setup
         shell: pwsh
         run: |
@@ -67,28 +42,6 @@ jobs:
           $version = (uv run python -c "import xlent_scanner_light; print(xlent_scanner_light.__version__)").Trim()
           & $iscc "/DAppVersion=$version" packaging\windows\installer.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC feilet" }
-      - name: Signer installeren
-        if: env.SIGN == 'true'
-        uses: azure/artifact-signing-action@v2
-        with:
-          endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
-          signing-account-name: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
-          certificate-profile-name: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
-          files-folder: ${{ github.workspace }}\dist\installer
-          files-folder-filter: exe
-          file-digest: SHA256
-          timestamp-rfc3161: http://timestamp.acs.microsoft.com
-          timestamp-digest: SHA256
-      - name: Kontroller signaturer
-        if: env.SIGN == 'true'
-        shell: pwsh
-        run: |
-          $files = @("dist\XLENT scanner light\XLENT scanner light.exe") + (Get-ChildItem dist\installer\*.exe | ForEach-Object FullName)
-          foreach ($f in $files) {
-            $sig = Get-AuthenticodeSignature -FilePath $f
-            Write-Host "$f : $($sig.Status) $($sig.SignerCertificate.Subject)"
-            if ($sig.Status -ne 'Valid') { throw "Ugyldig signatur: $f" }
-          }
       - name: Størrelsesgrense
         run: uv run python tools/check_size.py --dir "dist/XLENT scanner light" --installer "dist/installer/*.exe"
       - name: Stille installasjon og selvtest av installert program

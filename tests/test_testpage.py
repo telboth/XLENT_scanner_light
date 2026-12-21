@@ -103,3 +103,26 @@ def test_redact_upload_returns_redacted_copy(server):
         assert "avtale_sladdet.pdf" in r.headers["Content-Disposition"]
         out = r.read()
     assert out.startswith(b"%PDF") and out != data
+
+
+def test_oversized_upload_gets_clear_error_not_broken_connection(server, monkeypatch):
+    monkeypatch.setattr(testpage, "MAX_UPLOAD", 1000)
+    token = server.RequestHandlerClass.token
+    status, result = _post(server, "/analyze-file", b"x" * 200_000, {"Content-Type": "multipart/form-data; boundary=b", "X-Token": token})
+    assert status == 413
+    assert "25 MB" in result["error"]
+
+
+def test_stale_token_tells_user_to_reload(server):
+    status, result = _post(server, "/analyze-text", b"{}", {"Content-Type": "application/json", "X-Token": "gammel"})
+    assert status == 403
+    assert "Last inn siden på nytt" in result["error"]
+
+
+def test_server_logs_request_without_content(server, capsys):
+    token = server.RequestHandlerClass.token
+    body = json.dumps({"text": "Kari Nordmann ringte 912 34 567"}).encode()
+    status, _ = _post(server, "/analyze-text", body, {"Content-Type": "application/json", "X-Token": token})
+    assert status == 200
+    out = capsys.readouterr().out
+    assert "/analyze-text" in out and "Kari" not in out and "912" not in out

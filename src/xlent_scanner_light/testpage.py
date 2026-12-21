@@ -14,6 +14,8 @@ import secrets
 import sys
 import tempfile
 import threading
+import time
+import traceback
 import webbrowser
 from email.parser import BytesParser
 from email.policy import default as email_policy
@@ -35,6 +37,9 @@ from xlent_scanner_light.redact import redact
 
 MAX_UPLOAD = 25 * 1024 * 1024
 HOST = "127.0.0.1"
+# Fast port når den er ledig, slik at en gammel fane etter omstart får en forståelig melding
+# (last inn på nytt) i stedet for «fikk ikke kontakt».
+PREFERRED_PORT = 8765
 
 
 def analyze_document(doc) -> dict:
@@ -110,6 +115,10 @@ def analyze_document(doc) -> dict:
     }
 
 
+def _log(msg: str) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "xlent-light-test"
     token: str = ""
@@ -144,12 +153,20 @@ class Handler(BaseHTTPRequestHandler):
         self._send(HTTPStatus.OK, page.encode("utf-8"), "text/html; charset=utf-8")
 
     def do_POST(self):
-        if not self._host_ok() or not secrets.compare_digest(self.headers.get("X-Token", ""), self.token):
-            return self._json(HTTPStatus.FORBIDDEN, {"error": "Ugyldig forespørsel."})
         length = int(self.headers.get("Content-Length") or 0)
+        if not self._host_ok() or not secrets.compare_digest(self.headers.get("X-Token", ""), self.token):
+            self._drain(length)
+            _log("Avvist forespørsel: siden er fra en tidligere oppstart, eller kom fra en annen side.")
+            return self._json(
+                HTTPStatus.FORBIDDEN,
+                {"error": "Siden hører til en tidligere oppstart av testsiden. Last inn siden på nytt (F5)."},
+            )
         if length > MAX_UPLOAD:
+            self._drain(length)  # les ut hele forespørselen, ellers ser nettleseren et brutt samband
+            _log(f"Avvist: filen er {length / 1e6:.1f} MB (grense {MAX_UPLOAD // 2**20} MB).")
             return self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "Filen er større enn 25 MB."})
         body = self.rfile.read(length)
+        started = time.monotonic()
         try:
             if self.path == "/analyze-text":
                 if not (self.headers.get("Content-Type") or "").startswith("application/json"):
@@ -161,10 +178,28 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/redact-file":
                 return self._redact_upload(body)
         except UnsupportedFormat as exc:
+            _log(f"{self.path}: {exc}")
             return self._json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
         except Exception as exc:  # vis feilen i siden, ikke krasj serveren
-            return self._json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"Kunne ikke lese filen: {type(exc).__name__}"})
+            # Bare feiltype og sted logges, aldri innhold fra dokumentet.
+            tb = traceback.extract_tb(exc.__traceback__)[-1]
+            _log(f"{self.path}: FEIL {type(exc).__name__} i {Path(tb.filename).name}:{tb.lineno} ({length / 1e3:.0f} kB)")
+            return self._json(
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                {"error": f"Kunne ikke lese filen ({type(exc).__name__}). Se vinduet der testsiden kjører."},
+            )
+        finally:
+            if self.path in {"/analyze-text", "/analyze-file", "/redact-file"}:
+                _log(f"{self.path}: {length / 1e3:.0f} kB på {time.monotonic() - started:.2f} s")
         return self._json(HTTPStatus.NOT_FOUND, {"error": "Ukjent adresse."})
+
+    def _drain(self, length: int) -> None:
+        remaining = length
+        while remaining > 0:
+            chunk = self.rfile.read(min(remaining, 1 << 20))
+            if not chunk:
+                break
+            remaining -= len(chunk)
 
     def _upload(self, body: bytes) -> tuple[str, str, bytes]:
         ctype = self.headers.get("Content-Type") or ""
@@ -184,7 +219,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _analyze_upload(self, body: bytes) -> dict:
         name, suffix, data = self._upload(body)
-        with tempfile.TemporaryDirectory(prefix="xlent-light-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="xlent-light-", ignore_cleanup_errors=True) as tmp:
             path = Path(tmp) / f"opplastet{suffix}"
             path.write_bytes(data)
             result = analyze_document(extract(path))
@@ -194,7 +229,7 @@ class Handler(BaseHTTPRequestHandler):
     def _redact_upload(self, body: bytes) -> None:
         """Sladder filen og sender kopien tilbake. Ingenting lagres etter svaret."""
         name, suffix, data = self._upload(body)
-        with tempfile.TemporaryDirectory(prefix="xlent-light-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="xlent-light-", ignore_cleanup_errors=True) as tmp:
             src = Path(tmp) / f"opplastet{suffix}"
             dst = Path(tmp) / f"sladdet{suffix}"
             src.write_bytes(data)
@@ -225,7 +260,10 @@ class Handler(BaseHTTPRequestHandler):
 
 def serve(port: int = 0, open_browser: bool = True) -> ThreadingHTTPServer:
     handler = type("TokenHandler", (Handler,), {"token": secrets.token_urlsafe(24)})
-    server = ThreadingHTTPServer((HOST, port), handler)
+    try:
+        server = ThreadingHTTPServer((HOST, port or PREFERRED_PORT), handler)
+    except OSError:  # porten er opptatt: la systemet velge
+        server = ThreadingHTTPServer((HOST, 0), handler)
     url = f"http://{HOST}:{server.server_address[1]}/"
     print(f"XLENT scanner light testside: {url}  (Ctrl+C for å avslutte)")
     if open_browser:
@@ -322,18 +360,34 @@ function render(data, label) {
 }
 async function post(path, body, headers, label) {
   result.innerHTML = `<p class="empty">Analyserer ...</p>`;
+  let r;
   try {
-    const r = await fetch(path, { method: "POST", body, headers: { "X-Token": TOKEN, ...headers } });
-    render(await r.json(), label);
-    return r.ok;
-  } catch (e) { render({ error: "Fikk ikke kontakt med testsiden. Kjører den fortsatt?" }, label); }
+    r = await fetch(path, { method: "POST", body, headers: { "X-Token": TOKEN, ...headers } });
+  } catch (e) {
+    render({ error: `Fikk ikke kontakt med testsiden (${e.message}). Kjører vinduet med testsiden fortsatt? Er den startet på nytt, bruk fanen som åpnet seg sist, eller last inn siden på nytt.` }, label);
+    return false;
+  }
+  let data;
+  try { data = await r.json(); }
+  catch (e) { data = { error: `Uventet svar fra testsiden (HTTP ${r.status}).` }; }
+  render(data, label);
+  return r.ok;
 }
 document.getElementById("btn-text").onclick = () =>
   post("/analyze-text", JSON.stringify({ text: document.getElementById("text").value }), { "Content-Type": "application/json" }, "Innlimt tekst");
 let lastFile = null;
-function sendFile(file) {
-  lastFile = file;
-  const fd = new FormData(); fd.append("file", file);
+const MAX_MB = 25;
+async function readFile(file) {
+  // Les filen før sending. Filer i OneDrive som ikke er lastet ned, eller som endres mens de
+  // lastes opp, gir ellers en uforståelig nettverksfeil i nettleseren.
+  if (file.size > MAX_MB * 1024 * 1024) throw new Error(`Filen er ${(file.size / 1048576).toFixed(1)} MB. Grensen er ${MAX_MB} MB.`);
+  try { return new File([await file.arrayBuffer()], file.name); }
+  catch (e) { throw new Error(`Nettleseren fikk ikke lest filen (${e.name}). Ligger den i OneDrive eller SharePoint uten å være lastet ned? Høyreklikk filen og velg «Behold alltid på denne enheten», eller kopier den til en lokal mappe. Er den åpen i Word eller Excel, lukk den først.`); }
+}
+async function sendFile(file) {
+  try { lastFile = await readFile(file); }
+  catch (e) { render({ error: e.message }, file.name); return; }
+  const fd = new FormData(); fd.append("file", lastFile);
   post("/analyze-file", fd, {}, file.name).then(() => {
     if (!result.querySelector(".err")) result.insertAdjacentHTML("afterbegin",
       `<p><button id="btn-redact">Sladd og last ned kopi</button> <span class="note" id="redact-note">Originalen endres ikke. «Mulige» funn sladdes også.</span></p>`);

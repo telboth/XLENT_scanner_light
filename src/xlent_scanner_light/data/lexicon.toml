@@ -89,6 +89,20 @@ directions = [
   "nord", "sør", "syd", "øst", "vest", "nordre", "søndre", "østre", "vestre", "midt",
   "norra", "södra", "östra", "västra", "mellersta", "nordlige", "sydlige", "østlige", "vestlige",
 ]
+# Geografiske betegnelser som siste ledd (Caspian Sea, Hudson River) eller første ledd
+# (Lake Superior, Mount Everest). Gjelder bare når første ledd ikke er et vanlig fornavn,
+# slik at «Brian Lake» og «Adam Hill» fortsatt er personer.
+feature_suffixes = [
+  "sea", "ocean", "lake", "river", "bay", "gulf", "strait", "channel", "sound", "fjord",
+  "mountain", "mountains", "hills", "valley", "canyon", "desert", "forest", "island",
+  "islands", "peninsula", "coast", "glacier", "falls", "creek", "delta", "basin",
+  "sjø", "sjøen", "havet", "hav", "innsjø", "elv", "elva", "elven", "fjell", "fjellet",
+  "øy", "øya", "øyene", "dal", "dalen", "bukt", "bukta", "sjön", "älv", "älven", "berget",
+  "ön", "skogen", "sø", "søen", "å", "åen", "bjerg", "skov", "halvø",
+]
+feature_prefixes = ["lake", "mount", "mt.", "cape", "gulf", "bay", "isle", "river", "kapp", "kap"]
+# Endelser i sammensatte stedsnavn: Oslofjorden, Mjøsa er i stedslisten, Hardangervidda.
+feature_endings = ["fjorden", "fjord", "vidda", "breen", "sjøen", "elva", "fjellet", "sundet", "havet", "bukta"]
 # Land, delstater, regioner og storbyer utenfor de nordiske stedslistene.
 # Steder som også er vanlige fornavn (Jordan, Georgia, Victoria, Sydney, Austin,
 # Charlotte, Florence, Madison, Lincoln, Chad, Israel) er utelatt med vilje.

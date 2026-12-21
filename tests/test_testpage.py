@@ -1,0 +1,84 @@
+"""Lokal testside: sikkerhet og analyse."""
+import json
+import threading
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+from xlent_scanner_light import testpage
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture()
+def server():
+    srv = testpage.serve(0, open_browser=False)
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    yield srv
+    srv.shutdown()
+    srv.server_close()
+
+
+def _url(srv, path="/"):
+    return f"http://127.0.0.1:{srv.server_address[1]}{path}"
+
+
+def _post(srv, path, body, headers):
+    req = urllib.request.Request(_url(srv, path), data=body, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read())
+
+
+def test_binds_to_localhost_only(server):
+    assert server.server_address[0] == "127.0.0.1"
+
+
+def test_page_contains_token_and_text_analysis_works(server):
+    with urllib.request.urlopen(_url(server)) as r:
+        page = r.read().decode()
+    token = server.RequestHandlerClass.token
+    assert token in page
+    status, data = _post(server, "/analyze-text", json.dumps({"text": "Kontaktperson: Ingrid Solberg Haugen, ingrid@example.org"}).encode(),
+                         {"Content-Type": "application/json", "X-Token": token})
+    assert status == 200
+    cats = {(f["category"], f["text"]) for f in data["findings"]}
+    assert ("Navn", "Ingrid Solberg Haugen") in cats and ("E-post", "ingrid@example.org") in cats
+    assert '<mark class="name">Ingrid Solberg Haugen</mark>' in data["blocks"][0]["html"]
+
+
+def test_requests_without_token_are_refused(server):
+    status, _ = _post(server, "/analyze-text", b'{"text":"x"}', {"Content-Type": "application/json"})
+    assert status == 403
+
+
+def test_simple_cross_site_post_is_refused(server):
+    token = server.RequestHandlerClass.token
+    status, _ = _post(server, "/analyze-text", b'{"text":"x"}', {"Content-Type": "text/plain", "X-Token": token})
+    assert status == 415
+
+
+def test_foreign_host_header_is_refused(server):
+    req = urllib.request.Request(_url(server), headers={"Host": "evil.example"})
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        urllib.request.urlopen(req)
+    assert exc.value.code == 403
+
+
+def test_file_upload(server):
+    token = server.RequestHandlerClass.token
+    data = (ROOT / "testdata" / "dokumenter" / "02_kundeliste.xlsx").read_bytes()
+    boundary = "xlentboundary"
+    body = (
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"kundeliste.xlsx\"\r\n"
+        "Content-Type: application/octet-stream\r\n\r\n"
+    ).encode() + data + f"\r\n--{boundary}--\r\n".encode()
+    status, result = _post(server, "/analyze-file", body, {"Content-Type": f"multipart/form-data; boundary={boundary}", "X-Token": token})
+    assert status == 200, result
+    assert result["file_name"] == "kundeliste.xlsx"
+    assert "Mæland" in {f["text"] for f in result["findings"]}

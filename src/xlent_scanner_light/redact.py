@@ -36,7 +36,19 @@ LABELS = {
     "iban": "IBAN",
     "credit_card": "KORTNUMMER",
     "secret": "HEMMELIGHET",
+    "blacklist": "SLADDET",
+    "client": "KUNDE",
+    "rate": "BELØP",
+    "amount": "BELØP",
+    "unit_price": "BELØP",
+    "salary": "BELØP",
+    "margin": "SATS",
+    "url": "NETTADRESSE",
+    "ip_address": "IP-ADRESSE",
 }
+# Funn som beskriver dokumentet (f.eks. «Konfidensielt») og ikke er innhold som skal fjernes.
+from xlent_scanner_light.business import NOT_REDACTED  # noqa: E402
+
 # Tekst som må kunne erstattes i PDF krever minst så mange tegn, ellers sladdes for mye.
 _MIN_LEN = 2
 
@@ -65,6 +77,8 @@ def targets_from_findings(findings, include_possible: bool = True) -> list[Targe
     """Sladdemål fra funn (se scan.find_all), lengste først og uten duplikater."""
     found: dict[str, str] = {}
     for f in findings:
+        if f.category in NOT_REDACTED:
+            continue
         if include_possible or f.level == "sure":
             found.setdefault(f.text, f.category)
     targets = [Target(t, c) for t, c in found.items() if len(t.strip()) >= _MIN_LEN]
@@ -359,8 +373,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     from xlent_scanner_light.settings import load_settings
 
-    rep = redact(args[0], args[1] if len(args) > 1 else None, include_possible=not only_sure,
-                 settings=load_settings())
+    settings = load_settings()
+    rep = redact(args[0], args[1] if len(args) > 1 else None,
+                 include_possible=settings.redact_possible and not only_sure, settings=settings)
     print(f"Skrev {rep.output}: {len(rep.targets)} funn, {rep.replaced} erstatninger.")
     for w in rep.warnings:
         print("Merk:", w)

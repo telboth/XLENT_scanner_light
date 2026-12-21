@@ -22,6 +22,8 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
 from xlent_scanner_light import risk
+from xlent_scanner_light.business import CATEGORIES as BUSINESS_CATEGORIES
+from xlent_scanner_light.business import detect_business
 from xlent_scanner_light.extract import SUPPORTED_SUFFIXES, Document, extract
 from xlent_scanner_light.names import detect_names
 from xlent_scanner_light.patterns import CATEGORIES, detect_patterns
@@ -34,7 +36,7 @@ ZIP_MAX_FILES = 2_000
 ZIP_MAX_TOTAL_BYTES = 1024 * 1024 * 1024
 ZIP_MAX_RATIO = 200  # utpakket/pakket per fil; høyere tyder på en «ZIP-bombe»
 
-LABELS = {"person_name": "Navn", "blacklist": "Svarteliste", **CATEGORIES}
+LABELS = {"person_name": "Navn", "blacklist": "Svarteliste", **CATEGORIES, **BUSINESS_CATEGORIES}
 
 
 @dataclass
@@ -49,13 +51,17 @@ class Finding:
     reason: str = ""
     score: float | None = None
     signals: list[tuple[str, float]] = field(default_factory=list)
+    custom_label: str | None = None  # egendefinerte mønstre har eget navn ...
+    custom_severity: str | None = None  # ... og egen alvorlighet
 
     @property
     def label(self) -> str:
-        return LABELS.get(self.category, self.category)
+        return self.custom_label or LABELS.get(self.category, self.category)
 
     @property
     def severity(self) -> str:
+        if self.custom_severity:
+            return self.custom_severity
         return risk.severity(self.category, self.level)
 
 
@@ -71,10 +77,28 @@ def find_all(doc: Document, settings: Settings | None = None) -> list[Finding]:
         Finding(p.category, p.text, p.level, p.location, p.block_index, p.start, p.end, reason=p.reason)
         for p in detect_patterns(doc)
     ]
+    # Mønsterfunn (ID-numre, konto, e-post ...) går foran: et beløp eller en nettadresse som
+    # overlapper et slikt funn, tas ikke med to ganger.
+    taken: dict[int, list[tuple[int, int]]] = {}
+    for f in out:
+        if f.category != "person_name":
+            taken.setdefault(f.block_index, []).append((f.start, f.end))
+
+    def free(block: int, start: int, end: int) -> bool:
+        return not any(start < e and s < end for s, e in taken.get(block, ()))
+
     for i, block in enumerate(doc.blocks):
         for start, end, text in settings.deny_matches(block.text):
             out.append(Finding("blacklist", text, "sure", block.location, i, start, end,
                                reason="Står på svartelisten i innstillingene."))
+            taken.setdefault(i, []).append((start, end))
+    for h in sorted(detect_business(doc, settings, settings.enabled_groups()),
+                    key=lambda h: (not h.category.startswith("custom:"), h.category != "client")):
+        if not free(h.block_index, h.start, h.end):
+            continue
+        taken.setdefault(h.block_index, []).append((h.start, h.end))
+        out.append(Finding(h.category, h.text, h.level, h.location, h.block_index, h.start, h.end, reason=h.reason,
+                           custom_label=h.label, custom_severity=h.severity))
     out = [f for f in out if not settings.is_allowed(f.text)]
     out.sort(key=lambda f: (f.block_index, f.start, -f.end))
     return out
@@ -432,7 +456,8 @@ def main(argv: list[str] | None = None) -> int:
             write_report(batch, r, include_values="--med-verdier" in opts)
             print(f"Rapport skrevet: {r}")
         if redact_to:
-            outcomes = redact_batch(batch, redact_to, include_possible="--bare-sikre" not in opts)
+            include_possible = settings.redact_possible and "--bare-sikre" not in opts
+            outcomes = redact_batch(batch, redact_to, include_possible=include_possible)
             bad = [o for o in outcomes if not o.ok]
             for o in bad:
                 print(f"[ikke sladdet] {o.rel}: {o.message}")

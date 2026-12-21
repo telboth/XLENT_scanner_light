@@ -45,8 +45,12 @@ from xlent_scanner_light.scan import (
     redact_batch,
 )
 from xlent_scanner_light.settings import (
+    OPTIONAL_GROUPS,
     Settings,
+    format_patterns_text,
     load_settings,
+    merge,
+    parse_patterns_text,
     save_settings,
     settings_path,
 )
@@ -140,6 +144,8 @@ JSON_ROUTES = {
     "/settings-get": "r_settings_get",
     "/settings-save": "r_settings_save",
     "/allow-add": "r_allow_add",
+    "/settings-import": "r_settings_import",
+    "/settings-export": "r_settings_export",
 }
 TIMED_ROUTES = {"/analyze-text", "/analyze-file", "/redact-file", "/scan-upload"}
 
@@ -429,6 +435,53 @@ class Handler(BaseHTTPRequestHandler):
         batch = self.state.batch_for_report()
         content = render_report(batch, fmt, include_values).encode("utf-8")
         name = f"skannerapport_{time.strftime('%Y%m%d_%H%M')}.{fmt}"
+        return self._deliver(content, name)
+
+    def r_redact_batch(self, body: dict):
+        out_dir = str(body.get("out_dir") or "").strip().strip('"')
+        if not out_dir and self.folder_dialog is not None:
+            out_dir = self.folder_dialog() or ""
+            if not out_dir:
+                return self._json(HTTPStatus.OK, {"cancelled": True})
+        if not out_dir:
+            raise UnsupportedFormat("Skriv inn mappen der de sladdede kopiene skal lagres.")
+        return self._json(HTTPStatus.OK, self.state.start_redact(Path(out_dir), bool(body.get("include_possible", True))))
+
+    def _settings_json(self, s: Settings) -> dict:
+        return {**s.to_dict(), "patterns_text": format_patterns_text(s.patterns), "path": str(settings_path()),
+                "groups": OPTIONAL_GROUPS}
+
+    def r_settings_get(self, body: dict):
+        return self._json(HTTPStatus.OK, self._settings_json(load_settings()))
+
+    def r_settings_save(self, body: dict):
+        current = load_settings().to_dict()
+        current.update({k: body[k] for k in ("allow", "deny", "ignore", "clients", "disabled", "redact_possible")
+                        if k in body})
+        if "patterns_text" in body:
+            current["patterns"] = parse_patterns_text(str(body["patterns_text"]))
+        s = Settings.from_dict(current)
+        save_settings(s)
+        _log("Innstillinger lagret.")
+        return self._json(HTTPStatus.OK, self._settings_json(s))
+
+    def r_settings_import(self, body: dict):
+        try:
+            data = json.loads(str(body.get("content") or ""))
+        except json.JSONDecodeError as exc:
+            raise ValueError("Filen er ikke gyldig JSON.") from exc
+        incoming = Settings.from_dict(data)
+        s = merge(load_settings(), incoming) if body.get("mode") == "merge" else incoming
+        save_settings(s)
+        _log("Innstillinger importert.")
+        return self._json(HTTPStatus.OK, self._settings_json(s))
+
+    def r_settings_export(self, body: dict):
+        content = json.dumps(load_settings().to_dict(), ensure_ascii=False, indent=2).encode("utf-8")
+        return self._deliver(content, "xlent-scanner-light-innstillinger.json")
+
+    def _deliver(self, content: bytes, name: str):
+        """Lagre-dialog i programvinduet, nedlasting i nettleseren."""
         if self.save_dialog is not None:
             target = self.save_dialog(name)
             if not target:
@@ -443,27 +496,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quote(name)}")
         self.end_headers()
         self.wfile.write(content)
-
-    def r_redact_batch(self, body: dict):
-        out_dir = str(body.get("out_dir") or "").strip().strip('"')
-        if not out_dir and self.folder_dialog is not None:
-            out_dir = self.folder_dialog() or ""
-            if not out_dir:
-                return self._json(HTTPStatus.OK, {"cancelled": True})
-        if not out_dir:
-            raise UnsupportedFormat("Skriv inn mappen der de sladdede kopiene skal lagres.")
-        return self._json(HTTPStatus.OK, self.state.start_redact(Path(out_dir), bool(body.get("include_possible", True))))
-
-    def r_settings_get(self, body: dict):
-        return self._json(HTTPStatus.OK, {**load_settings().to_dict(), "path": str(settings_path())})
-
-    def r_settings_save(self, body: dict):
-        current = load_settings().to_dict()
-        current.update({k: body[k] for k in ("allow", "deny", "ignore") if k in body})
-        s = Settings.from_dict(current)
-        save_settings(s)
-        _log("Innstillinger lagret.")
-        return self._json(HTTPStatus.OK, {**s.to_dict(), "path": str(settings_path())})
 
     def r_allow_add(self, body: dict):
         text = str(body.get("text") or "").strip()
@@ -507,7 +539,8 @@ class Handler(BaseHTTPRequestHandler):
         """Sladder filen og sender kopien tilbake. Ingenting lagres etter svaret."""
         suffix = src.suffix
         dst = folder / f"sladdet{suffix}"
-        rep = redact(src, dst, settings=load_settings())
+        settings = load_settings()
+        rep = redact(src, dst, settings=settings, include_possible=settings.redact_possible)
         report = {
             "replaced": rep.replaced,
             "targets": len(rep.targets),

@@ -1,4 +1,5 @@
-"""Lokale innstillinger: hviteliste, svarteliste og ignorering i mappeskanning.
+"""Lokale innstillinger: hviteliste, svarteliste, kundeliste, egendefinerte mønstre,
+ignorering i mappeskanning og hvilke detektorer som er slått på.
 
 Lagres som JSON i brukerens programdatamappe, aldri i dokumentmappen og aldri på nett:
   Windows: %APPDATA%\\xlent-scanner-light\\innstillinger.json
@@ -13,7 +14,7 @@ import json
 import os
 import re
 import sys
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
 FILE_NAME = "innstillinger.json"
@@ -21,6 +22,16 @@ SCHEMA_VERSION = 1
 # Grense for hver liste, slik at en feil import ikke gjør skanningen treg.
 MAX_ENTRIES = 5000
 MAX_ENTRY_LEN = 300
+
+MAX_PATTERNS = 100
+MAX_REGEX_LEN = 500
+SEVERITIES = ("gul", "rød", "svart")
+# Detektorgrupper som kan slås av. Navn og ID-numre kan ikke slås av.
+OPTIONAL_GROUPS = {
+    "confidential": "Konfidensialitetsmarkører",
+    "financial": "Priser, beløp og lønn",
+    "url": "Nettadresser og IP-adresser",
+}
 
 # Filer som alltid hoppes over i mappeskanning: Office-låsefiler og systemfiler.
 DEFAULT_IGNORE = ["~$*", ".~lock.*", "Thumbs.db", "desktop.ini", ".DS_Store", ".git", "__pycache__", "node_modules"]
@@ -61,6 +72,35 @@ def _clean(values, limit: int = MAX_ENTRIES) -> list[str]:
 
 
 @dataclass
+class CustomPattern:
+    name: str
+    regex: str
+    severity: str = "gul"
+    ignore_case: bool = True
+
+    def __post_init__(self) -> None:
+        self.name = " ".join(str(self.name).split())[:60]
+        self.severity = str(self.severity).strip().lower()
+        if not self.name:
+            raise ValueError("Et mønster mangler navn.")
+        if not self.regex or len(self.regex) > MAX_REGEX_LEN:
+            raise ValueError(f"Mønsteret «{self.name}» må ha et regulært uttrykk på 1 til {MAX_REGEX_LEN} tegn.")
+        if self.severity not in SEVERITIES:
+            raise ValueError(f"Mønsteret «{self.name}»: alvorlighet må være {', '.join(SEVERITIES)}.")
+        if not isinstance(self.ignore_case, bool):
+            raise ValueError(f"Mønsteret «{self.name}»: ignore_case må være true eller false.")
+        try:
+            self.compiled = re.compile(self.regex, re.IGNORECASE if self.ignore_case else 0)
+        except re.error as exc:
+            raise ValueError(f"Mønsteret «{self.name}» er ugyldig: {exc}") from exc
+        if self.compiled.fullmatch(""):
+            raise ValueError(f"Mønsteret «{self.name}» passer på tom tekst og ville gitt treff overalt.")
+
+    def to_dict(self) -> dict:
+        return {"name": self.name, "regex": self.regex, "severity": self.severity, "ignore_case": self.ignore_case}
+
+
+@dataclass
 class Settings:
     # Tekst som aldri skal regnes som funn (falske treff), uavhengig av kategori.
     allow: list[str] = field(default_factory=list)
@@ -68,13 +108,40 @@ class Settings:
     deny: list[str] = field(default_factory=list)
     # Filnavn- eller mappemønstre som hoppes over i mappeskanning (f.eks. "*.tmp", "Arkiv").
     ignore: list[str] = field(default_factory=lambda: list(DEFAULT_IGNORE))
+    # Kundenavn (eller andre navn på virksomheter) som skal regnes som funn. Bare lokalt.
+    clients: list[str] = field(default_factory=list)
+    # Egne mønstre, f.eks. prosjektkoder eller interne saksnumre.
+    patterns: list[CustomPattern] = field(default_factory=list)
+    # Valgfrie detektorgrupper som er slått av (se OPTIONAL_GROUPS).
+    disabled: list[str] = field(default_factory=list)
+    # Standardvalg i programmet.
+    redact_possible: bool = True
 
     def __post_init__(self) -> None:
         self.allow = _clean(self.allow)
         self.deny = _clean(self.deny)
         self.ignore = _clean(self.ignore)
+        self.clients = _clean(self.clients)
+        self.patterns = [p if isinstance(p, CustomPattern) else CustomPattern(**_pattern_kwargs(p)) for p in self.patterns]
+        if len(self.patterns) > MAX_PATTERNS:
+            raise ValueError(f"Høyst {MAX_PATTERNS} egendefinerte mønstre.")
+        names = [p.name.casefold() for p in self.patterns]
+        if len(names) != len(set(names)):
+            raise ValueError("To mønstre har samme navn.")
+        self.disabled = [g for g in _clean(self.disabled) if g in OPTIONAL_GROUPS]
+        self.redact_possible = bool(self.redact_possible)
         self._allow_keys = {_key(t) for t in self.allow}
         self._deny_re = _deny_regex(self.deny)
+        self._client_re = _deny_regex(self.clients)
+
+    def client_regex(self):
+        return self._client_re
+
+    def compiled_patterns(self) -> list[CustomPattern]:
+        return self.patterns
+
+    def enabled_groups(self) -> set[str]:
+        return {"confidential", "financial", "url", "clients", "custom"} - set(self.disabled)
 
     # ------------------------------------------------------------ bruk
     def is_allowed(self, text: str) -> bool:
@@ -104,20 +171,88 @@ class Settings:
         return False
 
     def to_dict(self) -> dict:
-        d = {k: v for k, v in asdict(self).items() if not k.startswith("_")}
-        return {"version": SCHEMA_VERSION, **d}
+        return {
+            "version": SCHEMA_VERSION,
+            "allow": list(self.allow),
+            "deny": list(self.deny),
+            "ignore": list(self.ignore),
+            "clients": list(self.clients),
+            "patterns": [p.to_dict() for p in self.patterns],
+            "disabled": list(self.disabled),
+            "redact_possible": self.redact_possible,
+        }
 
     @classmethod
     def from_dict(cls, data: dict) -> Settings:
+        """Bygger innstillinger fra JSON. Ukjente nøkler ignoreres; feil gir ValueError
+        med en melding som kan vises til brukeren."""
         if not isinstance(data, dict):
             raise ValueError("Innstillingene må være et JSON-objekt.")
+        version = data.get("version", SCHEMA_VERSION)
+        if not isinstance(version, int) or version > SCHEMA_VERSION:
+            raise ValueError("Filen er laget av en nyere versjon av programmet.")
         kwargs = {}
-        for name in ("allow", "deny", "ignore"):
+        for name in ("allow", "deny", "ignore", "clients", "patterns", "disabled"):
             if name in data:
                 if not isinstance(data[name], list):
                     raise ValueError(f"«{name}» må være en liste.")
                 kwargs[name] = data[name]
+        if "redact_possible" in data:
+            if not isinstance(data["redact_possible"], bool):
+                raise ValueError("«redact_possible» må være true eller false.")
+            kwargs["redact_possible"] = data["redact_possible"]
         return cls(**kwargs)
+
+
+def _pattern_kwargs(p) -> dict:
+    if not isinstance(p, dict):
+        raise ValueError("Hvert mønster må være et objekt med name, regex og severity.")
+    return {k: p[k] for k in ("name", "regex", "severity", "ignore_case") if k in p} | {
+        "name": p.get("name", ""), "regex": p.get("regex", "")}
+
+
+def parse_patterns_text(text: str) -> list[dict]:
+    """Leser mønstre fra tekst, ett per linje: «Navn | regulært uttrykk | alvorlighet».
+    Alvorlighet (gul, rød, svart) kan utelates og er da gul. Linjer som starter med # hoppes over.
+    Uttrykket kan selv inneholde |, siden bare første og eventuelt siste skilletegn brukes."""
+    out = []
+    for n, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split("|")
+        if len(parts) < 2:
+            raise ValueError(f"Linje {n}: skriv «Navn | regulært uttrykk | alvorlighet».")
+        name, rest = parts[0].strip(), parts[1:]
+        severity = "gul"
+        if len(rest) > 1 and rest[-1].strip().lower() in SEVERITIES:
+            severity = rest.pop().strip().lower()
+        regex = "|".join(rest).strip()
+        try:
+            out.append(CustomPattern(name, regex, severity).to_dict())
+        except ValueError as exc:
+            raise ValueError(f"Linje {n}: {exc}") from exc
+    return out
+
+
+def format_patterns_text(patterns: list[CustomPattern]) -> str:
+    return "\n".join(f"{p.name} | {p.regex} | {p.severity}" for p in patterns)
+
+
+def merge(base: Settings, incoming: Settings) -> Settings:
+    """Slår sammen importerte innstillinger med eksisterende: lister legges sammen
+    (uten duplikater), mønstre med samme navn erstattes av de importerte."""
+    by_name = {p.name.casefold(): p for p in base.patterns}
+    by_name.update({p.name.casefold(): p for p in incoming.patterns})
+    return Settings(
+        allow=base.allow + incoming.allow,
+        deny=base.deny + incoming.deny,
+        ignore=base.ignore + incoming.ignore,
+        clients=base.clients + incoming.clients,
+        patterns=list(by_name.values()),
+        disabled=incoming.disabled,
+        redact_possible=incoming.redact_possible,
+    )
 
 
 def _key(text: str) -> str:
@@ -139,7 +274,7 @@ def load_settings(path: Path | None = None) -> Settings:
         return Settings()
     try:
         return Settings.from_dict(json.loads(p.read_text(encoding="utf-8")))
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, TypeError, UnicodeDecodeError):
         try:
             p.replace(p.with_suffix(".json.bak"))
         except OSError:

@@ -82,3 +82,24 @@ def test_file_upload(server):
     assert status == 200, result
     assert result["file_name"] == "kundeliste.xlsx"
     assert "Mæland" in {f["text"] for f in result["findings"]}
+
+
+def test_redact_upload_returns_redacted_copy(server):
+    token = server.RequestHandlerClass.token
+    data = (ROOT / "testdata" / "dokumenter" / "03_avtale_sv_en.pdf").read_bytes()
+    boundary = "xlentboundary"
+    body = (
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"avtale.pdf\"\r\n"
+        "Content-Type: application/pdf\r\n\r\n"
+    ).encode() + data + f"\r\n--{boundary}--\r\n".encode()
+    req = urllib.request.Request(
+        _url(server, "/redact-file"),
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}", "X-Token": token},
+        method="POST",
+    )
+    with urllib.request.urlopen(req) as r:
+        assert r.status == 200
+        assert "avtale_sladdet.pdf" in r.headers["Content-Disposition"]
+        out = r.read()
+    assert out.startswith(b"%PDF") and out != data

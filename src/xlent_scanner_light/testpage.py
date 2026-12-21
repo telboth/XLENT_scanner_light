@@ -20,6 +20,7 @@ from email.policy import default as email_policy
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import quote
 
 from xlent_scanner_light import __version__
 from xlent_scanner_light.extract import (
@@ -30,6 +31,7 @@ from xlent_scanner_light.extract import (
 )
 from xlent_scanner_light.names import detect_names
 from xlent_scanner_light.patterns import CATEGORIES, detect_patterns
+from xlent_scanner_light.redact import redact
 
 MAX_UPLOAD = 25 * 1024 * 1024
 HOST = "127.0.0.1"
@@ -156,13 +158,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(HTTPStatus.OK, analyze_document(extract_text(text)))
             if self.path == "/analyze-file":
                 return self._json(HTTPStatus.OK, self._analyze_upload(body))
+            if self.path == "/redact-file":
+                return self._redact_upload(body)
         except UnsupportedFormat as exc:
             return self._json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
         except Exception as exc:  # vis feilen i siden, ikke krasj serveren
             return self._json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"Kunne ikke lese filen: {type(exc).__name__}"})
         return self._json(HTTPStatus.NOT_FOUND, {"error": "Ukjent adresse."})
 
-    def _analyze_upload(self, body: bytes) -> dict:
+    def _upload(self, body: bytes) -> tuple[str, str, bytes]:
         ctype = self.headers.get("Content-Type") or ""
         if not ctype.startswith("multipart/form-data"):
             raise UnsupportedFormat("Forventet filopplasting.")
@@ -176,12 +180,47 @@ class Handler(BaseHTTPRequestHandler):
         suffix = Path(name).suffix.lower()
         if suffix not in SUPPORTED_SUFFIXES:
             raise UnsupportedFormat(f"Filtypen {suffix or '(ingen)'} støttes ikke.")
+        return name, suffix, part.get_payload(decode=True) or b""
+
+    def _analyze_upload(self, body: bytes) -> dict:
+        name, suffix, data = self._upload(body)
         with tempfile.TemporaryDirectory(prefix="xlent-light-") as tmp:
             path = Path(tmp) / f"opplastet{suffix}"
-            path.write_bytes(part.get_payload(decode=True) or b"")
+            path.write_bytes(data)
             result = analyze_document(extract(path))
         result["file_name"] = name
         return result
+
+    def _redact_upload(self, body: bytes) -> None:
+        """Sladder filen og sender kopien tilbake. Ingenting lagres etter svaret."""
+        name, suffix, data = self._upload(body)
+        with tempfile.TemporaryDirectory(prefix="xlent-light-") as tmp:
+            src = Path(tmp) / f"opplastet{suffix}"
+            dst = Path(tmp) / f"sladdet{suffix}"
+            src.write_bytes(data)
+            rep = redact(src, dst)
+            out = dst.read_bytes()
+        report = {
+            "replaced": rep.replaced,
+            "targets": len(rep.targets),
+            "residue": len(rep.residue),
+            "warnings": rep.warnings,
+        }
+        if not rep.ok:
+            return self._json(
+                HTTPStatus.UNPROCESSABLE_ENTITY,
+                {"error": f"Sladdingen er ikke komplett: {len(rep.residue)} funn finnes fortsatt i kopien. Filen er ikke sendt."},
+            )
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Length", str(len(out)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Redaction-Report", quote(json.dumps(report, ensure_ascii=False)))
+        stem = Path(name).stem
+        self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quote(stem + '_sladdet' + suffix)}")
+        self.end_headers()
+        self.wfile.write(out)
 
 
 def serve(port: int = 0, open_browser: bool = True) -> ThreadingHTTPServer:
@@ -286,11 +325,38 @@ async function post(path, body, headers, label) {
   try {
     const r = await fetch(path, { method: "POST", body, headers: { "X-Token": TOKEN, ...headers } });
     render(await r.json(), label);
+    return r.ok;
   } catch (e) { render({ error: "Fikk ikke kontakt med testsiden. Kjører den fortsatt?" }, label); }
 }
 document.getElementById("btn-text").onclick = () =>
   post("/analyze-text", JSON.stringify({ text: document.getElementById("text").value }), { "Content-Type": "application/json" }, "Innlimt tekst");
-function sendFile(file) { const fd = new FormData(); fd.append("file", file); post("/analyze-file", fd, {}, file.name); }
+let lastFile = null;
+function sendFile(file) {
+  lastFile = file;
+  const fd = new FormData(); fd.append("file", file);
+  post("/analyze-file", fd, {}, file.name).then(() => {
+    if (!result.querySelector(".err")) result.insertAdjacentHTML("afterbegin",
+      `<p><button id="btn-redact">Sladd og last ned kopi</button> <span class="note" id="redact-note">Originalen endres ikke. «Mulige» funn sladdes også.</span></p>`);
+    const b = document.getElementById("btn-redact"); if (b) b.onclick = redactFile;
+  });
+}
+async function redactFile() {
+  const note = document.getElementById("redact-note");
+  note.textContent = "Sladder ...";
+  const fd = new FormData(); fd.append("file", lastFile);
+  try {
+    const r = await fetch("/redact-file", { method: "POST", body: fd, headers: { "X-Token": TOKEN } });
+    if (!r.ok) { note.textContent = (await r.json()).error; return; }
+    const rep = JSON.parse(decodeURIComponent(r.headers.get("X-Redaction-Report") || "%7B%7D"));
+    const blob = await r.blob();
+    const a = document.createElement("a");
+    const dot = lastFile.name.lastIndexOf(".");
+    a.href = URL.createObjectURL(blob);
+    a.download = lastFile.name.slice(0, dot) + "_sladdet" + lastFile.name.slice(dot);
+    a.click();
+    note.textContent = `Ferdig: ${rep.replaced} erstatninger, kontrollert uten rester.` + (rep.warnings || []).map(w => " " + w).join("");
+  } catch (e) { note.textContent = "Sladdingen feilet."; }
+}
 document.getElementById("file").onchange = e => e.target.files[0] && sendFile(e.target.files[0]);
 const drop = document.getElementById("drop");
 drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };

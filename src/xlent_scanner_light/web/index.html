@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="no"><head><meta charset="utf-8">
+<title>__TITLE__</title>
+<style>
+:root { --ink:#1d2330; --muted:#5d6675; --line:#d9dde4; --bg:#f6f7f9; --accent:#0b5cad; --name:#ffe08a; --possible:#fff3c9; --email:#cfe8ff; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+header { padding:12px 28px 0; background:#fff; border-bottom:1px solid var(--line); }
+header .top { display:flex; align-items:baseline; gap:12px; }
+header h1 { margin:0; font-size:18px; } header span { color:var(--muted); font-size:13px; }
+nav { display:flex; gap:4px; margin-top:8px; }
+nav button { background:none; color:var(--muted); border:0; border-bottom:3px solid transparent; border-radius:0; padding:8px 14px; font-weight:600; }
+nav button.on { color:var(--accent); border-bottom-color:var(--accent); }
+.tab { display:none; } .tab.on { display:grid; }
+main.tab { grid-template-columns: minmax(320px, 1fr) minmax(420px, 1.3fr); gap:20px; padding:20px 28px; }
+div.tab { padding:20px 28px; gap:20px; }
+section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; }
+h2 { font-size:15px; margin:0 0 10px; }
+textarea { width:100%; min-height:260px; font:14px/1.45 ui-monospace,Consolas,monospace; border:1px solid var(--line); border-radius:6px; padding:10px; }
+textarea.list { min-height:180px; }
+input[type=text] { font:14px system-ui,"Segoe UI",sans-serif; border:1px solid var(--line); border-radius:6px; padding:7px 10px; min-width:320px; flex:1; }
+button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:8px 14px; font-weight:600; cursor:pointer; }
+button.ghost { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+button.link { background:none; color:var(--accent); padding:0 4px; font-weight:500; font-size:12.5px; text-decoration:underline; white-space:nowrap; }
+button:disabled { opacity:.5; cursor:default; }
+.row { display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+.drop { margin-top:14px; border:2px dashed var(--line); border-radius:8px; padding:18px; text-align:center; color:var(--muted); }
+.drop.over { border-color:var(--accent); color:var(--accent); }
+.note { color:var(--muted); font-size:13px; }
+.summary { display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; align-items:center; }
+.pill { border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-size:13px; }
+.risk { color:#fff; border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:600; white-space:nowrap; }
+.risk.grønn { background:#1f7a3a; } .risk.gul { background:#a86b00; } .risk.rød { background:#b42318; } .risk.svart { background:#111; }
+.warn { background:#fff4e5; border:1px solid #f0c27b; border-radius:6px; padding:8px 10px; margin-bottom:10px; font-size:14px; }
+.ok { background:#eaf6ee; border:1px solid #9fd3b0; border-radius:6px; padding:8px 10px; margin-bottom:10px; font-size:14px; }
+.err { background:#fdecec; border-color:#e9a3a3; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+tr.allowed td { text-decoration:line-through; color:var(--muted); }
+.sig { color:var(--muted); font-size:12.5px; }
+.pos { color:#1f7a3a; } .neg { color:#b42318; }
+mark.name { background:var(--name); padding:0 2px; border-radius:3px; }
+mark.name.possible { background:var(--possible); outline:1px dashed #d4a72c; }
+mark.email { background:var(--email); padding:0 2px; border-radius:3px; }
+mark.other { background:#f8c9c4; padding:0 2px; border-radius:3px; }
+mark.other.possible, mark.email.possible { outline:1px dashed #b5473a; }
+.doc { max-height:380px; overflow:auto; border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin-top:12px; font-size:14px; }
+.doc div { padding:1px 0; } .doc .loc { color:var(--muted); font-size:11px; margin-right:8px; }
+.empty { color:var(--muted); }
+progress { width:280px; }
+td.detail { background:#fafbfc; }
+.cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; }
+</style></head>
+<body>
+<header>
+  <div class="top"><h1>__TITLE__</h1><span>v__VERSION__ · alt kjøres lokalt på denne maskinen</span></div>
+  <nav><button data-tab="t-doc" class="on">Dokument</button><button data-tab="t-folder">Mappe</button><button data-tab="t-settings">Innstillinger</button></nav>
+</header>
+
+<main class="tab on" id="t-doc">
+<section>
+  <h2>Lim inn tekst</h2>
+  <textarea id="text" placeholder="Lim inn tekst her ..."></textarea>
+  <div class="row"><button id="btn-text">Analyser tekst</button><span class="note">Teksten sendes bare til denne maskinen (127.0.0.1).</span></div>
+  <div class="drop" id="drop">Slipp en fil her, eller <label style="color:var(--accent);cursor:pointer;text-decoration:underline">velg fil<input id="file" type="file" hidden></label><br><span class="note">Støttet: __SUFFIXES__</span></div>
+</section>
+<section>
+  <h2>Funn</h2>
+  <div id="result"><p class="empty">Ingen analyse ennå.</p></div>
+</section>
+</main>
+
+<div class="tab" id="t-folder">
+<section>
+  <h2>Skann en mappe</h2>
+  <div class="row">
+    <input type="text" id="folder" placeholder="Sti til mappen, f.eks. C:\Users\navn\Dokumenter\Prosjekt">
+    <button class="ghost" id="btn-pick" hidden>Velg mappe ...</button>
+    <label class="note"><input type="checkbox" id="recursive" checked> Ta med undermapper</label>
+    <button id="btn-scan">Skann mappe</button>
+  </div>
+  <div class="drop" id="zipdrop">Eller slipp en ZIP-fil her, eller <label style="color:var(--accent);cursor:pointer;text-decoration:underline">velg ZIP-fil<input id="zipfile" type="file" accept=".zip" hidden></label><br><span class="note">ZIP-filer i mappen skannes også. Filer som ikke støttes, listes som hoppet over.</span></div>
+  <div class="row" id="progress" hidden><progress id="bar" max="1" value="0"></progress><span class="note" id="progress-text"></span><button class="ghost" id="btn-cancel">Avbryt</button></div>
+</section>
+<section>
+  <h2>Resultat</h2>
+  <div id="batch"><p class="empty">Ingen skanning ennå.</p></div>
+</section>
+</div>
+
+<div class="tab" id="t-settings">
+<section>
+  <h2>Innstillinger</h2>
+  <p class="note">Én oppføring per linje. Lagres bare på denne maskinen: <code id="settings-path"></code></p>
+  <div class="cols">
+    <div><h2>Hviteliste</h2><p class="note">Tekst som aldri skal regnes som funn, f.eks. firmanavn som ligner personnavn.</p><textarea class="list" id="s-allow"></textarea></div>
+    <div><h2>Svarteliste</h2><p class="note">Ord og uttrykk som alltid skal regnes som sensitive, f.eks. interne prosjektnavn. Hele ord; store og små bokstaver spiller ingen rolle.</p><textarea class="list" id="s-deny"></textarea></div>
+    <div><h2>Ignorer i mappeskanning</h2><p class="note">Fil- eller mappenavn som hoppes over. * passer alt, f.eks. *.tmp eller Arkiv. Med / gjelder mønsteret hele stien.</p><textarea class="list" id="s-ignore"></textarea></div>
+  </div>
+  <div class="row"><button id="btn-save-settings">Lagre</button><span class="note" id="settings-note"></span></div>
+</section>
+</div>
+
+<script>
+const TOKEN = "__TOKEN__";
+const APP = __APP__;
+const result = document.getElementById("result");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RISK_TEXT = { "grønn": "Ingen sensitive funn", "gul": "Funn som bør vurderes", "rød": "Sensitive funn – ikke del uten sladding", "svart": "Kritisk sensitiv informasjon – ikke del" };
+const riskBadge = r => `<span class="risk ${esc(r)}">${esc(r)}</span>`;
+const offline = e => APP ? `Fikk ikke kontakt med programmets motor (${e.message}). Start programmet på nytt.`
+  : `Fikk ikke kontakt med testsiden (${e.message}). Kjører vinduet med testsiden fortsatt? Er den startet på nytt, bruk fanen som åpnet seg sist, eller last inn siden på nytt.`;
+
+// ---------------------------------------------------------------- faner
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === b.dataset.tab));
+  if (b.dataset.tab === "t-settings") loadSettings();
+});
+
+async function api(path, body) {
+  const r = await fetch(path, { method: "POST", body: JSON.stringify(body || {}), headers: { "X-Token": TOKEN, "Content-Type": "application/json" } });
+  let data;
+  try { data = await r.json(); } catch (e) { data = { error: `Uventet svar (HTTP ${r.status}).` }; }
+  if (!r.ok && !data.error) data.error = `HTTP ${r.status}`;
+  return data;
+}
+
+// ---------------------------------------------------------------- funnlister
+function findingRows(findings) {
+  return findings.map(f => {
+    const sig = f.signals.map(x => `<span class="${x.weight >= 0 ? "pos" : "neg"}">${esc(x.name)} (${x.weight > 0 ? "+" : ""}${x.weight})</span>`).join(", ");
+    return `<tr><td><b>${esc(f.text)}</b></td><td>${esc(f.category)}</td><td>${esc(f.level)}${f.score !== null ? ` (${f.score})` : ""}</td><td class="sig">${esc(f.location)}</td><td class="sig">${sig || esc(f.reason)}</td><td><button class="link allow" data-text="${esc(f.text)}" title="Legg til i hvitelisten">Ikke sensitivt</button></td></tr>`;
+  }).join("");
+}
+const FINDINGS_HEAD = `<table><thead><tr><th>Funn</th><th>Type</th><th>Nivå</th><th>Hvor</th><th>Begrunnelse</th><th></th></tr></thead><tbody>`;
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button.allow");
+  if (!b) return;
+  b.disabled = true;
+  const data = await api("/allow-add", { text: b.dataset.text }).catch(err => ({ error: err.message }));
+  if (data.error) { b.textContent = data.error; return; }
+  document.querySelectorAll("button.allow").forEach(x => {
+    if (x.dataset.text.toLowerCase() === b.dataset.text.toLowerCase()) { x.closest("tr").classList.add("allowed"); x.replaceWith(Object.assign(document.createElement("span"), { className: "note", textContent: "I hvitelisten" })); }
+  });
+});
+
+// ---------------------------------------------------------------- ett dokument
+function render(data, label) {
+  if (data.error) { result.innerHTML = `<div class="warn err">${esc(data.error)}</div>`; return; }
+  const s = data.summary;
+  let h = `<div class="summary">${riskBadge(data.risk)}<span class="pill">${esc(label)}</span><span class="pill">Navn, sikre: ${s.names_sure}</span><span class="pill">Navn, mulige: ${s.names_possible}</span>` + Object.entries(s.other).map(([k, v]) => `<span class="pill">${esc(k)}: ${v}</span>`).join("") + `</div>`;
+  if (data.status === "not_checked") h += `<div class="warn">Ikke kontrollert.</div>`;
+  for (const w of data.warnings) h += `<div class="warn">${esc(w)}</div>`;
+  if (!data.findings.length) h += `<p class="empty">Ingen funn.</p>`;
+  else h += FINDINGS_HEAD + findingRows(data.findings) + `</tbody></table><p class="note">«Ikke sensitivt» legger teksten i hvitelisten. Det gjelder fra neste analyse.</p>`;
+  h += `<div class="doc">` + data.blocks.map(b => `<div><span class="loc">${esc(b.location)}</span>${b.html}</div>`).join("") + `</div>`;
+  result.innerHTML = h;
+}
+async function post(path, body, headers, label) {
+  result.innerHTML = `<p class="empty">Analyserer ...</p>`;
+  let r;
+  try {
+    r = await fetch(path, { method: "POST", body, headers: { "X-Token": TOKEN, ...headers } });
+  } catch (e) {
+    render({ error: offline(e) }, label);
+    return false;
+  }
+  let data;
+  try { data = await r.json(); }
+  catch (e) { data = { error: `Uventet svar (HTTP ${r.status}).` }; }
+  render(data, label);
+  return r.ok;
+}
+document.getElementById("btn-text").onclick = () =>
+  post("/analyze-text", JSON.stringify({ text: document.getElementById("text").value }), { "Content-Type": "application/json" }, "Innlimt tekst");
+let lastFile = null;
+const MAX_MB = 250;
+async function readFile(file) {
+  // Les filen før sending. Filer i OneDrive som ikke er lastet ned, eller som endres mens de
+  // lastes opp, gir ellers en uforståelig nettverksfeil i nettleseren.
+  if (file.size > MAX_MB * 1024 * 1024) throw new Error(`Filen er ${(file.size / 1048576).toFixed(1)} MB. Grensen er ${MAX_MB} MB.`);
+  try { await file.slice(0, 1).arrayBuffer(); await file.slice(Math.max(0, file.size - 1)).arrayBuffer(); return file; }
+  catch (e) { throw new Error(`Nettleseren fikk ikke lest filen (${e.name}). Ligger den i OneDrive eller SharePoint uten å være lastet ned? Høyreklikk filen og velg «Behold alltid på denne enheten», eller kopier den til en lokal mappe. Er den åpen i Word eller Excel, lukk den først.`); }
+}
+const fileHeaders = f => ({ "Content-Type": "application/octet-stream", "X-File-Name": encodeURIComponent(f.name) });
+async function sendFile(file) {
+  if (file.name.toLowerCase().endsWith(".zip")) { document.querySelector('nav button[data-tab="t-folder"]').click(); return sendZip(file); }
+  try { lastFile = await readFile(file); }
+  catch (e) { render({ error: e.message }, file.name); return; }
+  post("/analyze-file", lastFile, fileHeaders(lastFile), file.name).then(() => {
+    if (!result.querySelector(".err")) result.insertAdjacentHTML("afterbegin",
+      `<p><button id="btn-redact">${APP ? "Sladd og lagre kopi" : "Sladd og last ned kopi"}</button> <span class="note" id="redact-note">Originalen endres ikke. «Mulige» funn sladdes også.</span></p>`);
+    const b = document.getElementById("btn-redact"); if (b) b.onclick = redactFile;
+  });
+}
+function download(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+async function redactFile() {
+  const note = document.getElementById("redact-note");
+  note.textContent = "Sladder ...";
+  try {
+    const r = await fetch("/redact-file", { method: "POST", body: lastFile, headers: { "X-Token": TOKEN, ...fileHeaders(lastFile) } });
+    // I programvinduet åpnes en lagre-dialog; svaret kommer når brukeren har valgt.
+    if (!r.ok) { note.textContent = (await r.json()).error; return; }
+    if (APP) {
+      const rep = await r.json();
+      note.textContent = rep.cancelled ? "Avbrutt. Ingen fil er lagret."
+        : `Lagret: ${rep.saved}. ${rep.replaced} erstatninger, kontrollert uten rester.` + (rep.warnings || []).map(w => " " + w).join("");
+      return;
+    }
+    const rep = JSON.parse(decodeURIComponent(r.headers.get("X-Redaction-Report") || "%7B%7D"));
+    const dot = lastFile.name.lastIndexOf(".");
+    download(await r.blob(), lastFile.name.slice(0, dot) + "_sladdet" + lastFile.name.slice(dot));
+    note.textContent = `Ferdig: ${rep.replaced} erstatninger, kontrollert uten rester.` + (rep.warnings || []).map(w => " " + w).join("");
+  } catch (e) { note.textContent = "Sladdingen feilet."; }
+}
+document.getElementById("file").onchange = e => e.target.files[0] && sendFile(e.target.files[0]);
+function dropZone(el, handler) {
+  el.ondragover = e => { e.preventDefault(); el.classList.add("over"); };
+  el.ondragleave = () => el.classList.remove("over");
+  el.ondrop = e => { e.preventDefault(); el.classList.remove("over"); e.dataTransfer.files[0] && handler(e.dataTransfer.files[0]); };
+}
+dropZone(document.getElementById("drop"), sendFile);
+
+// ---------------------------------------------------------------- mappe
+const batchEl = document.getElementById("batch");
+const progressEl = document.getElementById("progress");
+let polling = null, lastBatch = null;
+if (APP) document.getElementById("btn-pick").hidden = false;
+document.getElementById("btn-pick").onclick = async () => {
+  const d = await api("/pick-folder");
+  if (d.path) document.getElementById("folder").value = d.path;
+};
+document.getElementById("btn-scan").onclick = async () => {
+  const path = document.getElementById("folder").value.trim();
+  if (!path) { batchEl.innerHTML = `<div class="warn err">Velg eller skriv inn en mappe.</div>`; return; }
+  startJob(api("/scan-start", { path, recursive: document.getElementById("recursive").checked }));
+};
+async function sendZip(file) {
+  try { await readFile(file); } catch (e) { batchEl.innerHTML = `<div class="warn err">${esc(e.message)}</div>`; return; }
+  startJob(fetch("/scan-upload", { method: "POST", body: file, headers: { "X-Token": TOKEN, ...fileHeaders(file) } }).then(r => r.json()));
+}
+document.getElementById("zipfile").onchange = e => e.target.files[0] && sendZip(e.target.files[0]);
+dropZone(document.getElementById("zipdrop"), sendZip);
+document.getElementById("btn-cancel").onclick = () => api("/job-cancel");
+
+async function startJob(promise) {
+  let st;
+  try { st = await promise; } catch (e) { batchEl.innerHTML = `<div class="warn err">${esc(offline(e))}</div>`; return; }
+  if (st.error && st.state !== "error") { batchEl.innerHTML = `<div class="warn err">${esc(st.error)}</div>`; return; }
+  if (st.kind === "scan") batchEl.innerHTML = `<p class="empty">Skanner ...</p>`;
+  showProgress(st);
+  clearInterval(polling);
+  if (st.state !== "running") { if (st.state === "done" || st.state === "error") jobDone(st); return; }
+  polling = setInterval(async () => {
+    let s;
+    try { s = await api("/job-status"); } catch (e) { clearInterval(polling); progressEl.hidden = true; batchEl.insertAdjacentHTML("afterbegin", `<div class="warn err">${esc(offline(e))}</div>`); return; }
+    showProgress(s);
+    if (s.state !== "running") { clearInterval(polling); jobDone(s); }
+  }, 400);
+}
+function showProgress(s) {
+  progressEl.hidden = s.state !== "running";
+  document.getElementById("btn-cancel").hidden = s.kind !== "scan";
+  const bar = document.getElementById("bar");
+  bar.max = Math.max(1, s.total || 1); bar.value = s.done || 0;
+  document.getElementById("progress-text").textContent = s.state === "running"
+    ? `${s.kind === "scan" ? "Skanner" : "Sladder"} ${s.done || 0} av ${s.total || "?"} ${s.current ? "– " + s.current : ""}` : "";
+}
+function jobDone(s) {
+  if (s.state === "error") { batchEl.insertAdjacentHTML("afterbegin", `<div class="warn err">${esc(s.error)}</div>`); return; }
+  if (s.kind === "scan") { lastBatch = s.result; renderBatch(s.result); return; }
+  const r = s.result;
+  const fails = r.failed.map(f => `<li>${esc(f.file)}: ${esc(f.reason)}</li>`).join("");
+  document.getElementById("batch-note").innerHTML = `<div class="${r.failed.length ? "warn" : "ok"}">${r.ok} av ${r.total} sladdede kopier lagret i ${esc(r.out_dir)}.${fails ? `<ul>${fails}</ul>` : ""}</div>`;
+}
+function renderBatch(b) {
+  const counts = Object.entries(b.risk_counts).map(([k, v]) => `${riskBadge(k)} ${v}`).join(" &nbsp; ");
+  let h = `<div class="summary">${riskBadge(b.risk)}<b>${esc(RISK_TEXT[b.risk])}</b><span class="note">${esc(b.source)} · ${b.files.length} filer på ${b.seconds} s</span></div><p>${counts}</p>`;
+  if (b.cancelled) h += `<div class="warn">Skanningen ble avbrutt. Resultatet gjelder bare filene som ble skannet.</div>`;
+  h += `<div class="row"><span class="note">Rapport:</span><button class="ghost rep" data-f="html">HTML</button><button class="ghost rep" data-f="csv">CSV</button><button class="ghost rep" data-f="json">JSON</button><label class="note"><input type="checkbox" id="values"> Ta med funnverdier (ellers maskert)</label></div>`;
+  h += `<div class="row">` + (APP ? "" : `<input type="text" id="outdir" placeholder="Mappe for sladdede kopier">`) +
+    `<button id="btn-redact-all">${APP ? "Sladd alle til mappe ..." : "Sladd alle"}</button><label class="note"><input type="checkbox" id="possible" checked> Sladd også «mulige» funn</label></div><div id="batch-note" style="margin-top:10px"></div>`;
+  if (!b.files.length) h += `<p class="empty">Fant ingen filer som kan skannes.</p>`;
+  else {
+    h += `<table><thead><tr><th>Fil</th><th>Risiko</th><th>Funn</th><th></th></tr></thead><tbody>`;
+    for (const f of [...b.files].sort((x, y) => order(y.risk) - order(x.risk) || x.file.localeCompare(y.file))) {
+      let c = Object.entries(f.counts).map(([k, v]) => `${esc(k)}: ${v}`).join(", ") || "Ingen funn";
+      if (f.error) c = esc(f.error);
+      else if (f.status === "not_checked") c += " · ikke kontrollert (ingen tekst funnet)";
+      h += `<tr><td>${esc(f.file)}</td><td>${riskBadge(f.risk)}</td><td>${c}</td><td>${f.total ? `<button class="link show" data-i="${f.index}">Vis funn</button>` : ""}</td></tr><tr hidden><td colspan="4" class="detail" id="d-${f.index}"></td></tr>`;
+    }
+    h += `</tbody></table>`;
+  }
+  if (b.skipped.length) h += `<details style="margin-top:12px"><summary class="note">${b.skipped.length} hoppet over</summary><table>` + b.skipped.map(s => `<tr><td>${esc(s.file)}</td><td class="sig">${esc(s.reason)}</td></tr>`).join("") + `</table></details>`;
+  batchEl.innerHTML = h;
+  batchEl.querySelectorAll("button.rep").forEach(x => x.onclick = () => saveReport(x.dataset.f));
+  const ra = document.getElementById("btn-redact-all");
+  if (ra) ra.onclick = () => {
+    const out = APP ? "" : document.getElementById("outdir").value.trim();
+    if (!APP && !out) { document.getElementById("batch-note").innerHTML = `<div class="warn err">Skriv inn mappen der kopiene skal lagres.</div>`; return; }
+    startJob(api("/redact-batch", { out_dir: out, include_possible: document.getElementById("possible").checked }).then(s => {
+      if (s.cancelled) { document.getElementById("batch-note").textContent = "Avbrutt."; return { state: "idle" }; }
+      if (s.error) { document.getElementById("batch-note").innerHTML = `<div class="warn err">${esc(s.error)}</div>`; return { state: "idle" }; }
+      return s;
+    }));
+  };
+  batchEl.querySelectorAll("button.show").forEach(x => x.onclick = () => toggleDetail(+x.dataset.i, x));
+}
+const order = r => ["grønn", "gul", "rød", "svart"].indexOf(r);
+async function toggleDetail(i, btn) {
+  const cell = document.getElementById("d-" + i);
+  const row = cell.parentElement;
+  if (!row.hidden) { row.hidden = true; btn.textContent = "Vis funn"; return; }
+  const f = lastBatch.files[i];
+  let findings = f.findings;
+  if (f.total > findings.length) findings = (await api("/batch-file", { index: i })).findings || findings;
+  cell.innerHTML = FINDINGS_HEAD + findingRows(findings) + `</tbody></table>` + f.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join("");
+  row.hidden = false; btn.textContent = "Skjul";
+}
+async function saveReport(fmt) {
+  const note = document.getElementById("batch-note");
+  const include_values = document.getElementById("values").checked;
+  note.textContent = "Lager rapport ...";
+  try {
+    const r = await fetch("/report", { method: "POST", body: JSON.stringify({ format: fmt, include_values }), headers: { "X-Token": TOKEN, "Content-Type": "application/json" } });
+    if (!r.ok) { note.innerHTML = `<div class="warn err">${esc((await r.json()).error)}</div>`; return; }
+    if (APP) { const d = await r.json(); note.textContent = d.cancelled ? "Avbrutt." : `Rapport lagret: ${d.saved}`; return; }
+    const name = decodeURIComponent((r.headers.get("Content-Disposition") || "").split("''")[1] || `skannerapport.${fmt}`);
+    download(await r.blob(), name);
+    note.textContent = `Rapport lastet ned: ${name}`;
+  } catch (e) { note.innerHTML = `<div class="warn err">${esc(offline(e))}</div>`; }
+}
+
+// ---------------------------------------------------------------- innstillinger
+const lines = id => document.getElementById(id).value.split("\n").map(x => x.trim()).filter(Boolean);
+async function loadSettings() {
+  const d = await api("/settings-get").catch(e => ({ error: offline(e) }));
+  if (d.error) { document.getElementById("settings-note").textContent = d.error; return; }
+  document.getElementById("settings-path").textContent = d.path;
+  document.getElementById("s-allow").value = d.allow.join("\n");
+  document.getElementById("s-deny").value = d.deny.join("\n");
+  document.getElementById("s-ignore").value = d.ignore.join("\n");
+}
+document.getElementById("btn-save-settings").onclick = async () => {
+  const d = await api("/settings-save", { allow: lines("s-allow"), deny: lines("s-deny"), ignore: lines("s-ignore") }).catch(e => ({ error: offline(e) }));
+  const note = document.getElementById("settings-note");
+  if (d.error) { note.textContent = d.error; return; }
+  note.textContent = `Lagret ${new Date().toLocaleTimeString("no")}. Gjelder fra neste analyse.`;
+  loadSettings();
+};
+</script>
+</body></html>

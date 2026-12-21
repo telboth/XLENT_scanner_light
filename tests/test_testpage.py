@@ -175,3 +175,107 @@ def test_app_mode_cancelled_dialog_saves_nothing(tmp_path):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+# ---------------------------------------------------------------- mappe, rapport og innstillinger
+SENSITIVE = "Kontaktperson: Kari Nordmann, tlf. 912 34 567, fødselsnummer 14038540069."
+
+
+def _api(srv, path, body=None):
+    token = srv.RequestHandlerClass.token
+    return _post(srv, path, json.dumps(body or {}).encode(), {"Content-Type": "application/json", "X-Token": token})
+
+
+def _wait(srv):
+    import time
+
+    for _ in range(200):
+        _, st = _api(srv, "/job-status")
+        if st["state"] != "running":
+            return st
+        time.sleep(0.05)
+    raise AssertionError("jobben ble ikke ferdig")
+
+
+def test_folder_scan_report_and_redact(server, tmp_path):
+    src = tmp_path / "mappe"
+    src.mkdir()
+    (src / "a.txt").write_text(SENSITIVE, encoding="utf-8")
+    status, st = _api(server, "/scan-start", {"path": str(src)})
+    assert status == 200 and st["kind"] == "scan"
+    st = _wait(server)
+    assert st["state"] == "done" and st["result"]["risk"] == "svart"
+    assert st["result"]["files"][0]["file"] == "a.txt"
+    # Rapport lastes ned i nettlesermodus, med maskerte verdier.
+    token = server.RequestHandlerClass.token
+    req = urllib.request.Request(_url(server, "/report"), data=b'{"format":"csv"}', method="POST",
+                                 headers={"Content-Type": "application/json", "X-Token": token})
+    with urllib.request.urlopen(req) as r:
+        body = r.read().decode("utf-8-sig")
+        assert "attachment" in r.headers["Content-Disposition"]
+    assert "a.txt;svart" in body and "14038540069" not in body
+    status, st = _api(server, "/redact-batch", {"out_dir": str(tmp_path / "ut")})
+    assert status == 200
+    st = _wait(server)
+    assert st["kind"] == "redact" and st["result"]["ok"] == 1
+    assert "912 34 567" not in (tmp_path / "ut" / "a_sladdet.txt").read_text(encoding="utf-8")
+
+
+def test_scan_errors_are_readable(server, tmp_path):
+    status, data = _api(server, "/scan-start", {"path": str(tmp_path / "finnes-ikke")})
+    assert status == 400 and "Finner ikke" in data["error"]
+    status, data = _api(server, "/report", {"format": "html"})
+    assert status == 400 and "Skann en mappe først" in data["error"]
+    status, data = _api(server, "/pick-folder")
+    assert status == 400  # mappevelger finnes bare i programvinduet
+
+
+def test_zip_upload_scan(server, tmp_path):
+    import io
+    import zipfile
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("inni/a.txt", SENSITIVE)
+    token = server.RequestHandlerClass.token
+    status, st = _post(server, "/scan-upload", buf.getvalue(), _file_headers(token, "pakke.zip"))
+    assert status == 200
+    st = _wait(server)
+    assert [f["file"] for f in st["result"]["files"]] == ["pakke.zip/inni/a.txt"]
+    tmp_dirs = list(server.RequestHandlerClass.state.extra_tmp)
+    assert tmp_dirs and tmp_dirs[0].exists()
+    server.RequestHandlerClass.state.close()
+    assert not tmp_dirs[0].exists()
+
+
+def test_settings_and_allow_list(server):
+    status, data = _api(server, "/settings-save", {"allow": [], "deny": ["Prosjekt Falk"], "ignore": ["*.tmp"]})
+    assert status == 200 and data["deny"] == ["Prosjekt Falk"]
+    _, d = _api(server, "/analyze-text", {"text": "Kontaktperson: Kari Nordmann om Prosjekt Falk."})
+    found = {(f["key"], f["text"]) for f in d["findings"]}
+    assert ("blacklist", "Prosjekt Falk") in found and ("person_name", "Kari Nordmann") in found
+    assert d["risk"] == "rød"
+    status, _ = _api(server, "/allow-add", {"text": "Kari Nordmann"})
+    assert status == 200
+    _, d = _api(server, "/analyze-text", {"text": "Kontaktperson: Kari Nordmann om Prosjekt Falk."})
+    assert "Kari Nordmann" not in {f["text"] for f in d["findings"]}
+    _, s = _api(server, "/settings-get")
+    assert s["allow"] == ["Kari Nordmann"] and s["ignore"] == ["*.tmp"]
+
+
+def test_app_mode_report_uses_save_dialog(tmp_path):
+    target = tmp_path / "rapport.html"
+    srv = testpage.serve(0, open_browser=False, save_dialog=lambda name: str(target), folder_dialog=lambda: str(tmp_path))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        (tmp_path / "a.txt").write_text(SENSITIVE, encoding="utf-8")
+        _, d = _api(srv, "/pick-folder")
+        assert d["path"] == str(tmp_path)
+        _api(srv, "/scan-start", {"path": str(tmp_path)})
+        assert _wait(srv)["state"] == "done"
+        status, d = _api(srv, "/report", {"format": "html"})
+        assert status == 200 and d["saved"] == str(target)
+        assert "Skannerapport" in target.read_text(encoding="utf-8")
+    finally:
+        srv.shutdown()
+        srv.server_close()

@@ -24,6 +24,7 @@ xlent-scanner-light = "xlent_scanner_light.app:main"
 [project.scripts]
 xlent-scanner-light-test = "xlent_scanner_light.testpage:main"
 xlent-scanner-light-redact = "xlent_scanner_light.redact:main"
+xlent-scanner-light-scan = "xlent_scanner_light.scan:main"
 
 [dependency-groups]
 # Bygging av Windows-installer (PyInstaller). Brukes bare i bygg-pipelinen.

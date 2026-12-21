@@ -22,8 +22,6 @@ from email import policy
 from pathlib import Path
 
 from xlent_scanner_light.extract import extract
-from xlent_scanner_light.names import detect_names
-from xlent_scanner_light.patterns import detect_patterns
 
 LABELS = {
     "person_name": "NAVN",
@@ -63,18 +61,22 @@ class RedactionReport:
         return not self.residue
 
 
-def collect_targets(path: str | Path, include_possible: bool = True) -> list[Target]:
-    """Alle funn i dokumentet som skal sladdes, lengste først og uten duplikater."""
-    doc = extract(path)
+def targets_from_findings(findings, include_possible: bool = True) -> list[Target]:
+    """Sladdemål fra funn (se scan.find_all), lengste først og uten duplikater."""
     found: dict[str, str] = {}
-    for f in detect_names(doc):
+    for f in findings:
         if include_possible or f.level == "sure":
-            found.setdefault(f.text, "person_name")
-    for p in detect_patterns(doc):
-        if include_possible or p.level == "sure":
-            found.setdefault(p.text, p.category)
+            found.setdefault(f.text, f.category)
     targets = [Target(t, c) for t, c in found.items() if len(t.strip()) >= _MIN_LEN]
     return sorted(targets, key=lambda t: -len(t.text))
+
+
+def collect_targets(path: str | Path, include_possible: bool = True, settings=None) -> list[Target]:
+    """Alle funn i dokumentet som skal sladdes. Hvitelisten og svartelisten i
+    ``settings`` gjelder; uten innstillinger brukes bare de innebygde detektorene."""
+    from xlent_scanner_light.scan import find_all
+
+    return targets_from_findings(find_all(extract(path), settings), include_possible)
 
 
 def _replacement(t: Target) -> str:
@@ -326,6 +328,7 @@ def redact(
     output: str | Path | None = None,
     targets: list[Target] | None = None,
     include_possible: bool = True,
+    settings=None,
 ) -> RedactionReport:
     src = Path(path)
     dst = Path(output) if output else default_output(src)
@@ -335,7 +338,7 @@ def redact(
     if fmt not in _HANDLERS:
         raise ValueError(f"Sladding støttes ikke for .{fmt}")
     if targets is None:
-        targets = collect_targets(src, include_possible=include_possible)
+        targets = collect_targets(src, include_possible=include_possible, settings=settings)
     rep = RedactionReport(str(src), str(dst), targets=targets)
     _HANDLERS[fmt](src, dst, targets, rep)
     # Kontroll: les kopien på nytt og let etter hver sladdet tekst.
@@ -354,7 +357,10 @@ def main(argv: list[str] | None = None) -> int:
     if not args:
         print("Bruk: xlent-scanner-light-redact FIL [UTFIL] [--bare-sikre]")
         return 2
-    rep = redact(args[0], args[1] if len(args) > 1 else None, include_possible=not only_sure)
+    from xlent_scanner_light.settings import load_settings
+
+    rep = redact(args[0], args[1] if len(args) > 1 else None, include_possible=not only_sure,
+                 settings=load_settings())
     print(f"Skrev {rep.output}: {len(rep.targets)} funn, {rep.replaced} erstatninger.")
     for w in rep.warnings:
         print("Merk:", w)

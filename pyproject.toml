@@ -1,0 +1,35 @@
+[project]
+name = "xlent-scanner-light"
+version = "0.1.0"
+description = "Lett, lokal scanner som finner sensitiv informasjon i dokumenter før deling med AI-tjenester"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+dependencies = [
+    "openpyxl>=3.1.0",
+    "pillow>=12.0.0",
+    "pypdfium2>=5.0.0",
+    "python-docx>=1.2.0",
+    "python-pptx>=1.0.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "reportlab>=4.0",
+    "ruff>=0.16.4",
+]
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E9", "F", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["uv_build>=0.10.9,<0.12.0"]
+build-backend = "uv_build"

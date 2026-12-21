@@ -1,0 +1,144 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/03_avtale_sv_en.pdf",
+  "format": "pdf",
+  "language": "sv+en",
+  "description": "To sider tekstbasert PDF, svensk og engelsk, med firmanavn som ligner personnavn. Brukes også til å teste ekte PDF-sladding.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Sofia Lindqvist",
+      "count": 2,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Björn Åkesson",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Emily Carter",
+      "count": 1,
+      "required": true,
+      "note": "Med tittel Dr. foran"
+    },
+    {
+      "category": "person_name",
+      "text": "James O'Connor",
+      "count": 1,
+      "required": true,
+      "note": "Apostrof i etternavn"
+    },
+    {
+      "category": "person_name",
+      "text": "Oluwaseun Adeyemi",
+      "count": 1,
+      "required": true,
+      "note": "Ikke-nordisk navn"
+    },
+    {
+      "category": "person_name",
+      "text": "Nguyen Thi Lan",
+      "count": 1,
+      "required": true,
+      "note": "Ikke-nordisk navn"
+    },
+    {
+      "category": "person_name",
+      "text": "Rasmus Holm Nielsen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "+46 70 123 45 67",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "+44 20 7946 0958",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "bjorn.akesson@fjallvind.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "james.oconnor@harbour.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "personnummer_se",
+      "text": "850614-2382",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "personnummer_se",
+      "text": "910302-4577",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "iban",
+      "text": "SE38 9990 0000 0123 4567 8901",
+      "count": 1,
+      "required": true,
+      "note": "Med mellomrom"
+    },
+    {
+      "category": "credit_card",
+      "text": "4111 1111 1111 1111",
+      "count": 1,
+      "required": true,
+      "note": "Kjent testkortnummer, gyldig Luhn"
+    },
+    {
+      "category": "org_nr_no",
+      "text": "912345688",
+      "count": 1,
+      "required": true,
+      "note": "Uformatert"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Johnson Controls",
+      "must_not_be": "person_name",
+      "reason": "Firmanavn med etternavnslignende ord"
+    },
+    {
+      "text": "Dr. Oetker",
+      "must_not_be": "person_name",
+      "reason": "Merkenavn"
+    },
+    {
+      "text": "Fjällvind Konsult AB",
+      "must_not_be": "person_name",
+      "reason": "Firmanavn"
+    },
+    {
+      "text": "bo i Uppsala",
+      "must_not_be": "person_name",
+      "reason": "'bo' er verb på svensk"
+    },
+    {
+      "text": "Stockholm",
+      "must_not_be": "person_name",
+      "reason": "Stedsnavn"
+    },
+    {
+      "text": "mars",
+      "must_not_be": "person_name",
+      "reason": "Månedsnavn"
+    }
+  ]
+}

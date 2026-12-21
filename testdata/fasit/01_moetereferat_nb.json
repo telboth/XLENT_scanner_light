@@ -1,0 +1,178 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/01_moetereferat_nb.docx",
+  "format": "docx",
+  "language": "nb",
+  "description": "Norsk møtereferat med deltakertabell, topptekst/bunntekst, signatur og ordfeller.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Øystein Dahl",
+      "count": 2,
+      "required": true,
+      "note": "Topptekst og signatur"
+    },
+    {
+      "category": "person_name",
+      "text": "Ingrid Solberg Haugen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Per Arne Lunde",
+      "count": 2,
+      "required": true,
+      "note": "Tabell og løpende tekst"
+    },
+    {
+      "category": "person_name",
+      "text": "Anne-Lise Bakke-Olsen",
+      "count": 2,
+      "required": true,
+      "note": "Bindestrek i for- og etternavn"
+    },
+    {
+      "category": "person_name",
+      "text": "Mohammed Rahimi",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Liv Strand",
+      "count": 1,
+      "required": true,
+      "note": "Fornavn som også er vanlig ord"
+    },
+    {
+      "category": "person_name",
+      "text": "Ingrid",
+      "count": 1,
+      "required": false,
+      "note": "Fornavn alene; nice to have"
+    },
+    {
+      "category": "phone",
+      "text": "+47 912 34 567",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "48 26 19 73",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "22 33 44 55",
+      "count": 1,
+      "required": true,
+      "note": "Fasttelefon"
+    },
+    {
+      "category": "phone",
+      "text": "004793456712",
+      "count": 1,
+      "required": true,
+      "note": "00-prefiks uten mellomrom"
+    },
+    {
+      "category": "phone",
+      "text": "934 56 781",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "ingrid.haugen@nordlys.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "per.lunde@nordlys.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "fodselsnummer_no",
+      "text": "14038540069",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "bank_account_no",
+      "text": "9998.27.12358",
+      "count": 1,
+      "required": true,
+      "note": "Formatert med punktum"
+    },
+    {
+      "category": "org_nr_no",
+      "text": "912 345 688",
+      "count": 1,
+      "required": true,
+      "note": "I bunntekst, med mellomrom"
+    },
+    {
+      "category": "address",
+      "text": "Karl Johans gate 22, 0159 Oslo",
+      "count": 1,
+      "required": false
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "per time",
+      "must_not_be": "person_name",
+      "reason": "'per' er preposisjon"
+    },
+    {
+      "text": "Liv og helse",
+      "must_not_be": "person_name",
+      "reason": "'Liv' som vanlig ord"
+    },
+    {
+      "text": "sol og godt vær",
+      "must_not_be": "person_name",
+      "reason": "'sol' som vanlig ord"
+    },
+    {
+      "text": "Karl Johans gate",
+      "must_not_be": "person_name",
+      "reason": "Gatenavn, ikke person (kan være adresse)"
+    },
+    {
+      "text": "Hansen AS",
+      "must_not_be": "person_name",
+      "reason": "Firmanavn"
+    },
+    {
+      "text": "Kristiansand",
+      "must_not_be": "person_name",
+      "reason": "Stedsnavn"
+    },
+    {
+      "text": "Bergen",
+      "must_not_be": "person_name",
+      "reason": "Stedsnavn"
+    },
+    {
+      "text": "Microsoft Teams",
+      "must_not_be": "person_name",
+      "reason": "Produktnavn"
+    },
+    {
+      "text": "15058840031",
+      "must_not_be": "fodselsnummer_no",
+      "reason": "Feil kontrollsiffer"
+    },
+    {
+      "text": "1 450",
+      "must_not_be": "bank_account_no",
+      "reason": "Beløp"
+    }
+  ]
+}

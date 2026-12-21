@@ -1,0 +1,35 @@
+
+== 01_moetereferat_nb  kategorier: ['e-post', 'fysisk adresse', 'fødselsnummer', 'kontonummer', 'kundenavn', 'mulig personnummer (format)', 'navn (person)', 'telefonnummer']
+  BOM  [org_nr_no] 912 345 688
+  FALSK POSITIV  15058840031
+
+== 02_kundeliste  kategorier: ['IBAN', 'e-post', 'fødselsnummer', 'kontonummer', 'telefonnummer']
+  BOM  [person_name] Mæland
+  BOM  [person_name] Åkesson
+  BOM  [person_name] Siri
+  BOM  [person_name] Bjørn
+  BOM  [person_name] Kari
+  BOM  [person_name] Rita
+  BOM  [person_name] Nilsen
+  BOM  [person_name, valgfri] Berg
+  BOM  [person_name] Haugen, Ingrid
+  BOM  [person_name] INGRID SOLBERG HAUGEN
+
+== 03_avtale_sv_en  kategorier: ['IBAN', 'e-post', 'kredittkort (Visa)', 'kundenavn', 'navn (person)', 'organisasjonsnummer', 'personnummer (SV)', 'telefonnummer', 'telefonnummer (SV)']
+  BOM  [person_name] Sofia Lindqvist
+  BOM  [person_name] James O'Connor
+  BOM  [person_name] Rasmus Holm Nielsen
+  FALSK POSITIV  Johnson Controls
+
+== 04_prosjektpresentasjon_da_nb  kategorier: ['Høy-entropisteng (mulig secret)', 'e-post', 'kundenavn', 'navn (person)', 'telefonnummer']
+  BOM  [person_name] OLA NORDMANN
+  BOM  [cpr_dk] 120488-1234
+
+== 05_epost_traad_en_nb  kategorier: ['e-post', 'kontonummer', 'navn (person)', 'telefonnummer']
+  BOM  [person_name] Øystein Dahl
+  BOM  [person_name] Per Arne Lunde
+  BOM  [person_name, valgfri] James
+  BOM  [person_name, valgfri] Øystein
+  BOM  [secret] passord: Sommer2026!
+
+PÅKREVDE TREFF: navn 17/32, øvrige 40/43; falske positive (negativliste): 2

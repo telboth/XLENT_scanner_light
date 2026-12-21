@@ -71,6 +71,8 @@ _SURNAME_ENDINGS = (
     "sen", "son", "ssen", "sson", "dal", "dahl", "stad", "rud", "vik", "land", "heim",
     "haug", "berg", "bakken", "lund", "holm", "strand", "gaard", "gård", "qvist", "kvist",
     "ström", "gren", "lin", "nes", "eide", "seth", "ness", "moen", "seter", "sæter",
+    # Danske etternavnsendelser (Danmarks Statistik har ingen åpen etternavnsliste).
+    "strup", "bjerg", "kjær", "skov", "toft", "holt", "mose", "bæk", "høj", "dorf",
 )
 
 _TRIGGER_BEFORE = re.compile(

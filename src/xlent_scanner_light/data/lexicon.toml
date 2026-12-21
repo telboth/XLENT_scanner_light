@@ -21,6 +21,7 @@ sv = [
 da = [
   "per", "liv", "sol", "bo", "ask", "dag", "kaj", "sten", "storm", "maj", "ib",
   "holm", "lund", "strand", "berg", "skov", "dal", "bach", "krog", "bent",
+  "atlas", "anker", "birk", "saga", "luna", "gry", "august",
 ]
 en = [
   "will", "bill", "may", "june", "april", "august", "frank", "grace", "hope", "joy",

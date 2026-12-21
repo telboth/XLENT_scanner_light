@@ -78,7 +78,27 @@ def load_wordlists() -> Wordlists:
             if info is None:
                 info = infos[(bucket, sources)] = NameInfo(int(bucket), frozenset(sources.split(",")))
             (first if kind == "F" else last)[key] = info
+    _merge_danish(first)
     return Wordlists(first_names=first, surnames=last, places=frozenset(places))
+
+
+# Topplistene fra Danmarks Statistik er vanlige navn: minst frekvensklasse 4.
+_DK_BUCKET = 4
+
+
+def _merge_danish(first: dict[str, NameInfo]) -> None:
+    """Legger til danske fornavn (data/names_dk.tsv) med kildekode «dk»."""
+    path = resources.files("xlent_scanner_light") / "data" / "names_dk.tsv"
+    for line in path.read_text(encoding="utf-8").splitlines():
+        name = line.strip()
+        if not name or name.startswith("#"):
+            continue
+        key = normalize(name)
+        old = first.get(key)
+        if old is None:
+            first[key] = NameInfo(_DK_BUCKET, frozenset({"dk"}))
+        else:
+            first[key] = NameInfo(max(old.bucket, _DK_BUCKET), old.sources | {"dk"})
 
 
 @cache

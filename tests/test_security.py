@@ -183,3 +183,16 @@ def test_leftover_temporary_files_are_removed_at_startup(tmp_path, monkeypatch):
     (tmp_path / "andres.txt").write_text("skal ikke røres")
     own = app._use_own_temp()
     assert not left.exists() and tempfile.gettempdir() == str(own) and (tmp_path / "andres.txt").exists()
+
+
+def test_temporary_folder_is_restored_when_the_program_ends(tmp_path, monkeypatch):
+    import tempfile
+
+    monkeypatch.setenv("XLENT_LIGHT_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    used = []
+    monkeypatch.setattr(app, "_run_window", lambda *a: used.append(tempfile.gettempdir()) or 0)
+    assert app.main([]) == 0
+    assert used != [str(tmp_path)] and tempfile.gettempdir() == str(tmp_path)
+    with tempfile.TemporaryDirectory():
+        pass

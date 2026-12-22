@@ -109,10 +109,12 @@ def main(argv: list[str] | None = None) -> int:
     if outcome == "failed":
         desktop.message_box("Programmet kjører allerede, men svarer ikke. Avslutt det i Oppgavebehandling og prøv igjen.")
         return 1
+    system_tmp = tempfile.tempdir
     own_tmp = _use_own_temp()
     try:
         return _run_window(instance, [Path(p) for p in paths], minimized)
     finally:
+        tempfile.tempdir = system_tmp
         shutil.rmtree(own_tmp, ignore_errors=True)
         instance.close()
 

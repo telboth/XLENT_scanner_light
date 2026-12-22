@@ -30,6 +30,7 @@ SEVERITIES = ("gul", "rød", "svart")
 OPTIONAL_GROUPS = {
     "confidential": "Konfidensialitetsmarkører",
     "company": "Firmanavn (AS, AB, ApS, Ltd …)",
+    "address": "Postadresser (gate, postnummer, postboks)",
     "financial": "Priser, beløp og lønn",
     "url": "Nettadresser og IP-adresser",
 }
@@ -145,7 +146,7 @@ class Settings:
         return self.patterns
 
     def enabled_groups(self) -> set[str]:
-        return {"confidential", "company", "financial", "url", "clients", "custom"} - set(self.disabled)
+        return {"confidential", "company", "address", "financial", "url", "clients", "custom"} - set(self.disabled)
 
     # ------------------------------------------------------------ bruk
     def is_allowed(self, text: str) -> bool:

@@ -27,6 +27,7 @@ SEVERITY = {
     "cvr_dk": "gul",
     # Firmanavn er som regel offentlige: vises, men hever ikke risikonivået.
     "company": "grønn",
+    "address": "gul",
     "client": "gul",
     "rate": "gul",
     "amount": "gul",

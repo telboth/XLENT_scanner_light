@@ -39,6 +39,7 @@ LABELS = {
     "blacklist": "SLADDET",
     "client": "KUNDE",
     "company": "VIRKSOMHET",
+    "address": "ADRESSE",
     "cvr_dk": "ORG.NR.",
     "rate": "BELØP",
     "amount": "BELØP",

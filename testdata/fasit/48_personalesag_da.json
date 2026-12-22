@@ -1,0 +1,69 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/48_personalesag_da.md",
+  "format": "md",
+  "language": "da",
+  "split": "tune",
+  "complete": [
+    "ethnicity",
+    "religion",
+    "political_opinion",
+    "trade_union",
+    "sexual_orientation"
+  ],
+  "description": "Dansk personalsak med alle fire typer, og tema-tekst som skal være ren.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Mette Larsen",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "trade_union",
+      "text": "3F",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "political_opinion",
+      "text": "Enhedslisten",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "sexual_orientation",
+      "text": "lesbisk",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "religion",
+      "text": "katolicismen",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Folkekirken",
+      "must_not_be": "religion",
+      "reason": "Institusjon"
+    },
+    {
+      "text": "Venstre",
+      "must_not_be": "political_opinion",
+      "reason": "Nyhet"
+    },
+    {
+      "text": "fagforeningen",
+      "must_not_be": "trade_union",
+      "reason": "Tema"
+    },
+    {
+      "text": "homoseksuelle",
+      "must_not_be": "sexual_orientation",
+      "reason": "Historisk tema"
+    }
+  ]
+}

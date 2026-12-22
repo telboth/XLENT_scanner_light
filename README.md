@@ -164,8 +164,15 @@ Når svaret limes inn, settes de ekte verdiene tilbake lokalt.
   «av somalisk opprinnelse» eller «of Nigerian descent» er mulige og krever en person i samme setning.
   Nasjonalitet og språk i forretningstekst («norsk selskap», «French translations») gir ikke funn.
 
-Gruppene for markører, firmanavn, adresser, helseopplysninger, fødselsdato, etnisitet, beløp og
-nettadresser kan slås av i innstillingene.
+- Særlige personopplysninger (`special.py`, svart): religion eller livssyn, politisk oppfatning,
+  fagforeningsmedlemskap og seksuell orientering, sammen med etnisitet i én gruppe. Merkede felt
+  («Religion:», «Fackförbund:», «Sexual orientation:») er sikre. Ellers kreves en person i samme
+  setning og et uttrykk som knytter personen til opplysningen («er muslim», «stemte på …»,
+  «medlem av Fagforbundet», «er lesbisk»); det gir mulig funn. Religion, partier og fagforeninger
+  som tema gir ikke funn, og «Kristen»/«Christian» som fornavn teller ikke.
+
+Gruppene for markører, firmanavn, adresser, helseopplysninger, fødselsdato, særlige
+personopplysninger, beløp og nettadresser kan slås av i innstillingene.
 
 Reglene er bevisst strenge for å holde falske treff nede. Ord som programmet ikke finner selv
 (firmanavn uten AS, interne prosjektnavn), legges i svartelisten: marker teksten i forhåndsvisningen
@@ -176,6 +183,15 @@ og velg «Legg i svartelisten», eller lim inn flere ord, ett per linje, under I
 Hviteliste (tekst som aldri er funn), svarteliste (ord som alltid er sensitive), kundeliste,
 egne mønstre, ignoreringsmønstre for mappeskanning og hvilke grupper som er slått på,
 redigeres i fanen «Innstillinger». Knappen «Ikke sensitivt» ved et funn legger det i hvitelisten.
+
+- **Lister fra fil** (`listimport.py`): de tre listene kan fylles fra Excel (.xlsx), CSV, Word (.docx) og tekst.
+  Programmet foreslår riktig kolonne, slår sammen like oppføringer og holder korte og vanlige ord utenfor til
+  brukeren krysser dem av. Ingenting legges til før det er bekreftet, og det som står i listen, beholdes.
+  Kundenavn kan også legges inn uten selskapsform («Fjordlys Konsult» for «Fjordlys Konsult AS»).
+- **Egne mønstre** har ferdige eksempler (`pattern_examples.py`) og et felt for å prøve dem før lagring. Et mønster får
+  høyst 3 sekunder per dokument. Blir det stoppet, står det som en advarsel ved dokumentet.
+- **Forklaringer** i hele programmet ligger i `helptexts.py`. En ny funntype eller gruppe må ha en tekst der.
+
 Innstillingene kan eksporteres og importeres som JSON (legg til eller erstatt). De lagres bare lokalt, i `%APPDATA%\xlent-scanner-light\innstillinger.json`
 (macOS: `~/Library/Application Support/xlent-scanner-light/`, Linux: `~/.config/xlent-scanner-light/`).
 

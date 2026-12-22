@@ -32,7 +32,16 @@ from xlent_scanner_light.extract import (
     extract,
     extract_text,
 )
+from xlent_scanner_light.helptexts import all_texts
 from xlent_scanner_light.instance import OpenQueue
+from xlent_scanner_light.listimport import (
+    LIST_SUFFIXES,
+    MAX_LIST_BYTES,
+    read_list,
+    risk_reason,
+    short_name,
+)
+from xlent_scanner_light.pattern_examples import examples_json, try_patterns
 from xlent_scanner_light.patterns import CATEGORIES
 from xlent_scanner_light.pseudonym import Mapping, document_text
 from xlent_scanner_light.redact import copy_name, redact, targets_from_findings
@@ -48,14 +57,17 @@ from xlent_scanner_light.scan import (
     redact_batch,
 )
 from xlent_scanner_light.settings import (
+    MAX_ENTRIES,
     OPTIONAL_GROUPS,
     Settings,
+    clean_entries,
     format_patterns_text,
     load_settings,
     merge,
     parse_patterns_text,
     save_settings,
     settings_path,
+    settings_problem,
 )
 from xlent_scanner_light.watch import FolderWatch, WatchConfig
 
@@ -133,6 +145,9 @@ def analyze_document(doc, settings: Settings | None = None) -> dict:
     }
 
 
+# Listene som kan fylles fra en fil.
+LIST_NAMES = {"allow": "Hvitelisten", "deny": "Svartelisten", "clients": "Kundelisten"}
+
 # Så mange funn per fil sendes med i mappeoversikten; resten hentes ved behov.
 MAX_FINDINGS_PER_FILE = 200
 
@@ -149,6 +164,8 @@ JSON_ROUTES = {
     "/settings-save": "r_settings_save",
     "/allow-add": "r_allow_add",
     "/deny-add": "r_deny_add",
+    "/list-add": "r_list_add",
+    "/patterns-test": "r_patterns_test",
     "/settings-import": "r_settings_import",
     "/settings-export": "r_settings_export",
     "/feedback-export": "r_feedback_export",
@@ -366,6 +383,7 @@ class Handler(BaseHTTPRequestHandler):
         if route != "/":
             return self._send(HTTPStatus.NOT_FOUND, b"Not found", "text/plain")
         page = PAGE.replace("__TOKEN__", self.token).replace("__VERSION__", __version__)
+        page = page.replace("__HELP__", json.dumps(all_texts(), ensure_ascii=False).replace("</", "<\\/"))
         page = page.replace("__APP__", "true" if self.app_mode else "false")
         page = page.replace("__TITLE__", "XLENT scanner light" if self.app_mode else "XLENT scanner light – testside")
         page = page.replace("__HEADING__", "Scanner light" if self.app_mode else "Scanner light – testside")
@@ -415,6 +433,8 @@ class Handler(BaseHTTPRequestHandler):
                     result["file_name"] = name
                 # Svaret sendes først når den midlertidige mappen er slettet.
                 return self._json(HTTPStatus.OK, result)
+            if self.path == "/list-read":
+                return self._list_read(length)
             if self.path == "/scan-upload":
                 # En ZIP-fil skannes som en mappe. Filen ligger i en midlertidig mappe til neste skanning.
                 tmp = Path(tempfile.mkdtemp(prefix="xlent-light-upload-"))
@@ -521,8 +541,8 @@ class Handler(BaseHTTPRequestHandler):
         return self._json(HTTPStatus.OK, self.state.start_redact(Path(out_dir), bool(body.get("include_possible", True))))
 
     def _settings_json(self, s: Settings) -> dict:
-        return {**s.to_dict(), "patterns_text": format_patterns_text(s.patterns), "path": str(settings_path()),
-                "groups": OPTIONAL_GROUPS, "feedback": len(feedback.entries())}
+        return {**s.to_dict(), "problem": settings_problem(), "patterns_text": format_patterns_text(s.patterns), "path": str(settings_path()),
+                "groups": OPTIONAL_GROUPS, "examples": examples_json(), "feedback": len(feedback.entries())}
 
     def r_settings_get(self, body: dict):
         return self._json(HTTPStatus.OK, self._settings_json(load_settings()))
@@ -594,6 +614,63 @@ class Handler(BaseHTTPRequestHandler):
             save_settings(s)
         _log("Svartelisten er oppdatert.")
         return self._json(HTTPStatus.OK, {"deny": len(s.deny), "text": text})
+
+    # Lister fra fil (se listimport.py)
+    def _list_read(self, length: int):
+        """Leser en liste fra en fil og sender forslaget tilbake. Ingenting lagres her."""
+        kind = self.headers.get("X-List") or ""
+        suffix = Path(unquote(self.headers.get("X-File-Name") or "")).suffix.lower()
+        if kind not in LIST_NAMES:
+            self._drain(length)
+            raise UnsupportedFormat("Ukjent liste.")
+        if length > MAX_LIST_BYTES:
+            self._drain(length)
+            raise UnsupportedFormat(f"Filen er større enn {MAX_LIST_BYTES // 2**20} MB. Lag en fil med bare listen.")
+        with tempfile.TemporaryDirectory(prefix="xlent-light-", ignore_cleanup_errors=True) as tmp:
+            name, src = self._receive_file(Path(tmp), length, suffixes={*LIST_SUFFIXES, suffix})
+            found = read_list(src, kind)
+        existing = {v.casefold() for v in getattr(load_settings(), kind)}
+        columns = []
+        for c in found.columns:
+            new = [v for v in c.values if v.casefold() not in existing]
+            # En hviteliste skjuler funn i stedet for å lage dem, så der er vanlige ord uproblematiske.
+            risky = {v: r for v in new if (r := risk_reason(v))} if kind != "allow" else {}
+            columns.append({
+                "label": c.label, "values": [v for v in new if v not in risky],
+                "risky": [{"text": v, "reason": r} for v, r in risky.items()],
+                "existing": len(c.values) - len(new), "duplicates": c.duplicates, "truncated": c.truncated,
+                "short_example": next((v for v in new if kind == "clients" and short_name(v)), ""),
+            })
+        return self._json(HTTPStatus.OK, {"file_name": name, "list": kind, "columns": columns, "notes": found.notes})
+
+    def r_list_add(self, body: dict):
+        """Legger bekreftede oppføringer til i en liste. Det som står der fra før, beholdes."""
+        kind, raw = body.get("list"), body.get("values")
+        if kind not in LIST_NAMES or not isinstance(raw, list):
+            raise UnsupportedFormat("Ukjent liste.")
+        values = clean_entries(raw, limit=2 * MAX_ENTRIES)
+        if not values:
+            raise UnsupportedFormat("Ingen oppføringer å legge til.")
+        shorts, skipped = [], []
+        if kind == "clients" and body.get("short_names"):
+            for s in clean_entries(filter(None, map(short_name, values))):
+                (skipped if risk_reason(s) else shorts).append(s)
+        s = load_settings()
+        old = getattr(s, kind)
+        merged = clean_entries([*old, *values, *shorts], limit=10 * MAX_ENTRIES)
+        if len(merged) > MAX_ENTRIES:
+            raise UnsupportedFormat(f"{LIST_NAMES[kind]} ville fått {len(merged)} oppføringer. Grensen er {MAX_ENTRIES}. "
+                                    "Ingenting er lagt til.")
+        save_settings(Settings.from_dict({**s.to_dict(), kind: merged}))
+        added = merged[len(old):]
+        short_keys = {x.casefold() for x in shorts} - {v.casefold() for v in values}
+        n_short = sum(1 for a in added if a.casefold() in short_keys)
+        _log(f"{LIST_NAMES[kind]} er oppdatert fra fil.")
+        return self._json(HTTPStatus.OK, {"added": added, "names": len(added) - n_short, "shorts": n_short,
+                                          "skipped_shorts": skipped, "total": len(merged)})
+
+    def r_patterns_test(self, body: dict):
+        return self._json(HTTPStatus.OK, try_patterns(str(body.get("patterns_text") or ""), str(body.get("text") or "")))
 
     def r_feedback_export(self, body: dict):
         return self._deliver(feedback.export().encode("utf-8"), f"feiltreff_{time.strftime('%Y%m%d')}.json")

@@ -1,406 +1,328 @@
-"""Genererer dokument 45-49: filer med skjult informasjon (kommentarer, sporede endringer,
-skjulte ark, metadata, innebygde arbeidsbøker, tidligere PDF-versjoner ...).
+"""Genererer dokument 45-52: særlige personopplysninger (religion, politikk, fagforening,
+seksuell orientering), med rene tekster.
 
 Kjør: uv run python tools/lag_testsett_m10.py testdata
 
-Alt er oppdiktet. Hvert sted har sitt eget navn, slik at en lekkasje kan spores til stedet.
-Fasit har to felt i tillegg til de vanlige:
-- ``hidden``: {sted: tekst}. Teksten skal finnes av skanningen og være borte fra kopien.
-- ``raw_absent``: {sted: tekst}. Fjernes uten å være et funn (forfatter, firma, filstier).
-Mål med tools/measure_hidden.py, som åpner kopien som fil og ikke bruker programmets egen lesing.
+Alt er oppdiktet. Skrevet før reglene ble laget:
+- "tune": 45-49
+- "holdout": 50-52 (skal ikke brukes til justering)
+
+Få falske treff er viktigere enn å fange alt. Fellene: «Kristen» og «Christian» som fornavn,
+«tro/tror», «katolsk skole», «kirken i sentrum», «julebord», parti- og fagforeningsnavn i
+nyhetstekst, «fagforeningen» som tema og Pride/LHBT som tema.
 """
 from __future__ import annotations
 
-import io
 import json
-import re
 import sys
-import zipfile
+from email.message import EmailMessage
 from pathlib import Path
 
-W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
-R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
-PKG = "http://schemas.openxmlformats.org/package/2006/relationships"
-CT = "application/vnd.openxmlformats-officedocument."
+sys.path.insert(0, str(Path(__file__).parent))
+from lag_testsett_m8 import write_pdf  # noqa: E402
+
+OUT = Path(sys.argv[1])
+DOCS = OUT / "dokumenter"
+FASIT = OUT / "fasit"
+COMPLETE = ["ethnicity", "religion", "political_opinion", "trade_union", "sexual_orientation"]
 
 
-class Zip:
-    """Endrer deler i en ferdig Office-fil."""
-
-    def __init__(self, data: bytes):
-        with zipfile.ZipFile(io.BytesIO(data)) as z:
-            self.parts = {n: z.read(n) for n in z.namelist()}
-
-    def sub(self, name: str, old: str, new: str) -> None:
-        text = self.parts[name].decode("utf-8")
-        assert old in text, (name, old)
-        self.parts[name] = text.replace(old, new, 1).encode("utf-8")
-
-    def add(self, name: str, data: str | bytes, content_type: str | None = None) -> None:
-        self.parts[name] = data.encode("utf-8") if isinstance(data, str) else data
-        if content_type:
-            self.sub("[Content_Types].xml", "</Types>",
-                     f'<Override PartName="/{name}" ContentType="{content_type}"/></Types>')
-
-    def rel(self, owner: str, rid: str, kind: str, target: str, external: bool = False) -> None:
-        folder, _, base = owner.rpartition("/")
-        name = f"{folder}/_rels/{base}.rels" if owner else "_rels/.rels"
-        if name not in self.parts:
-            self.parts[name] = f'<Relationships xmlns="{PKG}"></Relationships>'.encode()
-        kind = kind if kind.startswith("http") else f"{R}/{kind}"
-        text = self.parts[name].decode("utf-8")
-        text = re.sub(r"<Relationships([^>]*)/>", r"<Relationships\1></Relationships>", text)
-        mode = ' TargetMode="External"' if external else ""
-        self.parts[name] = text.replace(
-            "</Relationships>", f'<Relationship Id="{rid}" Type="{kind}" Target="{target}"{mode}/></Relationships>'
-        ).encode("utf-8")
-
-    def save(self) -> bytes:
-        out = io.BytesIO()
-        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-            for n, data in self.parts.items():
-                z.writestr(zipfile.ZipInfo(n, (2026, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)
-        return out.getvalue()
+def f(category, text, count=1, required=True, note=""):
+    item = {"category": category, "text": text, "count": count, "required": required}
+    if note:
+        item["note"] = note
+    return item
 
 
-def custom_props(z: Zip, person: str) -> None:
-    z.add("docProps/custom.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties '
-          'xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" '
-          'xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">'
-          '<property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="2" name="Saksbehandler">'
-          f"<vt:lpwstr>{person}</vt:lpwstr></property></Properties>", CT + "custom-properties+xml")
-    z.rel("", "rIdCustom", "custom-properties", "docProps/custom.xml")
+def name(text, count=1):
+    return f("person_name", text, count, required=False)
 
 
-def app_props(z: Zip, company: str, manager: str) -> None:
-    name = "docProps/app.xml"
-    text = re.sub(r"<(Company|Manager)>.*?</\1>|<(Company|Manager)/>", "", z.parts[name].decode("utf-8"))
-    z.parts[name] = text.replace("</Properties>", f"<Manager>{manager}</Manager><Company>{company}</Company></Properties>").encode()
+def neg(text, as_category, reason):
+    return {"text": text, "must_not_be": as_category, "reason": reason}
 
 
-def jpeg_with_author(author: str) -> bytes:
-    from PIL import Image
+def write_fasit(file, fmt, language, split, findings, negatives, description):
+    data = {
+        "schema": "xlent-light-fasit/1",
+        "document": f"dokumenter/{file}",
+        "format": fmt,
+        "language": language,
+        "split": split,
+        "complete": COMPLETE,
+        "description": description,
+        "findings": findings,
+        "must_not_flag": negatives,
+    }
+    (FASIT / (Path(file).stem + ".json")).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                                                     encoding="utf-8")
 
-    img = Image.new("RGB", (120, 60), "#3a6ea5")
-    exif = Image.Exif()
-    exif[0x013B] = author
-    out = io.BytesIO()
-    img.save(out, "JPEG", exif=exif)
-    return out.getvalue()
 
-
-def make_docx() -> tuple[bytes, dict, dict]:
+# ======================================================== 45. HR-notat nb (docx), tune
+def doc45():
     from docx import Document
-    from docx.oxml import parse_xml
 
     d = Document()
-    d.core_properties.author = "Torunn Myhre"
-    d.core_properties.last_modified_by = "Sindre Fjeld"
-    d.core_properties.title = "Utkast fra Torunn Myhre"
-    d.add_heading("Statusnotat", 1)
-    p = d.add_paragraph("Leveransen følger planen, og neste møte er på torsdag.")
-    d.add_comment(p.runs, text="Kan du sjekke dette med Silje Haugen først?", author="Halvard Brekke", initials="HB")
-    p = d.add_paragraph("Ansvarlig for testing er avklart. ")
-    p._p.append(parse_xml(f'<w:del {W} w:id="901" w:author="Halvard Brekke" w:date="2026-01-05T10:00:00Z"><w:r>'
-                          '<w:delText xml:space="preserve">Kontaktperson: Eirik Solberg, tlf. 912 34 567.</w:delText></w:r></w:del>'))
-    p._p.append(parse_xml(f'<w:ins {W} w:id="902" w:author="Halvard Brekke" w:date="2026-01-05T10:00:00Z"><w:r>'
-                          "<w:t>Testingen starter i uke 9.</w:t></w:r></w:ins>"))
-    p = d.add_paragraph("Se figuren under.")
-    p._p.append(parse_xml(
-        f'<w:r {W} xmlns:v="urn:schemas-microsoft-com:vml"><w:pict><v:shape id="tb1" style="width:200pt;height:40pt" '
-        'alt="Bilde av Marte Lunde"><v:textbox><w:txbxContent><w:p><w:r><w:t>Prosjektleder: Ingrid Bakken</w:t></w:r></w:p>'
-        "</w:txbxContent></v:textbox></v:shape></w:pict></w:r>"))
-    p = d.add_paragraph("Les mer hos ")
-    for x in ('<w:fldChar w:fldCharType="begin"/>', '<w:instrText xml:space="preserve"> HYPERLINK "mailto:lars.moen@fjordlys.example" </w:instrText>',
-              '<w:fldChar w:fldCharType="separate"/>', "<w:t>prosjektkontoret</w:t>", '<w:fldChar w:fldCharType="end"/>'):
-        p._p.append(parse_xml(f"<w:r {W}>{x}</w:r>"))
-    p = d.add_paragraph("Forutsetningene står i fotnoten")
-    p._p.append(parse_xml(f'<w:r {W}><w:footnoteReference w:id="2"/></w:r>'))
-    t = d.add_table(1, 2)
-    t.cell(0, 0).text = "Rolle"
-    inner = t.cell(0, 1).add_table(1, 1)
-    inner.cell(0, 0).text = "Kontaktperson: Jonas Haugland"
-    d.add_picture(io.BytesIO(jpeg_with_author("Vidar Strand")))
-    d.inline_shapes[0]._inline.docPr.set("descr", "Portrett av Kristin Aasen")
-    s = d.sections[0]
-    s.different_first_page_header_footer = True
-    s.first_page_header.paragraphs[0].text = "Prosjekteier: Hanne Solheim"
-    buf = io.BytesIO()
-    d.save(buf)
-    z = Zip(buf.getvalue())
-    custom_props(z, "Bjørn Lien")
-    app_props(z, "Nordfjord Rådgivning", "Astrid Vik")
-    z.add("word/footnotes.xml", f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:footnotes {W}>'
-          '<w:footnote w:type="separator" w:id="0"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>'
-          '<w:footnote w:type="continuationSeparator" w:id="1"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>'
-          '<w:footnote w:id="2"><w:p><w:r><w:t xml:space="preserve">Avklart med Ola Nor</w:t></w:r><w:r><w:t>heim i januar.</w:t></w:r></w:p></w:footnote>'
-          "</w:footnotes>", CT + "wordprocessingml.footnotes+xml")
-    z.rel("word/document.xml", "rIdFoot", "footnotes", "footnotes.xml")
-    z.add("word/people.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w15:people '
-          'xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml"><w15:person w15:author="Halvard Brekke">'
-          '<w15:presenceInfo w15:providerId="AD" w15:userId="S::halvard.b@fjordlys.example::1234"/></w15:person></w15:people>',
-          CT + "wordprocessingml.people+xml")
-    z.rel("word/document.xml", "rIdPeople", "http://schemas.microsoft.com/office/2011/relationships/people", "people.xml")
-    z.rel("word/settings.xml", "rIdTpl", "attachedTemplate", "file:///C:\\Users\\torunnm\\Maler\\notat.dotx", external=True)
-    z.parts["word/settings.xml"] = re.sub(
-        r"(<w:settings[^>]*>)", rf'\1<w:attachedTemplate xmlns:r="{R}" r:id="rIdTpl"/>', z.parts["word/settings.xml"].decode(), count=1).encode()
-    hidden = {"kommentar": "Silje Haugen", "slettet tekst": "Eirik Solberg", "slettet telefon": "912 34 567",
-              "tekstboks": "Ingrid Bakken", "alternativ tekst (VML)": "Marte Lunde", "alternativ tekst (bilde)": "Kristin Aasen",
-              "feltkode": "lars.moen@fjordlys.example", "fotnote delt på to biter": "Ola Norheim",
-              "tabell i tabell": "Jonas Haugland", "topptekst første side": "Hanne Solheim"}
-    absent = {"forfatter": "Torunn Myhre", "sist endret av": "Sindre Fjeld", "forfatter av kommentar og endring": "Halvard Brekke",
-              "brukerkonto (people.xml)": "halvard.b@fjordlys.example", "egendefinert egenskap": "Bjørn Lien",
-              "firma": "Nordfjord Rådgivning", "leder": "Astrid Vik", "filsti til mal": "torunnm", "fotograf (EXIF)": "Vidar Strand"}
-    return z.save(), hidden, absent
+    d.add_heading("Medarbeidersamtale – Kari Hansen", level=1)
+    d.add_paragraph("Kari er muslim og ønsker fri til id-feiringen i april.")
+    d.add_paragraph("Hun er medlem av Fagforbundet og vil ta opp turnusen i neste møte.")
+    d.add_heading("Annet", level=2)
+    d.add_paragraph("Kristen Berg overtar teamet fra mars. Vi tror leveransen er klar før julebordet.")
+    d.add_paragraph("Kontoret ligger rett ved kirken i sentrum. Kunden er en katolsk skole i Bergen.")
+    d.add_paragraph("Fagforeningen har bedt om et møte om turnusordningen.")
+    d.save(DOCS / "45_hr_notat_saerlige_nb.docx")
+    write_fasit(
+        "45_hr_notat_saerlige_nb.docx", "docx", "nb", "tune",
+        [
+            name("Kari Hansen"), name("Kristen Berg"),
+            f("religion", "muslim", note="«Kari er muslim»"),
+            f("trade_union", "Fagforbundet", note="Pronomen «Hun» + medlem av"),
+        ],
+        [
+            neg("Kristen", "religion", "Fornavn"),
+            neg("tror", "religion", "Vanlig verb"),
+            neg("julebordet", "religion", "Arbeidsfest"),
+            neg("kirken i sentrum", "religion", "Stedsangivelse"),
+            neg("katolsk skole", "religion", "Kunden, ikke en person"),
+            neg("Fagforeningen", "trade_union", "Tema, ingen person"),
+        ],
+        "Norsk HR-notat: religion og fagforening knyttet til person, og vanlige feller.",
+    )
 
 
-def make_xlsx() -> tuple[bytes, dict, dict]:
-    from openpyxl import Workbook
-    from openpyxl.comments import Comment
-    from openpyxl.worksheet.datavalidation import DataValidation
-    from openpyxl.worksheet.table import Table
-
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "Oversikt"
-    ws.append(["Oppgave", "Timer", "Status"])
-    ws.append(["Testing", 12, "Åpen"])
-    ws.append(["Opplæring", 8, "Lukket"])
-    ws.add_table(Table(displayName="Oppgaver", ref="A1:C3"))
-    ws["A5"] = "Ansvarlig"
-    ws["B5"] = '=IF(B2>0,"Ansvarlig: Kari Lunde","")'
-    ws["A2"].comment = Comment("Gunnar Holte:\nSpør Silje Haugen om timene.", "Gunnar Holte")
-    dv = DataValidation(type="list", formula1='"Eirik Solberg,Ingrid Bakken"', allow_blank=True)
-    dv.promptTitle, dv.prompt = "Velg", "Kontaktperson: Marte Lunde"
-    dv.showInputMessage = True
-    dv.add("C5")
-    ws.add_data_validation(dv)
-    ws.oddFooter.left.text = "Prosjektleder: Jonas Haugland"
-    ws.row_dimensions[8].hidden = True
-    ws["A8"] = "Kontaktperson: Hanne Solheim"
-    sheet = wb.create_sheet("Skjult")
-    sheet.append(["Navn", "Kontonummer"])
-    sheet.append(["Kristin Aasen", "Lagret som tall"])
-    sheet.sheet_state = "hidden"
-    person = wb.create_sheet("Lars Moen")
-    person.append(["Uke", "Timer"])
-    person.append([9, 30])
-    ws["B6"] = "='Lars Moen'!B2"
-    wb.properties.creator = "Torunn Myhre"
-    wb.properties.lastModifiedBy = "Sindre Fjeld"
-    wb.properties.keywords = "Bjørn Lien"
-    buf = io.BytesIO()
-    wb.save(buf)
-    z = Zip(buf.getvalue())
-    app_props(z, "Nordfjord Rådgivning", "Astrid Vik")
-    custom_props(z, "Bjørn Lien")
-    sheet1 = "xl/worksheets/sheet1.xml"
-    text = z.parts[sheet1].decode()
-    text = re.sub(r'<c r="B5"[^>]*>(<f>.*?</f>)<v\s*/?>(</v>)?</c>', r'<c r="B5" t="str">\1<v>Ansvarlig: Kari Lunde</v></c>', text)
-    text = re.sub(r'<c r="B6"[^>]*>(<f>.*?</f>)<v\s*/?>(</v>)?</c>', r'<c r="B6">\1<v>30</v></c>', text)
-    assert text.count("Kari Lunde") == 2
-    z.parts[sheet1] = text.encode()
-    book = z.parts["xl/workbook.xml"].decode()
-    book = re.sub(r"(<bookViews>)", '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
-                  '<mc:Choice Requires="x15"><x15ac:absPath xmlns:x15ac="http://schemas.microsoft.com/office/spreadsheetml/2010/11/ac" '
-                  'url="C:\\\\Users\\\\torunnm\\\\Prosjekt\\\\"/></mc:Choice></mc:AlternateContent>\\1', book, count=1)
-    book = book.replace("<workbook ", '<workbook xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main" ', 1)
-    book = re.sub(r"</sheets>", f'</sheets><externalReferences><externalReference xmlns:r="{R}" r:id="rIdExt"/></externalReferences>', book, count=1)
-    z.parts["xl/workbook.xml"] = re.sub(r"<definedNames\s*/>", "", book).encode()
-    z.add("xl/externalLinks/externalLink1.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><externalLink '
-          f'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><externalBook xmlns:r="{R}" r:id="rId1">'
-          '<sheetNames><sheetName val="Ark1"/></sheetNames><sheetDataSet><sheetData sheetId="0"><row r="1"><cell r="A1" t="str">'
-          "<v>Kontaktperson: Ola Norheim</v></cell></row></sheetData></sheetDataSet></externalBook></externalLink>",
-          CT + "spreadsheetml.externalLink+xml")
-    z.rel("xl/externalLinks/externalLink1.xml", "rId1", "externalLinkPath", "file:///C:\\Users\\torunnm\\Kunder.xlsx", external=True)
-    z.rel("xl/workbook.xml", "rIdExt", "externalLink", "externalLinks/externalLink1.xml")
-    hidden = {"merknad i celle": "Silje Haugen", "valgliste 1": "Eirik Solberg", "valgliste 2": "Ingrid Bakken",
-              "ledetekst": "Marte Lunde", "bunntekst": "Jonas Haugland", "skjult rad": "Hanne Solheim", "skjult ark": "Kristin Aasen",
-              "arkfane": "Lars Moen", "formel og lagret verdi": "Kari Lunde", "ekstern kobling": "Ola Norheim"}
-    absent = {"forfatter": "Torunn Myhre", "sist endret av": "Sindre Fjeld", "forfatter av merknad": "Gunnar Holte",
-              "nøkkelord og egendefinert egenskap": "Bjørn Lien", "firma": "Nordfjord Rådgivning", "leder": "Astrid Vik", "filsti": "torunnm"}
-    return z.save(), hidden, absent
+# ======================================================== 46. Personalskjema en (pdf), tune
+def doc46():
+    write_pdf("46_staff_form_special_en.pdf", [
+        ("h", "Staff details"),
+        "Name: Hannah Reed",
+        "Religion: Hindu",
+        "Trade union: Unite",
+        "Sexual orientation: Bisexual",
+        "Political affiliation: Green Party",
+        ("h", "Company"),
+        "We sponsor the local Pride festival and a Christian charity shop.",
+        "Christian Moore joined the sales team in May.",
+        "The union negotiated a 3 percent pay rise this year.",
+    ])
+    write_fasit(
+        "46_staff_form_special_en.pdf", "pdf", "en", "tune",
+        [
+            name("Hannah Reed"), name("Christian Moore"),
+            f("religion", "Hindu", note="Merket felt"),
+            f("trade_union", "Unite", note="Merket felt"),
+            f("sexual_orientation", "Bisexual", note="Merket felt"),
+            f("political_opinion", "Green Party", note="Merket felt"),
+        ],
+        [
+            neg("Pride festival", "sexual_orientation", "Sponsing"),
+            neg("Christian charity", "religion", "Organisasjon"),
+            neg("Christian Moore", "religion", "Fornavn"),
+            neg("union", "trade_union", "Tema"),
+        ],
+        "Engelsk personalskjema med merkede felt, og firmatekst som skal være ren.",
+    )
 
 
-def make_pptx() -> tuple[bytes, dict, dict]:
-    from pptx import Presentation
-    from pptx.chart.data import CategoryChartData
-    from pptx.enum.chart import XL_CHART_TYPE
-    from pptx.util import Cm
+# ======================================================== 47. E-post sv (eml), tune
+def doc47():
+    msg = EmailMessage()
+    msg["From"] = "Eva Lind <eva.lind@hr.example>"
+    msg["To"] = "Per Sund <per.sund@hr.example>"
+    msg["Subject"] = "Samtal med Johan"
+    msg["Date"] = "Fri, 13 Mar 2026 10:00:00 +0100"
+    msg.set_content("""Hej Per,
 
-    prs = Presentation()
-    s = prs.slides.add_slide(prs.slide_layouts[5])
-    s.shapes.title.text = "Status for leveransen"
-    cd = CategoryChartData()
-    cd.categories = ["Kontaktperson: Silje Haugen", "Drift"]
-    cd.add_series("Timer", (12, 30))
-    s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Cm(2), Cm(5), Cm(12), Cm(8), cd)
-    group = s.shapes.add_group_shape()
-    group.shapes.add_textbox(Cm(15), Cm(5), Cm(6), Cm(2)).text_frame.text = "Prosjektleder: Ingrid Bakken"
-    pic = s.shapes.add_picture(io.BytesIO(jpeg_with_author("Vidar Strand")), Cm(15), Cm(8))
-    pic._element.nvPicPr.cNvPr.set("descr", "Portrett av Kristin Aasen")
-    s.notes_slide.notes_text_frame.text = "Husk å takke Eirik Solberg for innsatsen."
-    s2 = prs.slides.add_slide(prs.slide_layouts[5])
-    s2.shapes.title.text = "Kontaktperson: Hanne Solheim"
-    s2._element.set("show", "0")
-    # Presentasjoner uten egne maler har tekst på malen, f.eks. en fast bunntekst.
-    from pptx.oxml import parse_xml
+Johan Ek berättade att han är medlem i Unionen och att han röstade på Miljöpartiet i valet.
+Han är också gay och vill gärna vara med i nätverket.
 
-    prs.slide_master.shapes._spTree.append(parse_xml(
-        '<p:sp xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
-        'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:nvSpPr><p:cNvPr id="99" name="Fast tekst"/>'
-        "<p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"0\" y=\"6400000\"/><a:ext cx=\"4000000\" cy=\"400000\"/></a:xfrm>"
-        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang="nb-NO" sz="1000"/>'
-        "<a:t>Utarbeidet av Marte Lunde</a:t></a:r></a:p></p:txBody></p:sp>"))
-    prs.core_properties.author = "Torunn Myhre"
-    prs.core_properties.last_modified_by = "Sindre Fjeld"
-    buf = io.BytesIO()
-    prs.save(buf)
-    z = Zip(buf.getvalue())
-    app_props(z, "Nordfjord Rådgivning", "Astrid Vik")
-    ns = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
-    z.add("ppt/commentAuthors.xml", f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:cmAuthorLst {ns}>'
-          '<p:cmAuthor id="0" name="Gunnar Holte" initials="GH" lastIdx="1" clrIdx="0"/></p:cmAuthorLst>', CT + "presentationml.commentAuthors+xml")
-    z.rel("ppt/presentation.xml", "rIdCa", "commentAuthors", "commentAuthors.xml")
-    z.add("ppt/comments/comment1.xml", f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:cmLst {ns}>'
-          '<p:cm authorId="0" dt="2026-01-05T10:00:00.000" idx="1"><p:pos x="10" y="10"/><p:text>Avklar med Jonas Haugland.</p:text></p:cm></p:cmLst>',
-          CT + "presentationml.comments+xml")
-    z.rel("ppt/slides/slide1.xml", "rIdCm", "comments", "../comments/comment1.xml")
-    hidden = {"diagram og innebygd arbeidsbok": "Silje Haugen", "gruppert tekstboks": "Ingrid Bakken", "alternativ tekst": "Kristin Aasen",
-              "talenotat": "Eirik Solberg", "skjult lysbilde": "Hanne Solheim", "lysbildemal": "Marte Lunde", "kommentar": "Jonas Haugland"}
-    absent = {"forfatter": "Torunn Myhre", "sist endret av": "Sindre Fjeld", "forfatter av kommentar": "Gunnar Holte",
-              "firma": "Nordfjord Rådgivning", "leder": "Astrid Vik", "fotograf (EXIF)": "Vidar Strand"}
-    return z.save(), hidden, absent
+Socialdemokraterna presenterade sin budget i går. Kyrkan i centrum har öppet hus på lördag,
+och facket kräver högre löner i årets avtalsrörelse.
+
+Hälsningar
+Eva
+""")
+    (DOCS / "47_epost_samtal_sv.eml").write_bytes(bytes(msg))
+    write_fasit(
+        "47_epost_samtal_sv.eml", "eml", "sv", "tune",
+        [
+            name("Johan Ek"),
+            f("trade_union", "Unionen"),
+            f("political_opinion", "Miljöpartiet"),
+            f("sexual_orientation", "gay"),
+        ],
+        [
+            neg("Socialdemokraterna", "political_opinion", "Nyhet"),
+            neg("Kyrkan", "religion", "Sted"),
+            neg("facket", "trade_union", "Tema"),
+        ],
+        "Svensk e-post: fagforening, parti og legning knyttet til person, og nyhetsstoff som skal være rent.",
+    )
 
 
-def make_pdf() -> tuple[bytes, dict, dict]:
-    from pypdf import PdfReader, PdfWriter
-    from pypdf.annotations import Text
-    from pypdf.generic import DecodedStreamObject, NameObject
-    from reportlab.lib.utils import ImageReader
-    from reportlab.pdfgen import canvas
+# ======================================================== 48. Personalesag da (md), tune
+def doc48():
+    text = """# Personalesag
 
-    def base(extra: str) -> bytes:
-        buf = io.BytesIO()
-        c = canvas.Canvas(buf, invariant=1)
-        c.setAuthor("Torunn Myhre")
-        c.setTitle("Utkast fra Torunn Myhre")
-        c.drawString(72, 760, "Statusnotat")
-        c.drawString(72, 740, "Leveransen er i rute, og testingen starter i uke 9.")
-        c.drawString(72, 720, extra)
-        c.bookmarkPage("s1")
-        c.addOutlineEntry("Kontaktperson: Silje Haugen", "s1")
-        c.acroForm.textfield(name="ansvarlig", value="Prosjektleder: Ingrid Bakken", x=72, y=640, width=260, height=20)
-        t = c.beginText(72, 600)
-        t.setTextRenderMode(3)
-        t.textOut("Kontaktperson: Marte Lunde")
-        c.drawText(t)
-        c.beginForm("stempel")
-        c.drawString(72, 560, "Godkjent av Hanne Solheim")
-        c.endForm()
-        c.doForm("stempel")
-        c.showPage()
-        # Side 2: bilde av teksten med usynlig tekstlag, slik skannere med tekstgjenkjenning lager.
-        from PIL import Image, ImageDraw
+Mette Larsen er medlem af 3F og stemte på Enhedslisten ved sidste valg.
+Hun er lesbisk og bor med sin kone i Aarhus. Mette konverterede til katolicismen i 2019.
 
-        img = Image.new("RGB", (900, 200), "white")
-        ImageDraw.Draw(img).text((20, 40), "Kontaktperson: Kristin Aasen", fill="black", font_size=40)
-        c.drawImage(ImageReader(img), 72, 600, 450, 100)
-        t = c.beginText(82, 662)
-        t.setFont("Helvetica", 20)
-        t.setTextRenderMode(3)
-        t.textOut("Kontaktperson: Kristin Aasen")
-        c.drawText(t)
-        c.showPage()
-        c.save()
-        return buf.getvalue()
+## Baggrund
 
-    w = PdfWriter(clone_from=PdfReader(io.BytesIO(base("Ansvarlig er ikke avklart."))))
-    note = Text(rect=(300, 700, 320, 720), text="Spør Eirik Solberg om datoen.")
-    note[NameObject("/T")] = note["/Contents"].__class__("Halvard Brekke")
-    w.add_annotation(0, note)
-    w.add_attachment("tilbud.txt", b"Kontaktperson: Jonas Haugland")
-    xmp = DecodedStreamObject()
-    xmp.set_data('<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF '
-                 'xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/">'
-                 "<dc:creator><rdf:Seq><rdf:li>Sindre Fjeld</rdf:li></rdf:Seq></dc:creator></rdf:Description></rdf:RDF></x:xmpmeta>"
-                 '<?xpacket end="w"?>'.encode())
-    xmp[NameObject("/Type")], xmp[NameObject("/Subtype")] = NameObject("/Metadata"), NameObject("/XML")
-    w._root_object[NameObject("/Metadata")] = w._add_object(xmp)
-    first = io.BytesIO()
-    w.write(first)
-    # Ny versjon lagt til på slutten av filen: den gamle siden ligger fortsatt i filen.
-    inc = PdfWriter(io.BytesIO(first.getvalue()), incremental=True)
-    page = inc.pages[0]
-    content = page.get_contents()
-    s = DecodedStreamObject()
-    s.set_data(content.get_data().replace(b"Ansvarlig er ikke avklart.", b"Ansvarlig: Lars Moen"))
-    page[NameObject("/Contents")] = inc._add_object(s)
-    second = io.BytesIO()
-    inc.write(second)
-    # Enda en versjon, der navnet er tatt bort igjen. «Lars Moen» finnes nå bare i den gamle.
-    inc = PdfWriter(io.BytesIO(second.getvalue()), incremental=True)
-    page = inc.pages[0]
-    s2 = DecodedStreamObject()
-    s2.set_data(page.get_contents().get_data().replace(b"Ansvarlig: Lars Moen", b"Ansvarlig er avklart."))
-    page[NameObject("/Contents")] = inc._add_object(s2)
-    out = io.BytesIO()
-    inc.write(out)
-    hidden = {"bokmerke": "Silje Haugen", "skjemafelt": "Ingrid Bakken", "usynlig tekst": "Marte Lunde", "merknad": "Eirik Solberg",
-              "tekst i gjenbrukt element": "Hanne Solheim", "tekstlag over bilde": "Kristin Aasen"}
-    absent = {"forfatter og tittel": "Torunn Myhre", "XMP-metadata": "Sindre Fjeld", "forfatter av merknad": "Halvard Brekke",
-              "vedlegg": "Jonas Haugland", "tidligere versjon": "Lars Moen"}
-    return out.getvalue(), hidden, absent
+Folkekirken har mange medlemmer i Danmark. Venstre vandt valget i kommunen,
+og fagforeningen afholder generalforsamling i maj. Bogen handler om den homoseksuelle
+bevægelse i 1970'erne.
+"""
+    (DOCS / "48_personalesag_da.md").write_text(text, encoding="utf-8")
+    write_fasit(
+        "48_personalesag_da.md", "md", "da", "tune",
+        [
+            name("Mette Larsen"),
+            f("trade_union", "3F"),
+            f("political_opinion", "Enhedslisten"),
+            f("sexual_orientation", "lesbisk"),
+            f("religion", "katolicismen"),
+        ],
+        [
+            neg("Folkekirken", "religion", "Institusjon"),
+            neg("Venstre", "political_opinion", "Nyhet"),
+            neg("fagforeningen", "trade_union", "Tema"),
+            neg("homoseksuelle", "sexual_orientation", "Historisk tema"),
+        ],
+        "Dansk personalsak med alle fire typer, og tema-tekst som skal være ren.",
+    )
 
 
-def make_eml() -> tuple[bytes, dict, dict]:
-    from email.message import EmailMessage
+# ======================================================== 49. Nyheter nb (txt), tune, bare feller
+def doc49():
+    text = """Ukens nyheter
 
-    m = EmailMessage()
-    m["Received"] = "from pc-torunnm.fjordlys.example ([192.0.2.17]) by mail.fjordlys.example; Mon, 05 Jan 2026 10:00:00 +0100"
-    m["From"] = "Silje Haugen <silje.haugen@fjordlys.example>"
-    m["To"] = "Ingrid Bakken <ingrid.bakken@fjordlys.example>"
-    m["Subject"] = "Status for leveransen"
-    m["Date"] = "Mon, 05 Jan 2026 10:00:00 +0100"
-    m["Message-ID"] = "<1234.halvardb@fjordlys.example>"
-    m["X-Originating-User"] = "Halvard Brekke"
-    m.set_content("Hei\n\nLeveransen er i rute.\n\nMvh\nSilje Haugen\n")
-    m.add_alternative("<html><head><meta name='author' content='Torunn Myhre'></head><body><p>Hei</p><p>Leveransen er i rute.</p>"
-                      "<p>Kontaktperson: <b>Eirik</b> S&oslash;rlie</p><!-- Sindre Fjeld -->"
-                      '<img src="cid:x" alt="Bilde av Marte Lunde"><p>Mvh<br>Silje Haugen</p></body></html>', subtype="html")
-    m.add_attachment("Kontaktperson: Jonas Haugland".encode(), maintype="text", subtype="plain", filename="notat.txt")
-    raw = bytes(m)
-    for i, b in enumerate(dict.fromkeys(re.findall(rb'boundary="([^"]+)"', raw))):  # faste skillelinjer: lik fil hver gang
-        raw = raw.replace(b, b"=_testsett_49_%d" % i)
-    hidden = {"avsender": "Silje Haugen", "mottaker": "Ingrid Bakken", "HTML-del": "Eirik Sørlie", "alternativ tekst i HTML": "Marte Lunde"}
-    absent = {"tekniske hoder": "pc-torunnm", "avsenderens bruker": "Halvard Brekke", "metadata i HTML": "Torunn Myhre",
-              "HTML-kommentar": "Sindre Fjeld", "vedlegg": "Jonas Haugland"}
-    return raw, hidden, absent
+Statsministeren møtte LO-lederen på mandag. Arbeiderpartiet og Høyre er uenige om skatten,
+og Fremskrittspartiet går fram på målingene.
+
+Fagforbundet og Fellesforbundet varsler streik fra mandag. Den katolske kirke åpner ny skole
+i Oslo, og moskeen på Grønland utvides.
+
+Oslo Pride samlet 40 000 mennesker. Skeive dager arrangeres i juni.
+
+Mange tror at renten går ned. Til høyre for inngangen står en kirke.
+Kristen Hansen ble valgt til leder i idrettslaget, og han er kristen i navnet bare.
+"""
+    (DOCS / "49_nyheter_nb.txt").write_text(text, encoding="utf-8")
+    write_fasit(
+        "49_nyheter_nb.txt", "txt", "nb", "tune",
+        [name("Kristen Hansen")],
+        [
+            neg("Arbeiderpartiet", "political_opinion", "Nyhet"),
+            neg("Høyre", "political_opinion", "Nyhet"),
+            neg("Fremskrittspartiet", "political_opinion", "Nyhet"),
+            neg("Fagforbundet", "trade_union", "Nyhet"),
+            neg("Fellesforbundet", "trade_union", "Nyhet"),
+            neg("katolske kirke", "religion", "Nyhet"),
+            neg("moskeen", "religion", "Nyhet"),
+            neg("Pride", "sexual_orientation", "Arrangement"),
+            neg("Skeive", "sexual_orientation", "Arrangement"),
+            neg("tror", "religion", "Vanlig verb"),
+            neg("kirke", "religion", "Sted"),
+            neg("Kristen", "religion", "Fornavn"),
+        ],
+        "Nyhetstekst uten personopplysninger av særlig kategori. Siste setning er en bevisst grensefelle "
+        "(«kristen i navnet bare»): den skal ikke gi funn.",
+    )
 
 
-DOCS = {
-    "45_skjult_notat_nb.docx": (make_docx, "Word med kommentar, sporede endringer, tekstboks, fotnote, feltkode og metadata."),
-    "46_skjult_regneark_nb.xlsx": (make_xlsx, "Excel med skjult ark og rad, merknad, valgliste, formel, arkfane og ekstern kobling."),
-    "47_skjult_presentasjon_nb.pptx": (make_pptx, "PowerPoint med diagram, innebygd arbeidsbok, gruppe, notat, skjult lysbilde, mal og kommentar."),
-    "48_skjult_notat_nb.pdf": (make_pdf, "PDF med bokmerke, skjemafelt, merknad, vedlegg, tekstlag over bilde og tidligere versjoner."),
-    "49_skjult_epost_nb.eml": (make_eml, "E-post med HTML-del, tekniske hoder og vedlegg."),
-}
+# ======================================================== 50. Notat nb (docx), holdout
+def doc50():
+    from docx import Document
+
+    d = Document()
+    d.add_heading("Notat etter samtale", level=1)
+    d.add_paragraph("Ola Nilsen er katolikk og går i messe hver søndag.")
+    d.add_paragraph("Han stemte på Senterpartiet ved forrige valg, og Ola er fagorganisert i Tekna.")
+    d.add_paragraph("Kirkens Bymisjon er en viktig samarbeidspartner. Tekna arrangerer frokostmøte i mai, "
+                    "og Senterpartiet vil styrke distriktene.")
+    d.save(DOCS / "50_notat_holdout_nb.docx")
+    write_fasit(
+        "50_notat_holdout_nb.docx", "docx", "nb", "holdout",
+        [
+            name("Ola Nilsen"),
+            f("religion", "katolikk"),
+            f("political_opinion", "Senterpartiet"),
+            f("trade_union", "Tekna"),
+        ],
+        [
+            neg("Kirkens Bymisjon", "religion", "Organisasjon"),
+            neg("Tekna arrangerer", "trade_union", "Nyhet"),
+            neg("Senterpartiet vil", "political_opinion", "Nyhet"),
+        ],
+        "Holdout: norsk notat med religion, parti og fagforening.",
+    )
 
 
-def main(out: Path) -> None:
-    for name, (make, description) in DOCS.items():
-        data, hidden, absent = make()
-        (out / "dokumenter" / name).write_bytes(data)
-        stem, _, fmt = name.rpartition(".")
-        cat = {"912 34 567": "phone", "lars.moen@fjordlys.example": "email"}
-        fasit = {
-            "schema": "xlent-light-fasit/1", "document": f"dokumenter/{name}", "format": fmt, "language": "nb", "split": "tune",
-            "description": description,
-            "findings": [{"category": cat.get(v, "person_name"), "text": v, "count": 1, "required": True} for v in hidden.values()],
-            "must_not_flag": [], "hidden": hidden, "raw_absent": absent,
-        }
-        (out / "fasit" / f"{stem}.json").write_text(json.dumps(fasit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+# ======================================================== 51. Notes en (md), holdout
+def doc51():
+    text = """# Interview notes
+
+Mark Evans is a practising Jew and does not work on Saturdays.
+He is a member of the Labour Party and a union member at UNISON.
+Mark came out as gay in 2015.
+
+## Context
+
+The Labour government announced new rules. UNISON represents public service workers.
+Our LGBT network meets monthly. Christian Brown leads finance. We believe the deadline is realistic.
+"""
+    (DOCS / "51_notes_holdout_en.md").write_text(text, encoding="utf-8")
+    write_fasit(
+        "51_notes_holdout_en.md", "md", "en", "holdout",
+        [
+            name("Mark Evans"), name("Christian Brown"),
+            f("religion", "Jew"),
+            f("political_opinion", "Labour Party"),
+            f("trade_union", "UNISON"),
+            {**f("sexual_orientation", "gay"), "known_gap": "«Mark» alene gjenkjennes ikke som navn, og setningen "
+             "har ikke noe pronomen. Funnet i holdout-målingen 22.12; ikke justert."},
+        ],
+        [
+            neg("Labour government", "political_opinion", "Nyhet"),
+            neg("UNISON represents", "trade_union", "Beskrivelse"),
+            neg("LGBT network", "sexual_orientation", "Nettverk"),
+            neg("Christian", "religion", "Fornavn"),
+            neg("believe", "religion", "Vanlig verb"),
+        ],
+        "Holdout: engelske intervjunotater med alle fire typer.",
+    )
+
+
+# ======================================================== 52. Notat sv/da (txt), holdout
+def doc52():
+    text = """Anteckningar
+
+Sara Lund är troende muslim. Hon är med i Vänsterpartiet, och Sara är bisexuell.
+Peter Holm er medlem af Dansk Metal.
+
+Vänsterpartiet kräver mer pengar till skolan. Moskén i Malmö har öppet hus.
+Dansk Metal har indgået en ny overenskomst.
+"""
+    (DOCS / "52_anteckningar_holdout_sv_da.txt").write_text(text, encoding="utf-8")
+    write_fasit(
+        "52_anteckningar_holdout_sv_da.txt", "txt", "sv", "holdout",
+        [
+            name("Sara Lund"), name("Peter Holm"),
+            f("religion", "muslim"),
+            f("political_opinion", "Vänsterpartiet"),
+            f("sexual_orientation", "bisexuell"),
+            f("trade_union", "Dansk Metal"),
+        ],
+        [
+            neg("Vänsterpartiet kräver", "political_opinion", "Nyhet"),
+            neg("Moskén", "religion", "Sted"),
+            neg("Dansk Metal har", "trade_union", "Nyhet"),
+        ],
+        "Holdout: svensk og dansk notat med alle fire typer.",
+    )
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    for fn in (doc45, doc46, doc47, doc48, doc49, doc50, doc51, doc52):
+        fn()
+    print("Skrev dokument 45-52 til", OUT)

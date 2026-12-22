@@ -69,9 +69,13 @@ Filtyper: Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PDF, e-post (.eml), .
 - **Personer:** navn, fødselsnummer og personnummer (NO/SV/DK), e-post, telefon (også
   nordamerikanske nummer) og fødselsdato når «født», «f.», «born» eller «DOB» står foran.
   Et fornavn alene regnes med når det står rett etter et slektsord («min sønn Jonas»).
-- **Helse og etnisitet (svart nivå):** merkede felt som «Diagnose:» og «Legemiddel:»,
-  helseord og legemidler når en person nevnes i samme avsnitt (også «jeg» og «I»), og
-  etnisk opprinnelse når den er knyttet til en person.
+- **Helse (svart nivå):** merkede felt som «Diagnose:» og «Legemiddel:», og helseord og
+  legemidler når en person nevnes i samme avsnitt (også «jeg» og «I»).
+- **Særlige personopplysninger (svart nivå):** etnisk opprinnelse, religion, politisk
+  oppfatning, fagforeningsmedlemskap og seksuell orientering, når de er knyttet til en person
+  («Kari er muslim», «han stemte på …», «medlem av Fagforbundet») eller står i et merket felt
+  («Religion:»). Religion, partier og fagforeninger som tema gir ikke funn. Hold musen over
+  spørsmålstegnet i Innstillinger for en forklaring.
 - **Adresser:** gate med husnummer, postnummer og sted, postboks, og gate uten nummer når
   det står «bor i» foran og et kjent sted etter. Firmaadresser meldes som «mulig».
 - **Virksomheter:** firmanavn med AS, AB, ApS, Ltd o.l. og org.nr./CVR. Firmanavn vises,
@@ -91,6 +95,11 @@ sensitivt. Slike ord legger du i svartelisten:
   **«Legg «…» i svartelisten»**. Analyser på nytt, så er det med.
 - **Mange på én gang:** **Innstillinger → Svarteliste**, lim inn ett ord per linje og lagre.
 - **Kunder:** navn på kunder legges i **Kundelisten** på samme måte.
+- **Fra Excel, CSV eller Word:** velg **Hent fra fil ...** over listen, eller slipp filen på den. Du velger kolonne og
+  ser hva som ble funnet, før du legger til.
+- **Numre med fast form:** under **Egne mønstre** kan du sette inn et ferdig eksempel, som et britisk telefonnummer,
+  og prøve det på en tekst før du lagrer.
+- **Lurer du på hva noe betyr:** pek på **?** eller et ord med prikket strek, eller gå til det med Tab.
 - **Dele med kolleger:** **Innstillinger → Eksporter og importer → Eksporter ...** gir en fil
   kolleger kan hente inn med **Importer ...** (velg «Legg til i det jeg har» for å beholde
   sine egne lister). Filen inneholder listene dine i klartekst, så del den bare internt.
@@ -127,7 +136,12 @@ Skriv hva du gjorde og hva som skjedde. Ikke legg ved dokumentinnhold.
 ## Kjente begrensninger
 
 - Skannede PDF-er uten tekstlag kan ikke leses (ingen OCR). De merkes «ikke kontrollert».
-- I PDF-er blir sladdede linjer til et bilde av linjen; resten av siden er fortsatt tekst.
+- I PDF-er blir sladdede linjer til et bilde av linjen; resten av siden er fortsatt tekst. Ligger teksten
+  over et bilde (skannet side med tekstgjenkjenning), blir hele siden et bilde.
+- Tekst i bilder og skjermbilder leses ikke. Programmet sier fra hvor mange bilder filen har.
+- I kopien er forfatter, firma og andre egenskaper, slettet tekst med sporing og innebygde filer som
+  ikke kan leses, fjernet. Kommentarer er med, men sladdet og uten navn på den som skrev dem.
+- Tall som er regnet ut fra et sladdet beløp (en sum, for eksempel), sladdes ikke av seg selv.
 - Navn finnes best på norsk, svensk, dansk og engelsk. Fornavn alene uten slektsord, og
   fornavn som også er stedsnavn (som Sander), blir ofte ikke funnet.
 - Firmanavn uten selskapsform finnes ikke: bruk svartelisten eller kundelisten.

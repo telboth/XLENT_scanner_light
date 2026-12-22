@@ -382,3 +382,64 @@ def test_deny_add_from_selection(server):
     assert ("blacklist", "Seabright") in {(f["key"], f["text"]) for f in d["findings"]}
     status, _ = _api(server, "/deny-add", {"text": "x"})
     assert status == 400
+
+
+def test_tabs_are_not_nested():
+    """En fane inne i en annen vises aldri. Det skjedde da en avsluttende </div> forsvant i en fletting."""
+    from html.parser import HTMLParser
+
+    open_tags, tabs = [], []
+
+    class Tabs(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag in {"input", "img", "br", "meta"}:
+                return
+            a = dict(attrs)
+            if "tab" in (a.get("class") or "").split():
+                tabs.append((a["id"], list(open_tags)))
+            open_tags.append(tag)
+
+        def handle_endtag(self, tag):
+            assert open_tags.pop() == tag, f"feil avslutning </{tag}> på linje {self.getpos()[0]}"
+
+    Tabs().feed(testpage.PAGE)
+    assert open_tags == []
+    assert len(tabs) == 5 and all(parents == ["html", "body"] for _id, parents in tabs)
+
+
+def test_list_from_file_is_previewed_then_added(server, capsys):
+    token = server.RequestHandlerClass.token
+    _api(server, "/settings-save", {"clients": ["Solhaug AS"]})
+    content = "Kundenr;Kundenavn\n1;Fjordlys Konsult AS\n2;Bane AS\n3;Oslo\n4;solhaug as\n5;Fjordlys Konsult AS\n".encode("cp1252")
+    status, d = _post(server, "/list-read", content, {**_file_headers(token, "kunder.csv"), "X-List": "clients"})
+    c = d["columns"][0]
+    assert status == 200 and c["values"] == ["Fjordlys Konsult AS", "Bane AS"]
+    assert c["risky"] == [{"text": "Oslo", "reason": "stedsnavn"}] and c["existing"] == 1 and c["duplicates"] == 1
+    assert _api(server, "/settings-get")[1]["clients"] == ["Solhaug AS"]  # ingenting lagret ennå
+
+    status, d = _api(server, "/list-add", {"list": "clients", "values": c["values"], "short_names": True})
+    assert status == 200 and (d["names"], d["shorts"], d["skipped_shorts"]) == (2, 1, ["Bane"])
+    assert _api(server, "/settings-get")[1]["clients"] == ["Solhaug AS", "Fjordlys Konsult AS", "Bane AS", "Fjordlys Konsult"]
+    assert "Fjordlys" not in capsys.readouterr().out
+
+
+def test_list_add_refuses_too_many_and_unknown_list(server):
+    status, d = _api(server, "/list-add", {"list": "clients", "values": [f"Kunde {i}" for i in range(5001)]})
+    assert status == 400 and "Grensen er 5000" in d["error"]
+    assert _api(server, "/settings-get")[1]["clients"] == []
+    assert _api(server, "/list-add", {"list": "patterns", "values": ["x"]})[0] == 400
+
+
+def test_list_read_errors_and_whitelist_keeps_common_words(server):
+    token = server.RequestHandlerClass.token
+    status, d = _post(server, "/list-read", b"x", {**_file_headers(token, "gammel.xls"), "X-List": "clients"})
+    assert status == 400 and ".xlsx" in d["error"]
+    status, d = _post(server, "/list-read", b"Oslo\nBane\n", {**_file_headers(token, "ord.txt"), "X-List": "allow"})
+    assert d["columns"][0]["values"] == ["Oslo", "Bane"] and d["columns"][0]["risky"] == []
+
+
+def test_patterns_can_be_tried_without_saving(server):
+    status, d = _api(server, "/patterns-test", {"patterns_text": "Sak | SAK-\\d+", "text": "Se SAK-12"})
+    assert status == 200 and d["patterns"][0]["hits"] == ["SAK-12"]
+    s = _api(server, "/settings-get")[1]
+    assert s["patterns"] == [] and len(s["examples"]) >= 5

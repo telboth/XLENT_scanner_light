@@ -57,19 +57,19 @@ def test_kopien_kan_apnes_og_resten_star(tmp_path):
     from pptx import Presentation
 
     docs = ROOT / "testdata" / "dokumenter"
-    redact(docs / "45_skjult_notat_nb.docx", tmp_path / "a.docx")
+    redact(docs / "53_skjult_notat_nb.docx", tmp_path / "a.docx")
     d = Document(tmp_path / "a.docx")
     text = extract(tmp_path / "a.docx").text
     assert "Leveransen følger planen" in text and "Testingen starter i uke 9." in text
     assert len(d.inline_shapes) == 1
     assert [c.text for c in d.comments] == ["Kan du sjekke dette med [NAVN] først?"]
-    redact(docs / "46_skjult_regneark_nb.xlsx", tmp_path / "b.xlsx")
+    redact(docs / "54_skjult_regneark_nb.xlsx", tmp_path / "b.xlsx")
     wb = load_workbook(tmp_path / "b.xlsx")
     assert wb.sheetnames == ["Oversikt", "Skjult", "NAVN"]
     assert wb["Skjult"].sheet_state == "hidden"
     assert wb["Oversikt"]["B6"].value == "='NAVN'!B2"
     assert wb["Oversikt"]["B5"].value == '=IF(B2>0,"Ansvarlig: [NAVN]","")'
-    redact(docs / "47_skjult_presentasjon_nb.pptx", tmp_path / "c.pptx")
+    redact(docs / "55_skjult_presentasjon_nb.pptx", tmp_path / "c.pptx")
     prs = Presentation(tmp_path / "c.pptx")
     chart = next(s for s in prs.slides[0].shapes if s.has_chart).chart
     assert list(chart.plots[0].categories) == ["Kontaktperson: [NAVN]", "Drift"]
@@ -79,7 +79,7 @@ def test_kopien_kan_apnes_og_resten_star(tmp_path):
 def test_pdf_bildet_under_tekstlaget_er_borte(tmp_path):
     from pypdf import PdfReader
 
-    redact(ROOT / "testdata" / "dokumenter" / "48_skjult_notat_nb.pdf", tmp_path / "a.pdf")
+    redact(ROOT / "testdata" / "dokumenter" / "56_skjult_notat_nb.pdf", tmp_path / "a.pdf")
     images = list(PdfReader(tmp_path / "a.pdf").pages[1].images)
     assert len(images) == 1 and images[0].image.size[0] > 1000  # bare siden med svart boks, ikke det skannede bildet
 
@@ -87,21 +87,21 @@ def test_pdf_bildet_under_tekstlaget_er_borte(tmp_path):
 def test_vanlige_dokumenter_gir_ikke_nye_funn():
     """Få falske treff: skjult lesing av vanlige filer skal ikke finne noe nytt."""
     for path in sorted((ROOT / "testdata" / "dokumenter").iterdir()):
-        if int(path.name[:2]) >= 45:
+        if int(path.name[:2]) >= 53:
             continue
         doc = extract(path)
         assert [f.text for f in find_all(doc) if doc.blocks[f.block_index].hidden] == [], path.name
 
 
 def test_skanningen_sier_fra_om_skjult_innhold():
-    warnings = " ".join(extract(ROOT / "testdata" / "dokumenter" / "45_skjult_notat_nb.docx").warnings)
+    warnings = " ".join(extract(ROOT / "testdata" / "dokumenter" / "53_skjult_notat_nb.docx").warnings)
     assert "1 kommentar" in warnings and "1 sporet sletting" in warnings and "1 bilde" in warnings
-    warnings = " ".join(extract(ROOT / "testdata" / "dokumenter" / "46_skjult_regneark_nb.xlsx").warnings)
+    warnings = " ".join(extract(ROOT / "testdata" / "dokumenter" / "54_skjult_regneark_nb.xlsx").warnings)
     assert "1 skjult ark" in warnings and "skjulte rader" in warnings
 
 
 def test_skjult_innhold_folger_ikke_med_til_ai():
-    text = document_text(extract(ROOT / "testdata" / "dokumenter" / "45_skjult_notat_nb.docx"))
+    text = document_text(extract(ROOT / "testdata" / "dokumenter" / "53_skjult_notat_nb.docx"))
     assert "Leveransen" in text and "Testingen starter i uke 9." in text  # sporet tillegg er synlig tekst
     assert "Eirik Solberg" not in text and "Silje Haugen" not in text
 

@@ -1,0 +1,85 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/49_nyheter_nb.txt",
+  "format": "txt",
+  "language": "nb",
+  "split": "tune",
+  "complete": [
+    "ethnicity",
+    "religion",
+    "political_opinion",
+    "trade_union",
+    "sexual_orientation"
+  ],
+  "description": "Nyhetstekst uten personopplysninger av særlig kategori. Siste setning er en bevisst grensefelle («kristen i navnet bare»): den skal ikke gi funn.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Kristen Hansen",
+      "count": 1,
+      "required": false
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Arbeiderpartiet",
+      "must_not_be": "political_opinion",
+      "reason": "Nyhet"
+    },
+    {
+      "text": "Høyre",
+      "must_not_be": "political_opinion",
+      "reason": "Nyhet"
+    },
+    {
+      "text": "Fremskrittspartiet",
+      "must_not_be": "political_opinion",
+      "reason": "Nyhet"
+    },
+    {
+      "text": "Fagforbundet",
+      "must_not_be": "trade_union",
+      "reason": "Nyhet"
+    },
+    {
+      "text": "Fellesforbundet",
+      "must_not_be": "trade_union",
+      "reason": "Nyhet"
+    },
+    {
+      "text": "katolske kirke",
+      "must_not_be": "religion",
+      "reason": "Nyhet"
+    },
+    {
+      "text": "moskeen",
+      "must_not_be": "religion",
+      "reason": "Nyhet"
+    },
+    {
+      "text": "Pride",
+      "must_not_be": "sexual_orientation",
+      "reason": "Arrangement"
+    },
+    {
+      "text": "Skeive",
+      "must_not_be": "sexual_orientation",
+      "reason": "Arrangement"
+    },
+    {
+      "text": "tror",
+      "must_not_be": "religion",
+      "reason": "Vanlig verb"
+    },
+    {
+      "text": "kirke",
+      "must_not_be": "religion",
+      "reason": "Sted"
+    },
+    {
+      "text": "Kristen",
+      "must_not_be": "religion",
+      "reason": "Fornavn"
+    }
+  ]
+}

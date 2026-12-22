@@ -42,7 +42,7 @@ Ingen ekte kundedata skal inn her.
 | 31_epost_familj_sv | eml | sv | **Holdout** |
 | 32_familie_da | txt | da | **Holdout** |
 
-| 45–49 skjult_* | docx, xlsx, pptx, pdf, eml | nb | Skjult informasjon: ett eget navn på hvert sted |
+| 53–57 skjult_* | docx, xlsx, pptx, pdf, eml | nb | Skjult informasjon: ett eget navn på hvert sted |
 
 ## Justering og holdout
 
@@ -64,7 +64,14 @@ selskapsform er valgfrie der: de skal legges i kundelisten eller svartelisten. P
 Dokument 39–44 lages med `tools/lag_testsett_m9.py` (holdout 42–44) og tester navn i genitiv:
 norsk, svensk og dansk -s, engelsk 's og apostrof etter s. 41 og 44 er bare negative. Fasit har navnet uten genitivs-s.
 
-Dokument 45–49 lages med `tools/lag_testsett_m10.py` og måles med `tools/measure_hidden.py`.
+Dokument 45–52 lages med `tools/lag_testsett_m10.py` (holdout 50–52) og tester særlige
+personopplysninger: religion, politisk oppfatning, fagforening og seksuell orientering, på
+nb/sv/da/en. 49 er bare negativ (nyhetsstoff). Fellene er «Kristen»/«Christian» som fornavn,
+«tro/tror», religion, partier og fagforeninger som tema, og Pride/LHBT. Første måling (22.12),
+før justering: tune 13 av 13 uten falske treff; holdout 10 av 11 og ett mulig falskt treff
+(«messe» i «går i messe hver søndag», i tillegg til «katolikk» i samme setning).
+
+Dokument 53–57 lages med `tools/lag_testsett_m11.py` og måles med `tools/measure_hidden.py`.
 Fasit har to ekstra felt: `hidden` (skal finnes og sladdes) og `raw_absent` (fjernes uten å være funn).
 
 ## Fasitformat (`fasit/*.json`, schema `xlent-light-fasit/1`)

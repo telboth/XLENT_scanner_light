@@ -315,18 +315,30 @@ def _eml(path: Path, doc: Document) -> None:
         doc.warnings.append("Vedlegg er ikke kontrollert: " + ", ".join(attachments))
 
 
-def _txt(path: Path, doc: Document) -> None:
-    raw = path.read_bytes()
+def decode_text(raw: bytes) -> tuple[str, str]:
+    """Tekst og tegnkoding. Norsk Excel lagrer CSV som Windows-1252, og «Unicode-tekst» som UTF-16."""
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16", errors="replace"), "utf-16"
     try:
-        text = raw.decode("utf-8-sig")
+        return raw.decode("utf-8-sig"), "utf-8"
     except UnicodeDecodeError:
-        text = raw.decode("cp1252", errors="replace")
+        return raw.decode("cp1252", errors="replace"), "cp1252"
+
+
+def _read_text(path: Path, doc: Document) -> str:
+    text, enc = decode_text(path.read_bytes())
+    if enc == "cp1252":
         doc.warnings.append("Filen er ikke UTF-8; lest som Windows-1252.")
+    return text
+
+
+def _txt(path: Path, doc: Document) -> None:
+    text = _read_text(path, doc)
     _lines(text, doc, "Linje")
 
 
 def _csv(path: Path, doc: Document) -> None:
-    text = path.read_bytes().decode("utf-8-sig", errors="replace")
+    text = _read_text(path, doc)
     try:
         dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\t")
     except csv.Error:

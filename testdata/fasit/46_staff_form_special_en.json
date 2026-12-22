@@ -1,0 +1,79 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/46_staff_form_special_en.pdf",
+  "format": "pdf",
+  "language": "en",
+  "split": "tune",
+  "complete": [
+    "ethnicity",
+    "religion",
+    "political_opinion",
+    "trade_union",
+    "sexual_orientation"
+  ],
+  "description": "Engelsk personalskjema med merkede felt, og firmatekst som skal være ren.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Hannah Reed",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Christian Moore",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "religion",
+      "text": "Hindu",
+      "count": 1,
+      "required": true,
+      "note": "Merket felt"
+    },
+    {
+      "category": "trade_union",
+      "text": "Unite",
+      "count": 1,
+      "required": true,
+      "note": "Merket felt"
+    },
+    {
+      "category": "sexual_orientation",
+      "text": "Bisexual",
+      "count": 1,
+      "required": true,
+      "note": "Merket felt"
+    },
+    {
+      "category": "political_opinion",
+      "text": "Green Party",
+      "count": 1,
+      "required": true,
+      "note": "Merket felt"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Pride festival",
+      "must_not_be": "sexual_orientation",
+      "reason": "Sponsing"
+    },
+    {
+      "text": "Christian charity",
+      "must_not_be": "religion",
+      "reason": "Organisasjon"
+    },
+    {
+      "text": "Christian Moore",
+      "must_not_be": "religion",
+      "reason": "Fornavn"
+    },
+    {
+      "text": "union",
+      "must_not_be": "trade_union",
+      "reason": "Tema"
+    }
+  ]
+}

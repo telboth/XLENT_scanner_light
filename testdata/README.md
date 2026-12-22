@@ -59,6 +59,9 @@ Dokument 28–32 lages med `tools/lag_testsett_m7.py` (holdout 31–32). Firmana
 selskapsform er valgfrie der: de skal legges i kundelisten eller svartelisten. Poster med
 `known_gap` er kjente hull som telles som bom, men hoppes over i sladdetesten.
 
+Dokument 39–44 lages med `tools/lag_testsett_m9.py` (holdout 42–44) og tester navn i genitiv:
+norsk, svensk og dansk -s, engelsk 's og apostrof etter s. 41 og 44 er bare negative. Fasit har navnet uten genitivs-s.
+
 ## Fasitformat (`fasit/*.json`, schema `xlent-light-fasit/1`)
 
 - `findings`: forventede funn med `category`, `text`, minste antall forekomster `count`

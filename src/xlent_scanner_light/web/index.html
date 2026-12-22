@@ -95,6 +95,11 @@ mark.other.possible, mark.email.possible { outline:1px dashed #b5473a; }
 .doc { max-height:420px; overflow:auto; background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:10px 12px; }
 .doc div { padding:1px 0; overflow-wrap:anywhere; } .doc .loc { color:var(--muted); font-size:12px; margin-right:8px; }
 .empty { color:var(--muted); }
+/* Til AI og tilbake */
+.pair { grid-template-columns:repeat(2, minmax(0, 1fr)); } .pair h3 { margin-top:18px; }
+.pair .doc { white-space:pre-wrap; overflow-wrap:anywhere; } .pair .warn { margin-top:12px; }
+.pair textarea[readonly] { background:var(--panel2); }
+mark.missing { background:var(--red-bg); outline:1px dashed var(--red); }
 progress { width:280px; accent-color:var(--accent); }
 td.detail { background:var(--panel2); padding:12px; text-align:left; } td.detail table { background:var(--panel); }
 .cols { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px; }
@@ -103,7 +108,7 @@ td.detail { background:var(--panel2); padding:12px; text-align:left; } td.detail
 .wide { grid-column:span 2; }
 @media (max-width:980px) {
   main.tab { grid-template-columns:minmax(0, 1fr); }
-  .cols { grid-template-columns:minmax(0, 1fr); } .wide { grid-column:auto; }
+  .pair, .cols { grid-template-columns:minmax(0, 1fr); } .wide { grid-column:auto; }
 }
 </style></head>
 <body>
@@ -113,7 +118,7 @@ td.detail { background:var(--panel2); padding:12px; text-align:left; } td.detail
   <div class="name"><h1>__HEADING__</h1><div class="sub">Finner og sladder sensitiv informasjon i dokumenter</div></div>
   <div class="meta"><b>v__VERSION__</b><br>Alt kjøres lokalt på denne maskinen</div>
 </header>
-<nav><button data-tab="t-doc" class="on">Dokument</button><button data-tab="t-folder">Mappe</button><button data-tab="t-settings">Innstillinger</button></nav>
+<nav><button data-tab="t-doc" class="on">Dokument</button><button data-tab="t-folder">Mappe</button><button data-tab="t-ai">Til AI og tilbake</button><button data-tab="t-settings">Innstillinger</button></nav>
 </div>
 
 <main class="tab on" id="t-doc">
@@ -146,6 +151,33 @@ td.detail { background:var(--panel2); padding:12px; text-align:left; } td.detail
 <section>
   <h2>Resultat</h2>
   <div id="batch"><p class="empty">Ingen skanning ennå.</p></div>
+</section>
+</div>
+
+<div class="tab pair" id="t-ai">
+<section>
+  <h2>1. Gjør teksten klar</h2>
+  <p class="note">Navn og andre funn byttes ut med koder som «Person 1». Lim resultatet inn i AI-tjenesten.</p>
+  <textarea id="ai-in" aria-label="Teksten som skal gjøres klar" placeholder="Lim inn teksten du vil bruke med AI ..."></textarea>
+  <div class="row"><button id="btn-ai-encode">Bytt ut med koder</button><span class="note" id="ai-source"></span></div>
+  <div id="ai-encoded" hidden>
+    <div class="row" id="ai-kinds"></div>
+    <div id="ai-notes"></div>
+    <h3>Klar til å limes inn i AI-tjenesten</h3>
+    <textarea id="ai-out" aria-label="Teksten med koder" readonly></textarea>
+    <div class="row"><button id="btn-ai-copy">Kopier</button><span class="note" id="ai-copy-note">Les gjennom før du deler. Koder skjuler navn, men sammenhengen kan fortsatt røpe hvem det gjelder, og det programmet ikke finner, blir ikke byttet ut.</span></div>
+    <details style="margin-top:12px"><summary>Vis hva kodene står for</summary><div id="ai-codes" style="margin-top:8px"></div></details>
+  </div>
+</section>
+<section>
+  <h2>2. Sett svaret tilbake</h2>
+  <p class="note">Lim inn svaret fra AI-tjenesten. De ekte verdiene settes inn igjen her på maskinen.</p>
+  <textarea id="ai-answer" aria-label="Svaret fra AI-tjenesten" placeholder="Lim inn svaret her ..."></textarea>
+  <div class="row"><button id="btn-ai-restore">Sett inn ekte verdier</button></div>
+  <div id="ai-restored"></div>
+  <h3>Koblingen</h3>
+  <p class="note"><span id="ai-total">Ingen koder i bruk.</span> Koblingen mellom kode og verdi finnes bare i minnet. Den forsvinner når du lukker programmet, så hent svaret før det. Samme person får samme kode til du tømmer den.</p>
+  <button class="ghost" id="btn-ai-clear">Tøm og start på nytt</button>
 </section>
 </div>
 
@@ -295,7 +327,12 @@ async function post(path, body, headers, label) {
   return r.ok;
 }
 document.getElementById("btn-text").onclick = () =>
-  post("/analyze-text", JSON.stringify({ text: document.getElementById("text").value }), { "Content-Type": "application/json" }, "Innlimt tekst");
+  post("/analyze-text", JSON.stringify({ text: document.getElementById("text").value }), { "Content-Type": "application/json" }, "Innlimt tekst").then(() => {
+    if (result.querySelector(".err")) return;
+    const v = result.querySelector(".verdict");
+    (v || result).insertAdjacentHTML(v ? "afterend" : "afterbegin", `<div class="actions"><button class="ghost btn-ai">Bruk teksten med AI ...</button></div>`);
+    result.querySelector(".btn-ai").onclick = () => aiFromText(document.getElementById("text").value);
+  });
 let lastFile = null;
 const MAX_MB = 250;
 async function readFile(file) {
@@ -314,8 +351,9 @@ async function sendFile(file) {
     if (result.querySelector(".err")) return;
     const v = result.querySelector(".verdict");
     (v || result).insertAdjacentHTML(v ? "afterend" : "afterbegin",
-      `<div class="actions"><button id="btn-redact">${APP ? "Sladd og lagre kopi" : "Sladd og last ned kopi"}</button> <span class="note" id="redact-note">Originalen endres ikke. ${!SETTINGS || SETTINGS.redact_possible ? "«Mulige» funn sladdes også." : "Bare sikre funn sladdes."} Konfidensialitetsmarkører sladdes ikke${!SETTINGS || !SETTINGS.redact_companies ? ", og heller ikke firmanavn" : ""}.</span></div>`);
+      `<div class="actions"><button id="btn-redact">${APP ? "Sladd og lagre kopi" : "Sladd og last ned kopi"}</button> <button class="ghost btn-ai">Bruk teksten med AI ...</button> <span class="note" id="redact-note">Originalen endres ikke. ${!SETTINGS || SETTINGS.redact_possible ? "«Mulige» funn sladdes også." : "Bare sikre funn sladdes."} Konfidensialitetsmarkører sladdes ikke${!SETTINGS || !SETTINGS.redact_companies ? ", og heller ikke firmanavn" : ""}.</span></div>`);
     const b = document.getElementById("btn-redact"); if (b) b.onclick = redactFile;
+    const ai = result.querySelector(".btn-ai"); if (ai) ai.onclick = () => aiFromFile(lastFile);
   });
 }
 function download(blob, name) {
@@ -466,6 +504,84 @@ async function saveReport(fmt) {
     note.textContent = `Rapport lastet ned: ${name}`;
   } catch (e) { note.innerHTML = `<div class="warn err">${esc(offline(e))}</div>`; }
 }
+
+// ---------------------------------------------------------------- til AI og tilbake
+const aiEl = id => document.getElementById("ai-" + id);
+let aiFile = null, aiKinds = {}, aiSkip = new Set(), aiPlain = "";
+const openAi = () => document.querySelector('nav button[data-tab="t-ai"]').click();
+function aiReset() {
+  aiFile = null; aiKinds = {}; aiSkip = new Set();
+  aiEl("source").textContent = ""; aiEl("encoded").hidden = true;
+}
+function aiFromText(text) { aiReset(); aiEl("in").value = text; openAi(); aiEncode(); }
+function aiFromFile(file) { aiReset(); aiEl("in").value = ""; aiFile = file; openAi(); aiEncode(); }
+// Ny tekst i feltet: forrige resultat hører ikke til den lenger.
+aiEl("in").oninput = aiReset;
+async function aiEncode() {
+  const btn = document.getElementById("btn-ai-encode");
+  btn.disabled = true;
+  aiEl("source").textContent = "Leser ...";
+  let d;
+  try {
+    d = aiFile
+      ? await (await fetch("/ai-encode-file", { method: "POST", body: aiFile, headers: { "X-Token": TOKEN, ...fileHeaders(aiFile), "X-Skip": encodeURIComponent([...aiSkip].join(",")) } })).json()
+      : await api("/ai-encode", { text: aiEl("in").value, skip: [...aiSkip] });
+  } catch (e) { d = { error: offline(e) }; }
+  btn.disabled = false;
+  if (d.error) { aiEl("encoded").hidden = true; aiEl("source").textContent = d.error; return; }
+  aiEl("source").textContent = aiFile ? `Teksten er hentet fra ${aiFile.name}.` : "";
+  aiEl("encoded").hidden = false;
+  aiEl("out").value = d.text;
+  // Et valg som er skrudd av, skal fortsatt vises, så det kan skrus på igjen.
+  aiKinds = { ...Object.fromEntries([...aiSkip].map(k => [k, 0])), ...d.counts };
+  aiEl("kinds").innerHTML = Object.keys(aiKinds).length
+    ? `<span class="note">Bytt ut:</span>` + Object.entries(aiKinds).sort(([a], [b]) => (b === "Person") - (a === "Person") || a.localeCompare(b, "no")).map(([k, n]) => `<label><input type="checkbox" value="${esc(k)}" ${aiSkip.has(k) ? "" : "checked"}> ${esc(k)} (${n})</label>`).join("") : "";
+  const list = xs => xs.slice(0, 10).map(x => `«${esc(x)}»`).join(", ") + (xs.length > 10 ? ` og ${xs.length - 10} til` : "");
+  let h = "";
+  if (!d.replaced) h += `<div class="warn">Ingenting er byttet ut.${Object.keys(aiKinds).length ? "" : " Programmet fant ikke noe sensitivt i teksten."}</div>`;
+  if (d.remaining.length) h += `<div class="warn"><b>Sjekk dette:</b> ${list(d.remaining)} står fortsatt i teksten.</div>`;
+  if (d.kept.length) h += `<div class="warn">Firmanavn er ikke byttet ut: ${list(d.kept)}. Slå på «Sladd firmanavn» under Innstillinger hvis de skal skjules.</div>`;
+  if (d.already.length) h += `<div class="warn">Teksten inneholdt allerede ${list(d.already)}. De regnes som de samme kodene som før. Gjelder de noe annet, tøm koblingen og prøv igjen.</div>`;
+  for (const w of d.warnings || []) h += `<div class="warn">${esc(w)}</div>`;
+  aiEl("notes").innerHTML = h;
+  aiEl("codes").innerHTML = d.codes.length ? `<table><thead><tr><th>Kode</th><th>Står for</th></tr></thead><tbody>` + d.codes.map(c => `<tr><td>${esc(c.code)}</td><td style="text-align:left"><b>${esc(c.value)}</b></td></tr>`).join("") + `</tbody></table>` : "";
+  aiTotal(d.total);
+}
+const aiTotal = n => aiEl("total").textContent = n ? `${n} ${n === 1 ? "kode" : "koder"} i bruk.` : "Ingen koder i bruk.";
+document.getElementById("btn-ai-encode").onclick = aiEncode;
+aiEl("kinds").onchange = e => { e.target.checked ? aiSkip.delete(e.target.value) : aiSkip.add(e.target.value); aiEncode(); };
+async function copyText(text, btn) {
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const t = Object.assign(document.createElement("textarea"), { value: text });
+    document.body.append(t); t.select(); ok = document.execCommand("copy"); t.remove();
+  }
+  btn.textContent = ok ? "Kopiert" : "Fikk ikke kopiert";
+  setTimeout(() => btn.textContent = "Kopier", 2000);
+}
+document.getElementById("btn-ai-copy").onclick = e => copyText(aiEl("out").value, e.target);
+document.getElementById("btn-ai-restore").onclick = async () => {
+  const d = await api("/ai-restore", { text: aiEl("answer").value }).catch(e => ({ error: offline(e) }));
+  if (d.error) { aiEl("restored").innerHTML = `<div class="warn err">${esc(d.error)}</div>`; return; }
+  aiPlain = d.text;
+  const list = xs => xs.map(x => `«${esc(x)}»`).join(", ");
+  let h = d.replaced ? `<div class="ok" style="margin-top:12px">${d.replaced} ${d.replaced === 1 ? "kode" : "koder"} satt tilbake.</div>` : `<div class="warn">Fant ingen koder å sette tilbake i svaret.</div>`;
+  if (d.unknown.length) h += `<div class="warn err"><b>Ukjente koder:</b> ${list(d.unknown)}. AI-tjenesten kan ha funnet på dem. De står urørt i teksten.</div>`;
+  if (d.uncertain.length) h += `<div class="warn"><b>Sjekk selv:</b> ${list(d.uncertain)}. Dette kan være koder eller vanlig tekst, og alt er ikke satt tilbake.</div>`;
+  h += `<h3>Svaret med ekte verdier</h3><div class="doc">${d.html}</div><div class="row"><button id="btn-ai-copy2">Kopier</button>${d.unused.length ? `<span class="note">Ikke nevnt i svaret: ${d.unused.map(esc).join(", ")}</span>` : ""}</div>`;
+  aiEl("restored").innerHTML = h;
+  document.getElementById("btn-ai-copy2").onclick = e => copyText(aiPlain, e.target);
+};
+document.getElementById("btn-ai-clear").onclick = async () => {
+  if (!confirm("Tømme koblingen? Svar du ikke har satt tilbake ennå, kan da ikke settes tilbake.")) return;
+  const d = await api("/ai-clear").catch(e => ({ error: offline(e) }));
+  if (d.error) { aiEl("total").textContent = d.error; return; }
+  aiReset(); aiPlain = "";
+  for (const k of ["in", "out", "answer"]) aiEl(k).value = "";
+  for (const k of ["codes", "restored", "notes"]) aiEl(k).innerHTML = "";
+  aiTotal(0);
+};
 
 // ---------------------------------------------------------------- innstillinger
 const lines = id => document.getElementById(id).value.split("\n").map(x => x.trim()).filter(Boolean);

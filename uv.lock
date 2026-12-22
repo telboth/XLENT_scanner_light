@@ -857,7 +857,7 @@ wheels = [
 
 [[package]]
 name = "xlent-scanner-light"
-version = "0.5.0"
+version = "0.6.0"
 source = { editable = "." }
 dependencies = [
     { name = "openpyxl" },

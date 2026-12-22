@@ -1,6 +1,6 @@
 ﻿; Inno Setup-skript for XLENT scanner light.
 ; Installerer per bruker (ingen administratorrettigheter) under %LOCALAPPDATA%\Programs.
-; Bygg: ISCC.exe /DAppVersion=0.5.0 packaging\windows\installer.iss
+; Bygg: ISCC.exe /DAppVersion=0.6.0 packaging\windows\installer.iss
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"

@@ -1,4 +1,4 @@
-# XLENT scanner light 0.5 – veiledning for testere
+# XLENT scanner light 0.6 – veiledning for testere
 
 Takk for at du tester! XLENT scanner light finner sensitiv informasjon i dokumenter før
 du deler dem med en AI-tjeneste, og kan lage en sladdet kopi. Denne testrunden handler
@@ -16,7 +16,7 @@ ting det overser.
 
 ## Installere
 
-1. Kjør `XLENT-scanner-light-0.5.0-setup.exe` (du får filen av den som har gitt deg
+1. Kjør `XLENT-scanner-light-0.6.0-setup.exe` (du får filen av den som har gitt deg
    programmet). Den installerer bare for din bruker og krever ikke administratorrettigheter.
    Har du en eldre versjon fra før, installerer du bare over: innstillinger og lister beholdes.
 2. **Windows SmartScreen** viser trolig «Windows beskyttet PC-en din». Det skjer fordi

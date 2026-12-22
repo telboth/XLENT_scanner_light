@@ -150,8 +150,15 @@ Når svaret limes inn, settes de ekte verdiene tilbake lokalt.
   «av somalisk opprinnelse» eller «of Nigerian descent» er mulige og krever en person i samme setning.
   Nasjonalitet og språk i forretningstekst («norsk selskap», «French translations») gir ikke funn.
 
-Gruppene for markører, firmanavn, adresser, helseopplysninger, fødselsdato, etnisitet, beløp og
-nettadresser kan slås av i innstillingene.
+- Særlige personopplysninger (`special.py`, svart): religion eller livssyn, politisk oppfatning,
+  fagforeningsmedlemskap og seksuell orientering, sammen med etnisitet i én gruppe. Merkede felt
+  («Religion:», «Fackförbund:», «Sexual orientation:») er sikre. Ellers kreves en person i samme
+  setning og et uttrykk som knytter personen til opplysningen («er muslim», «stemte på …»,
+  «medlem av Fagforbundet», «er lesbisk»); det gir mulig funn. Religion, partier og fagforeninger
+  som tema gir ikke funn, og «Kristen»/«Christian» som fornavn teller ikke.
+
+Gruppene for markører, firmanavn, adresser, helseopplysninger, fødselsdato, særlige
+personopplysninger, beløp og nettadresser kan slås av i innstillingene.
 
 Reglene er bevisst strenge for å holde falske treff nede. Ord som programmet ikke finner selv
 (firmanavn uten AS, interne prosjektnavn), legges i svartelisten: marker teksten i forhåndsvisningen

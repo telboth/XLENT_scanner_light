@@ -1,0 +1,75 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/45_hr_notat_saerlige_nb.docx",
+  "format": "docx",
+  "language": "nb",
+  "split": "tune",
+  "complete": [
+    "ethnicity",
+    "religion",
+    "political_opinion",
+    "trade_union",
+    "sexual_orientation"
+  ],
+  "description": "Norsk HR-notat: religion og fagforening knyttet til person, og vanlige feller.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Kari Hansen",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Kristen Berg",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "religion",
+      "text": "muslim",
+      "count": 1,
+      "required": true,
+      "note": "«Kari er muslim»"
+    },
+    {
+      "category": "trade_union",
+      "text": "Fagforbundet",
+      "count": 1,
+      "required": true,
+      "note": "Pronomen «Hun» + medlem av"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Kristen",
+      "must_not_be": "religion",
+      "reason": "Fornavn"
+    },
+    {
+      "text": "tror",
+      "must_not_be": "religion",
+      "reason": "Vanlig verb"
+    },
+    {
+      "text": "julebordet",
+      "must_not_be": "religion",
+      "reason": "Arbeidsfest"
+    },
+    {
+      "text": "kirken i sentrum",
+      "must_not_be": "religion",
+      "reason": "Stedsangivelse"
+    },
+    {
+      "text": "katolsk skole",
+      "must_not_be": "religion",
+      "reason": "Kunden, ikke en person"
+    },
+    {
+      "text": "Fagforeningen",
+      "must_not_be": "trade_union",
+      "reason": "Tema, ingen person"
+    }
+  ]
+}

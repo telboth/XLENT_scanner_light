@@ -19,7 +19,8 @@ from xlent_scanner_light.scan import find_all
 from xlent_scanner_light.settings import Settings
 
 ROOT = Path(__file__).resolve().parents[1]
-CATS = ("company", "address", "medical", "birth_date", "ethnicity")
+CATS = ("company", "address", "medical", "birth_date", "ethnicity", "religion", "political_opinion", "trade_union",
+        "sexual_orientation")
 
 
 def _norm(s: str) -> str:
@@ -50,10 +51,17 @@ def measure(testdata: Path = ROOT / "testdata", split: str = "tune", verbose: bo
                 found[item["category"]] += 1
             else:
                 lines.append(f"BOM   {path.stem}: {item['category']} {item['text']!r}")
+        # Hvert fasit-funn kan forklare så mange treff som «count» sier; flere treff på samme tekst
+        # (for eksempel et partinavn både i en personsetning og i en nyhetssetning) teller som falske.
+        left = [dict(i) for i in fasit["findings"]]
         for h in hits:
-            known = any(i["category"] == h.category and _match(h.text, i["text"]) for i in fasit["findings"])
+            item = next((i for i in left if i["category"] == h.category and i["count"] > 0
+                         and _match(h.text, i["text"])), None)
+            if item:
+                item["count"] -= 1
+            known = item is not None
             negative = any(n["must_not_be"] == h.category and _match(h.text, n["text"]) for n in fasit["must_not_flag"])
-            if negative or (h.category in complete and not known):
+            if not known and (negative or h.category in complete):
                 fp[h.category][h.level] += 1
                 lines.append(f"FALSK {path.stem}: {h.category} [{h.level}] {h.text!r} ({h.reason})")
             elif verbose:

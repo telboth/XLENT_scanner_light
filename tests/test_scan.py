@@ -98,7 +98,7 @@ def test_broken_file_does_not_stop_scan(tmp_path):
 
 def test_testdata_folder():
     batch = scan_path(DOCS)
-    assert len(batch.files) == 44
+    assert len(batch.files) == 52
     assert all(f.status == "ok" for f in batch.files)
     # 41 og 44 er rene tekster (se testdata/README.md); de har høyst mulige funn.
     assert all(f.risk != "grønn" for f in batch.files if not f.rel.startswith(("41_", "44_")))

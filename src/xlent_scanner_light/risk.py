@@ -19,6 +19,10 @@ SEVERITY = {
     # Helseopplysninger er særlige kategorier (GDPR art. 9).
     "medical": "svart",
     "ethnicity": "svart",
+    "religion": "svart",
+    "political_opinion": "svart",
+    "trade_union": "svart",
+    "sexual_orientation": "svart",
     "iban": "rød",
     "blacklist": "rød",
     "confidential": "rød",

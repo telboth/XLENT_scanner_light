@@ -69,9 +69,13 @@ Filtyper: Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PDF, e-post (.eml), .
 - **Personer:** navn, fødselsnummer og personnummer (NO/SV/DK), e-post, telefon (også
   nordamerikanske nummer) og fødselsdato når «født», «f.», «born» eller «DOB» står foran.
   Et fornavn alene regnes med når det står rett etter et slektsord («min sønn Jonas»).
-- **Helse og etnisitet (svart nivå):** merkede felt som «Diagnose:» og «Legemiddel:»,
-  helseord og legemidler når en person nevnes i samme avsnitt (også «jeg» og «I»), og
-  etnisk opprinnelse når den er knyttet til en person.
+- **Helse (svart nivå):** merkede felt som «Diagnose:» og «Legemiddel:», og helseord og
+  legemidler når en person nevnes i samme avsnitt (også «jeg» og «I»).
+- **Særlige personopplysninger (svart nivå):** etnisk opprinnelse, religion, politisk
+  oppfatning, fagforeningsmedlemskap og seksuell orientering, når de er knyttet til en person
+  («Kari er muslim», «han stemte på …», «medlem av Fagforbundet») eller står i et merket felt
+  («Religion:»). Religion, partier og fagforeninger som tema gir ikke funn. Hold musen over
+  spørsmålstegnet i Innstillinger for en forklaring.
 - **Adresser:** gate med husnummer, postnummer og sted, postboks, og gate uten nummer når
   det står «bor i» foran og et kjent sted etter. Firmaadresser meldes som «mulig».
 - **Virksomheter:** firmanavn med AS, AB, ApS, Ltd o.l. og org.nr./CVR. Firmanavn vises,

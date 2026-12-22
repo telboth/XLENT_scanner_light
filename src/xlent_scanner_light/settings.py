@@ -33,7 +33,7 @@ OPTIONAL_GROUPS = {
     "address": "Postadresser (gate, postnummer, postboks)",
     "medical": "Helseopplysninger (diagnose, legemiddel, sykmelding …)",
     "birth_date": "Fødselsdato (med «født», «born», «DOB» foran)",
-    "ethnicity": "Etnisk opprinnelse knyttet til en person",
+    "special": "Særlige personopplysninger (etnisitet, religion, politikk, fagforening, legning)",
     "financial": "Priser, beløp og lønn",
     "url": "Nettadresser og IP-adresser",
 }
@@ -135,7 +135,9 @@ class Settings:
         names = [p.name.casefold() for p in self.patterns]
         if len(names) != len(set(names)):
             raise ValueError("To mønstre har samme navn.")
-        self.disabled = [g for g in _clean(self.disabled) if g in OPTIONAL_GROUPS]
+        # «ethnicity» var et eget valg før 0.5; nå er det en del av «special».
+        self.disabled = [g for g in _clean(["special" if g == "ethnicity" else g for g in self.disabled])
+                         if g in OPTIONAL_GROUPS]
         self.redact_possible = bool(self.redact_possible)
         self.redact_companies = bool(self.redact_companies)
         self._allow_keys = {_key(t) for t in self.allow}
@@ -149,7 +151,11 @@ class Settings:
         return self.patterns
 
     def enabled_groups(self) -> set[str]:
-        return {"confidential", "company", "address", "medical", "birth_date", "ethnicity", "financial", "url", "clients", "custom"} - set(self.disabled)
+        groups = {"confidential", "company", "address", "medical", "birth_date", "special", "financial", "url",
+                  "clients", "custom"} - set(self.disabled)
+        if "special" in groups:
+            groups |= {"ethnicity", "religion", "political_opinion", "trade_union", "sexual_orientation"}
+        return groups
 
     # ------------------------------------------------------------ bruk
     def is_allowed(self, text: str) -> bool:

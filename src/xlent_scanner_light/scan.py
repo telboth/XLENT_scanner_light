@@ -31,6 +31,7 @@ from xlent_scanner_light.names import detect_names
 from xlent_scanner_light.patterns import CATEGORIES, detect_patterns
 from xlent_scanner_light.personal import detect_personal
 from xlent_scanner_light.settings import Settings
+from xlent_scanner_light.special import detect_special
 
 ZIP_SUFFIX = ".zip"
 MAX_FILE_BYTES = 250 * 1024 * 1024
@@ -39,7 +40,7 @@ ZIP_MAX_FILES = 2_000
 ZIP_MAX_TOTAL_BYTES = 1024 * 1024 * 1024
 ZIP_MAX_RATIO = 200  # utpakket/pakket per fil; høyere tyder på en «ZIP-bombe»
 
-LABELS = {"person_name": "Navn", "blacklist": "Svarteliste", "address": "Adresse", "medical": "Helseopplysning", "birth_date": "Fødselsdato", "ethnicity": "Etnisitet", **CATEGORIES, **BUSINESS_CATEGORIES}
+LABELS = {"person_name": "Navn", "blacklist": "Svarteliste", "address": "Adresse", "medical": "Helseopplysning", "birth_date": "Fødselsdato", "ethnicity": "Etnisitet", "religion": "Religion/livssyn", "political_opinion": "Politisk oppfatning", "trade_union": "Fagforening", "sexual_orientation": "Seksuell orientering", **CATEGORIES, **BUSINESS_CATEGORIES}
 
 
 @dataclass
@@ -121,6 +122,16 @@ def find_all(doc: Document, settings: Settings | None = None) -> list[Finding]:
     if groups:
         person_blocks = {f.block_index for f in out if f.category == "person_name"}
         for h in detect_personal(doc, person_blocks, groups):
+            if free(h.block_index, h.start, h.end):
+                taken.setdefault(h.block_index, []).append((h.start, h.end))
+                out.append(Finding(h.category, h.text, h.level, doc.blocks[h.block_index].location, h.block_index,
+                                   h.start, h.end, reason=h.reason))
+    if "special" in settings.enabled_groups():
+        name_spans: dict[int, list[tuple[int, int]]] = {}
+        for f in out:
+            if f.category == "person_name":
+                name_spans.setdefault(f.block_index, []).append((f.start, f.end))
+        for h in detect_special(doc, name_spans, settings.enabled_groups()):
             if free(h.block_index, h.start, h.end):
                 taken.setdefault(h.block_index, []).append((h.start, h.end))
                 out.append(Finding(h.category, h.text, h.level, doc.blocks[h.block_index].location, h.block_index,

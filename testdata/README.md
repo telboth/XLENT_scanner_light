@@ -62,6 +62,13 @@ selskapsform er valgfrie der: de skal legges i kundelisten eller svartelisten. P
 Dokument 39–44 lages med `tools/lag_testsett_m9.py` (holdout 42–44) og tester navn i genitiv:
 norsk, svensk og dansk -s, engelsk 's og apostrof etter s. 41 og 44 er bare negative. Fasit har navnet uten genitivs-s.
 
+Dokument 45–52 lages med `tools/lag_testsett_m10.py` (holdout 50–52) og tester særlige
+personopplysninger: religion, politisk oppfatning, fagforening og seksuell orientering, på
+nb/sv/da/en. 49 er bare negativ (nyhetsstoff). Fellene er «Kristen»/«Christian» som fornavn,
+«tro/tror», religion, partier og fagforeninger som tema, og Pride/LHBT. Første måling (22.12),
+før justering: tune 13 av 13 uten falske treff; holdout 10 av 11 og ett mulig falskt treff
+(«messe» i «går i messe hver søndag», i tillegg til «katolikk» i samme setning).
+
 ## Fasitformat (`fasit/*.json`, schema `xlent-light-fasit/1`)
 
 - `findings`: forventede funn med `category`, `text`, minste antall forekomster `count`

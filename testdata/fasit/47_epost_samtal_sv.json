@@ -1,0 +1,58 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/47_epost_samtal_sv.eml",
+  "format": "eml",
+  "language": "sv",
+  "split": "tune",
+  "complete": [
+    "ethnicity",
+    "religion",
+    "political_opinion",
+    "trade_union",
+    "sexual_orientation"
+  ],
+  "description": "Svensk e-post: fagforening, parti og legning knyttet til person, og nyhetsstoff som skal være rent.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Johan Ek",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "trade_union",
+      "text": "Unionen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "political_opinion",
+      "text": "Miljöpartiet",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "sexual_orientation",
+      "text": "gay",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Socialdemokraterna",
+      "must_not_be": "political_opinion",
+      "reason": "Nyhet"
+    },
+    {
+      "text": "Kyrkan",
+      "must_not_be": "religion",
+      "reason": "Sted"
+    },
+    {
+      "text": "facket",
+      "must_not_be": "trade_union",
+      "reason": "Tema"
+    }
+  ]
+}

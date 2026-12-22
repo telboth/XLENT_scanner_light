@@ -1,4 +1,4 @@
-# XLENT scanner light 0.2 – veiledning for testere
+# XLENT scanner light 0.4 – veiledning for testere
 
 Takk for at du tester! XLENT scanner light finner sensitiv informasjon i dokumenter før
 du deler dem med en AI-tjeneste, og kan lage en sladdet kopi. Denne testrunden handler
@@ -14,8 +14,9 @@ ting det overser.
 
 ## Installere
 
-1. Kjør `XLENT-scanner-light-0.2.0-setup.exe` (du får filen av den som har gitt deg
+1. Kjør `XLENT-scanner-light-0.4.0-setup.exe` (du får filen av den som har gitt deg
    programmet). Den installerer bare for din bruker og krever ikke administratorrettigheter.
+   Har du 0.2 fra før, installerer du bare over: innstillinger og lister beholdes.
 2. **Windows SmartScreen** viser trolig «Windows beskyttet PC-en din». Det skjer fordi
    testversjonen ikke er kodesignert ennå, ikke fordi noe er galt med filen. Velg
    **Mer informasjon** og så **Kjør likevel**. Får du ikke det valget (noen maskiner er
@@ -36,6 +37,37 @@ Programmet bruker Microsoft Edge WebView2, som følger med Windows 10 og 11.
 
 Filtyper: Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PDF, e-post (.eml), .txt, .md og .csv.
 
+## Hva programmet finner
+
+- **Personer:** navn, fødselsnummer og personnummer (NO/SV/DK), e-post, telefon (også
+  nordamerikanske nummer) og fødselsdato når «født», «f.», «born» eller «DOB» står foran.
+  Et fornavn alene regnes med når det står rett etter et slektsord («min sønn Jonas»).
+- **Helse og etnisitet (svart nivå):** merkede felt som «Diagnose:» og «Legemiddel:»,
+  helseord og legemidler når en person nevnes i samme avsnitt (også «jeg» og «I»), og
+  etnisk opprinnelse når den er knyttet til en person.
+- **Adresser:** gate med husnummer, postnummer og sted, postboks, og gate uten nummer når
+  det står «bor i» foran og et kjent sted etter. Firmaadresser meldes som «mulig».
+- **Virksomheter:** firmanavn med AS, AB, ApS, Ltd o.l. og org.nr./CVR. Firmanavn vises,
+  men sladdes ikke med mindre du slår det på under Innstillinger.
+- **Økonomi og annet:** konto, IBAN, kort, priser, beløp med valuta, lønn,
+  konfidensialitetsmarkører, nettadresser og hemmeligheter (nøkler, passord).
+
+Reglene er med vilje strenge, så programmet heller overser et vanskelig tilfelle enn å
+markere mye som ikke er sensitivt.
+
+## Svartelisten: når noe ikke blir funnet
+
+Programmet kan ikke vite at et firmanavn uten «AS» eller et internt prosjektnavn er
+sensitivt. Slike ord legger du i svartelisten:
+
+- **Raskest:** marker ordet i dokumentvisningen under funnene og trykk
+  **«Legg «…» i svartelisten»**. Analyser på nytt, så er det med.
+- **Mange på én gang:** **Innstillinger → Svarteliste**, lim inn ett ord per linje og lagre.
+- **Kunder:** navn på kunder legges i **Kundelisten** på samme måte.
+- **Dele med kolleger:** **Innstillinger → Eksporter og importer → Eksporter ...** gir en fil
+  kolleger kan hente inn med **Importer ...** (velg «Legg til i det jeg har» for å beholde
+  sine egne lister). Filen inneholder listene dine i klartekst, så del den bare internt.
+
 ## Hva vi vil at du tester
 
 1. Skann noen vanlige arbeidsdokumenter og en mappe du bruker til daglig.
@@ -53,7 +85,8 @@ lagres **uten selve teksten**: bare typen funn, begrunnelsen og formen på tekst
 Når du er ferdig: **Innstillinger → Feiltreff til utviklerne → Eksporter feiltreff ...**
 og send filen. Åpne den gjerne først; den er vanlig tekst.
 
-**Noe sensitivt ble ikke funnet:** send ikke dokumentet eller teksten. Beskriv heller
+**Noe sensitivt ble ikke funnet:** legg det i svartelisten (se over), og si fra hvis det
+er en type opplysning programmet burde funnet selv. Send ikke dokumentet eller teksten. Beskriv heller
 hva slags opplysning det var og hvor den sto, for eksempel «et dansk etternavn alene i
 en tabellcelle» eller «et svensk personnummer med mellomrom».
 
@@ -64,8 +97,12 @@ Skriv hva du gjorde og hva som skjedde. Ikke legg ved dokumentinnhold.
 
 - Skannede PDF-er uten tekstlag kan ikke leses (ingen OCR). De merkes «ikke kontrollert».
 - I PDF-er blir sladdede linjer til et bilde av linjen; resten av siden er fortsatt tekst.
-- Navn finnes best på norsk, svensk, dansk og engelsk.
-- Adresser finnes ikke ennå.
+- Navn finnes best på norsk, svensk, dansk og engelsk. Fornavn alene uten slektsord, og
+  fornavn som også er stedsnavn (som Sander), blir ofte ikke funnet.
+- Firmanavn uten selskapsform finnes ikke: bruk svartelisten eller kundelisten.
+- Danske steder mangler i stedslisten, så «bor på Lindevej i Odense» blir ikke funnet.
+- Amerikanske personnummer (SSN) og andre lands ID-numre finnes ikke.
+- Kontonummer i uvanlige formater (for eksempel 1234 5678 910) finnes ikke.
 - Programmet er ikke kodesignert, derav SmartScreen-advarselen.
 
 ## Avinstallere

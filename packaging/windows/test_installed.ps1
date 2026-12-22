@@ -59,7 +59,7 @@ Add-Type -Namespace Win -Name Api -MemberDefinition '[DllImport("user32.dll")] p
 Wait-For "krysset skjuler vinduet" { $q = Running; $q.Count -eq 0 -or $q[0].MainWindowHandle -eq 0 }
 Start-Sleep -Seconds 3
 if ((Running).Count -ne 1) { throw "Krysset avsluttet programmet selv om mappevakten er på" }
-Set-Content -LiteralPath (Join-Path $work "nytt.txt") -Value "Fødselsnummer 14038540069 for Kari Nordmann." -Encoding utf8
+Set-Content -LiteralPath (Join-Path $work "nytt.txt") -Value "Kontaktperson: Kari Nordmann, fødselsnummer 14038540069." -Encoding utf8
 Wait-For "ny fil skannet og sladdet mens vinduet var skjult" {
   $r = (Api "/watch-get").results; $r.Count -ge 1 -and $r[0].risk -eq "svart" -and $r[0].copy.ok }
 $copy = Get-Content -LiteralPath (Join-Path $work "Sladdet\nytt_sladdet.txt") -Raw

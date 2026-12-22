@@ -1,0 +1,73 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/34_staff_form_en.pdf",
+  "format": "pdf",
+  "language": "en",
+  "split": "tune",
+  "complete": [
+    "birth_date",
+    "ethnicity"
+  ],
+  "description": "Engelsk personalskjema: merkede felt og «born on», med datoer og nasjonaliteter som skal være rene.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Hannah Price",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "birth_date",
+      "text": "02/11/1988",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "birth_date",
+      "text": "21 May 1972",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "ethnicity",
+      "text": "Kurdish",
+      "count": 1,
+      "required": true,
+      "note": "Merket felt"
+    },
+    {
+      "category": "ethnicity",
+      "text": "ethnic Norwegian",
+      "count": 1,
+      "required": true,
+      "note": "Første person"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "02/11/2025",
+      "must_not_be": "birth_date",
+      "reason": "Utgivelsesdato"
+    },
+    {
+      "text": "21 May 2019",
+      "must_not_be": "birth_date",
+      "reason": "Kontoråpning"
+    },
+    {
+      "text": "Norwegian and Swedish clients",
+      "must_not_be": "ethnicity",
+      "reason": "Kundenes nasjonalitet"
+    },
+    {
+      "text": "ethnic diversity",
+      "must_not_be": "ethnicity",
+      "reason": "Statistikk"
+    },
+    {
+      "text": "English",
+      "must_not_be": "ethnicity",
+      "reason": "Språk"
+    }
+  ]
+}

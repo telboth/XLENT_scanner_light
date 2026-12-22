@@ -29,6 +29,7 @@ from xlent_scanner_light.extract import SUPPORTED_SUFFIXES, Document, extract
 from xlent_scanner_light.medical import detect_medical
 from xlent_scanner_light.names import detect_names
 from xlent_scanner_light.patterns import CATEGORIES, detect_patterns
+from xlent_scanner_light.personal import detect_personal
 from xlent_scanner_light.settings import Settings
 
 ZIP_SUFFIX = ".zip"
@@ -38,7 +39,7 @@ ZIP_MAX_FILES = 2_000
 ZIP_MAX_TOTAL_BYTES = 1024 * 1024 * 1024
 ZIP_MAX_RATIO = 200  # utpakket/pakket per fil; høyere tyder på en «ZIP-bombe»
 
-LABELS = {"person_name": "Navn", "blacklist": "Svarteliste", "address": "Adresse", "medical": "Helseopplysning", **CATEGORIES, **BUSINESS_CATEGORIES}
+LABELS = {"person_name": "Navn", "blacklist": "Svarteliste", "address": "Adresse", "medical": "Helseopplysning", "birth_date": "Fødselsdato", "ethnicity": "Etnisitet", **CATEGORIES, **BUSINESS_CATEGORIES}
 
 
 @dataclass
@@ -116,6 +117,14 @@ def find_all(doc: Document, settings: Settings | None = None) -> list[Finding]:
                 taken.setdefault(m.block_index, []).append((m.start, m.end))
                 out.append(Finding("medical", m.text, m.level, doc.blocks[m.block_index].location, m.block_index,
                                    m.start, m.end, reason=m.reason))
+    groups = settings.enabled_groups() & {"birth_date", "ethnicity"}
+    if groups:
+        person_blocks = {f.block_index for f in out if f.category == "person_name"}
+        for h in detect_personal(doc, person_blocks, groups):
+            if free(h.block_index, h.start, h.end):
+                taken.setdefault(h.block_index, []).append((h.start, h.end))
+                out.append(Finding(h.category, h.text, h.level, doc.blocks[h.block_index].location, h.block_index,
+                                   h.start, h.end, reason=h.reason))
     out = [f for f in out if not settings.is_allowed(f.text)]
     out.sort(key=lambda f: (f.block_index, f.start, -f.end))
     return out

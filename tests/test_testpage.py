@@ -352,3 +352,18 @@ def test_allow_add_records_feedback_without_text(server):
     _api(server, "/feedback-clear")
     _, s = _api(server, "/settings-get")
     assert s["feedback"] == 0
+
+
+def test_deny_add_from_selection(server):
+    text = "Jeg jobber i Seabright, et lite selskap."
+    _, d = _api(server, "/analyze-text", {"text": text})
+    assert "Seabright" not in {f["text"] for f in d["findings"]}
+    status, d = _api(server, "/deny-add", {"text": "  Seabright \n"})
+    assert status == 200 and d["text"] == "Seabright"
+    _api(server, "/deny-add", {"text": "seabright"})  # finnes fra før: ingen dublett
+    _, s = _api(server, "/settings-get")
+    assert s["deny"] == ["Seabright"]
+    _, d = _api(server, "/analyze-text", {"text": text})
+    assert ("blacklist", "Seabright") in {(f["key"], f["text"]) for f in d["findings"]}
+    status, _ = _api(server, "/deny-add", {"text": "x"})
+    assert status == 400

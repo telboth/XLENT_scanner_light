@@ -32,6 +32,8 @@ OPTIONAL_GROUPS = {
     "company": "Firmanavn (AS, AB, ApS, Ltd …)",
     "address": "Postadresser (gate, postnummer, postboks)",
     "medical": "Helseopplysninger (diagnose, legemiddel, sykmelding …)",
+    "birth_date": "Fødselsdato (med «født», «born», «DOB» foran)",
+    "ethnicity": "Etnisk opprinnelse knyttet til en person",
     "financial": "Priser, beløp og lønn",
     "url": "Nettadresser og IP-adresser",
 }
@@ -147,7 +149,7 @@ class Settings:
         return self.patterns
 
     def enabled_groups(self) -> set[str]:
-        return {"confidential", "company", "address", "medical", "financial", "url", "clients", "custom"} - set(self.disabled)
+        return {"confidential", "company", "address", "medical", "birth_date", "ethnicity", "financial", "url", "clients", "custom"} - set(self.disabled)
 
     # ------------------------------------------------------------ bruk
     def is_allowed(self, text: str) -> bool:

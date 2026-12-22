@@ -258,7 +258,7 @@ def find_candidates(blocks: list[Block]) -> list[_Cand]:
 
 def _strip_leading_title(cand: str, start: int) -> tuple[str, int]:
     """Skrell av ett eller to ukjente ord foran et tydelig fornavn: «Fagansvarlig Tariq Mahmood»,
-    «Utarbeidet av Lars Henrik Strøm», «Prime Minister Erna Solberg». Ordene står ikke i noen
+    «Utarbeidet av Lars Henrik Strøm», «Prime Minister Ella Nordvik». Ordene står ikke i noen
     navneliste, og neste ledd (etter eventuelle partikler) er et vanlig fornavn."""
     wl = load_wordlists()
     while True:

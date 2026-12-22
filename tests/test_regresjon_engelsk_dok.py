@@ -38,8 +38,8 @@ def test_tittel_med_to_ord_foran_navn():
 
 
 def test_fornavn_alene_etter_slektsord_er_mulige():
-    assert _find("I have two children Eivind and Olav.", "person_name") == [
-        ("Eivind", "possible"), ("Olav", "possible")]
+    assert _find("I have two children Jonas and Emil.", "person_name") == [
+        ("Jonas", "possible"), ("Emil", "possible")]
     assert _find("Søsteren min heter Liv.", "person_name") == [("Liv", "possible")]
 
 

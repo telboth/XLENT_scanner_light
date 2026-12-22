@@ -38,6 +38,12 @@ jobs:
       - name: PyInstaller
         working-directory: packaging
         run: uv run pyinstaller xlent_scanner_light.spec --noconfirm --distpath ..\dist --workpath ..\build
+      - name: Lisenser følger med programmet
+        shell: pwsh
+        run: |
+          uv run python tools/samle_lisenser.py "dist\Redaction Scanner\THIRD_PARTY_LICENSES.txt"
+          Copy-Item LICENSE "dist\Redaction Scanner\LICENSE.txt"
+          if ((Get-Content "dist\Redaction Scanner\THIRD_PARTY_LICENSES.txt" -Raw) -notmatch "pywebview") { throw "Lisensen for pywebview mangler" }
       - name: Selvtest av bygget program
         shell: pwsh
         run: |
@@ -83,10 +89,19 @@ jobs:
       - name: Høyreklikk, ett vindu og avinstallering
         shell: pwsh
         run: packaging/windows/test_installed.ps1
+      - name: Sjekksum
+        shell: pwsh
+        run: |
+          Get-ChildItem dist\installer\*.exe | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" | Set-Content -Encoding ascii "$($_.FullName).sha256" }
+          Copy-Item "dist\Redaction Scanner\THIRD_PARTY_LICENSES.txt" dist\installer\
       - uses: actions/upload-artifact@v4
         with:
           name: redaction-scanner-windows
-          path: dist/installer/*.exe
+          path: |
+            dist/installer/*.exe
+            dist/installer/*.sha256
+            dist/installer/THIRD_PARTY_LICENSES.txt
           retention-days: 14
 
   release:
@@ -96,14 +111,21 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@v4
         with:
           name: redaction-scanner-windows
+          path: release-files
       - name: Last opp til release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Release-notater fra docs/release/<tag>.md hvis den finnes. Releasen lages alltid som utkast;
+          # den publiseres for hånd etter en siste sjekk.
+          notes="docs/release/${GITHUB_REF_NAME}.md"
+          [ -f "$notes" ] || { echo "Windows-installer bygget av GitHub Actions. Ikke kodesignert. Veiledning: docs/testveiledning.md" > /tmp/notes.md; notes=/tmp/notes.md; }
+          cp docs/testveiledning.md "release-files/testveiledning.md"
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --draft --prerelease \
-              --notes "Windows-installer bygget av GitHub Actions. Ikke kodesignert. Veiledning: docs/testveiledning.md"
-          gh release upload "$GITHUB_REF_NAME" *.exe --repo "$GITHUB_REPOSITORY" --clobber
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Redaction Scanner ${GITHUB_REF_NAME#v}" --draft --prerelease \
+              --notes-file "$notes"
+          gh release upload "$GITHUB_REF_NAME" release-files/* --repo "$GITHUB_REPOSITORY" --clobber

@@ -61,7 +61,7 @@ class Tray:
     """Ikonet vises mens mappevakten er på. Da skjuler krysset vinduet i stedet for å avslutte."""
 
     def __init__(self, window, on_open: Callable[[], None], on_alert: Callable[[], None]):
-        self._window, self._on_open, self._on_alert = window, on_open, on_alert
+        self._on_open, self._on_alert = on_open, on_alert
         self._form = window.native
         self._icon = None
         self._active = False
@@ -147,7 +147,9 @@ class Tray:
 
     def quit(self) -> None:
         self._quitting = True
-        self._window.destroy()
+        # Ikke window.destroy(): den venter på at vinduet har vært vist, og det har det ikke når
+        # programmet startet skjult med Windows.
+        self._ui(self._form.Close)
 
     def dispose(self) -> None:
         """Kalles når vinduet er lukket; uten dette blir ikonet stående til musen passerer det."""

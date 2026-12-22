@@ -23,6 +23,9 @@ SEVERITY = {
     "political_opinion": "svart",
     "trade_union": "svart",
     "sexual_orientation": "svart",
+    # Straffbare forhold har egne, strenge regler (GDPR art. 10).
+    "criminal": "svart",
+    "personnel": "rød",
     "iban": "rød",
     "blacklist": "rød",
     "confidential": "rød",
@@ -44,6 +47,11 @@ SEVERITY = {
     "salary": "gul",
     "url": "gul",
     "ip_address": "gul",
+    "username": "gul",
+    # Vises bare: hever ikke risikonivået.
+    "education": "grønn",
+    "server_name": "grønn",
+    "file_path": "grønn",
 }
 
 SUMMARY = {

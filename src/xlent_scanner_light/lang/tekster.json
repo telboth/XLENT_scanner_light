@@ -199,6 +199,11 @@
   "da": "BELØB",
   "en": "AMOUNT"
  },
+ "BRUKERNAVN": {
+  "sv": "ANVÄNDARNAMN",
+  "da": "BRUGERNAVN",
+  "en": "USERNAME"
+ },
  "Bare avkryssede funn sladdes i kopien. Avkrysningen gjelder bare denne kopien. «Ikke sensitivt» legger teksten i hvitelisten (gjelder fra neste analyse) og registrerer et feiltreff du kan sende til utviklerne under Innstillinger. Feiltreffet lagres uten selve teksten.": {
   "sv": "Bara ikryssade fynd maskeras i kopian. Kryssen gäller bara den här kopian. ”Inte känsligt” lägger texten i vitlistan (gäller från nästa analys) och registrerar en falsk träff som du kan skicka till utvecklarna under Inställningar. Den falska träffen sparas utan själva texten.",
   "da": "Kun afkrydsede fund maskeres i kopien. Afkrydsningen gælder kun denne kopi. ”Ikke følsomt” føjer teksten til hvidlisten (gælder fra næste analyse) og registrerer en falsk positiv, som du kan sende til udviklerne under Indstillinger. Den gemmes uden selve teksten.",
@@ -248,6 +253,11 @@
   "sv": "Använd texten med AI ...",
   "da": "Brug teksten med AI ...",
   "en": "Use the text with AI ..."
+ },
+ "Brukernavn": {
+  "sv": "Användarnamn",
+  "da": "Brugernavn",
+  "en": "Username"
  },
  "Brødtekst, linje {n}": {
   "sv": "Brödtext, rad {n}",
@@ -544,6 +554,11 @@
   "da": "FAGFORENING",
   "en": "TRADE UNION"
  },
+ "FILSTI": {
+  "sv": "SÖKVÄG",
+  "da": "FILSTI",
+  "en": "FILE PATH"
+ },
  "Fagforening": {
   "sv": "Fackförening",
   "da": "Fagforening",
@@ -738,6 +753,11 @@
   "sv": "Filnamnet finns flera gånger i ZIP-filen; bara den första har skannats.",
   "da": "Filnavnet findes flere gange i ZIP-filen; kun den første er scannet.",
   "en": "The file name occurs more than once in the ZIP file; only the first has been scanned."
+ },
+ "Filsti": {
+  "sv": "Sökväg",
+  "da": "Filsti",
+  "en": "File path"
  },
  "Filtypen {suffix} støttes ikke.": {
   "sv": "Filtypen {suffix} stöds inte.",
@@ -1063,6 +1083,11 @@
   "sv": "IP-adress",
   "da": "IP-adresse",
   "en": "IP address"
+ },
+ "IT-opplysninger (brukernavn, servernavn og filstier)": {
+  "sv": "IT-uppgifter (användarnamn, servernamn och sökvägar)",
+  "da": "IT-oplysninger (brugernavne, servernavne og filstier)",
+  "en": "IT details (user names, server names and file paths)"
  },
  "Ignorer i mappeskanning": {
   "sv": "Hoppa över vid mappskanning",
@@ -1639,6 +1664,11 @@
   "da": "Løn",
   "en": "Salary"
  },
+ "Lønn og personalsaker (advarsel, oppsigelse, lønn knyttet til person)": {
+  "sv": "Lön och personalärenden (varning, uppsägning, lön kopplad till person)",
+  "da": "Løn og personalesager (advarsel, opsigelse, løn knyttet til person)",
+  "en": "Pay and HR matters (warning, dismissal, pay tied to a person)"
+ },
  "Mangler et funn? Marker teksten i dokumentet under, og legg den i svartelisten.": {
   "sv": "Saknas ett fynd? Markera texten i dokumentet nedan och lägg den i svartlistan.",
   "da": "Mangler der et fund? Markér teksten i dokumentet nedenfor, og føj den til sortlisten.",
@@ -1929,6 +1959,11 @@
   "da": "PDF-filen",
   "en": "The PDF file"
  },
+ "PERSONALSAK": {
+  "sv": "PERSONALÄRENDE",
+  "da": "PERSONALESAG",
+  "en": "HR MATTER"
+ },
  "PERSONNUMMER": {
   "sv": "PERSONNUMMER",
   "da": "SVENSK PERSONNUMMER",
@@ -1948,6 +1983,11 @@
   "sv": "Person",
   "da": "Person",
   "en": "Person"
+ },
+ "Personalsak": {
+  "sv": "Personalärende",
+  "da": "Personalesag",
+  "en": "HR matter"
  },
  "Personnummer (SE)": {
   "sv": "Personnummer (SE)",
@@ -2094,6 +2134,11 @@
   "da": "SEKSUEL ORIENTERING",
   "en": "SEXUAL ORIENTATION"
  },
+ "SERVER": {
+  "sv": "SERVER",
+  "da": "SERVER",
+  "en": "SERVER"
+ },
  "SLADDET": {
   "sv": "MASKERAT",
   "da": "MASKERET",
@@ -2108,6 +2153,11 @@
   "sv": "VERSALER utan förnamn",
   "da": "STORE BOGSTAVER uden fornavn",
   "en": "CAPITALS without a first name"
+ },
+ "STRAFFESAK": {
+  "sv": "BROTTMÅL",
+  "da": "STRAFFESAG",
+  "en": "CRIMINAL MATTER"
  },
  "Samlet": {
   "sv": "Totalt",
@@ -2128,6 +2178,16 @@
   "sv": "Känsliga fynd – dela inte utan maskering",
   "da": "Følsomme fund – del ikke uden maskering",
   "en": "Sensitive findings – do not share without redacting"
+ },
+ "Server": {
+  "sv": "Server",
+  "da": "Server",
+  "en": "Server"
+ },
+ "Servernavn": {
+  "sv": "Servernamn",
+  "da": "Servernavn",
+  "en": "Server name"
  },
  "Sett inn": {
   "sv": "Infoga",
@@ -2499,6 +2559,21 @@
   "da": "Stien er ikke en mappe.",
   "en": "The path is not a folder."
  },
+ "Straffbare forhold (dom, siktelse, anmeldelse knyttet til person)": {
+  "sv": "Brottsliga förhållanden (dom, åtal, anmälan kopplad till person)",
+  "da": "Strafbare forhold (dom, sigtelse, anmeldelse knyttet til person)",
+  "en": "Criminal matters (conviction, charge, police report tied to a person)"
+ },
+ "Straffbart forhold": {
+  "sv": "Brottsligt förhållande",
+  "da": "Strafbart forhold",
+  "en": "Criminal matter"
+ },
+ "Straffesak": {
+  "sv": "Brottmål",
+  "da": "Straffesag",
+  "en": "Criminal case"
+ },
  "Står for": {
   "sv": "Står för",
   "da": "Står for",
@@ -2548,11 +2623,6 @@
   "sv": "TELEFON",
   "da": "TELEFON",
   "en": "PHONE"
- },
- "Ta bort krysset for funn som skal stå i kopien, for eksempel et navn som skal være med. Valget gjelder bare denne kopien og hver verdi overalt i dokumentet. «Ikke sensitivt» husker derimot teksten for alle dokumenter.": {
-  "sv": "Ta bort krysset för fynd som ska stå kvar i kopian, till exempel ett namn som ska vara med. Valet gäller bara den här kopian och varje värde överallt i dokumentet. ”Inte känsligt” kommer däremot ihåg texten för alla dokument.",
-  "da": "Fjern krydset for fund, der skal stå i kopien, for eksempel et navn, der skal være med. Valget gælder kun denne kopi og hver værdi overalt i dokumentet. ”Ikke følsomt” husker derimod teksten for alle dokumenter.",
-  "en": "Untick findings that should stay in the copy, for example a name that should remain. The choice applies to this copy only, and to each value everywhere in the document. “Not sensitive”, by contrast, remembers the text for all documents."
  },
  "Ta med funnverdier (ellers maskert)": {
   "sv": "Ta med fyndens värden (annars delvis dolda)",
@@ -2749,6 +2819,11 @@
   "da": "Tømt.",
   "en": "Cleared."
  },
+ "UTDANNING": {
+  "sv": "UTBILDNING",
+  "da": "UDDANNELSE",
+  "en": "EDUCATION"
+ },
  "Ukjent adresse.": {
   "sv": "Okänd adress.",
   "da": "Ukendt adresse.",
@@ -2788,6 +2863,16 @@
   "sv": "Osäker sökväg i ZIP-filen: {path}",
   "da": "Usikker sti i ZIP-filen: {path}",
   "en": "Unsafe path in the ZIP file: {path}"
+ },
+ "Utdanning": {
+  "sv": "Utbildning",
+  "da": "Uddannelse",
+  "en": "Education"
+ },
+ "Utdanning (studiested og grad knyttet til person, vises uten kryss)": {
+  "sv": "Utbildning (lärosäte och examen kopplade till person, visas utan bock)",
+  "da": "Uddannelse (uddannelsessted og grad knyttet til person, vises uden kryds)",
+  "en": "Education (place of study and degree tied to a person, shown unticked)"
  },
  "Utdelingsark": {
   "sv": "Åhörarkopior",
@@ -3059,6 +3144,11 @@
   "da": "bopæl: gadenavn uden husnummer",
   "en": "home: street name without a house number"
  },
+ "brukermappe i filsti": {
+  "sv": "användarmapp i sökväg",
+  "da": "brugermappe i filsti",
+  "en": "user folder in file path"
+ },
  "brukte for lang tid og ble stoppet": {
   "sv": "tog för lång tid och stoppades",
   "da": "tog for lang tid og blev stoppet",
@@ -3093,6 +3183,11 @@
   "sv": "diagnoskod (ICD-10)",
   "da": "diagnosekode (ICD-10)",
   "en": "diagnosis code (ICD-10)"
+ },
+ "domene\\bruker": {
+  "sv": "domän\\användare",
+  "da": "domæne\\bruger",
+  "en": "domain\\user"
  },
  "e-postadresse": {
   "sv": "e-postadress",
@@ -3153,6 +3248,11 @@
   "sv": "filen har fler än vad som ryms i listan, så resten har tagits bort",
   "da": "filen har flere, end listen har plads til, så resten er skåret fra",
   "en": "the file has more than the list can hold, so the rest has been cut"
+ },
+ "filsti": {
+  "sv": "sökväg",
+  "da": "filsti",
+  "en": "file path"
  },
  "firmaendelse": {
   "sv": "bolagsändelse",
@@ -3264,6 +3364,16 @@
   "da": "gyldigt kontrolciffer (mod 11)",
   "en": "valid check digit (mod 11)"
  },
+ "gyldig kontrollsiffer (mod 11), gruppert 4-4-3": {
+  "sv": "giltig kontrollsiffra (mod 11), grupperat 4-4-3",
+  "da": "gyldigt kontrolciffer (mod 11), grupperet 4-4-3",
+  "en": "valid check digit (mod 11), grouped 4-4-3"
+ },
+ "gyldig kontrollsiffer (mod 11), men uvanlig gruppering og ingen «konto» foran": {
+  "sv": "giltig kontrollsiffra (mod 11), men ovanlig gruppering och inget “konto” framför",
+  "da": "gyldigt kontrolciffer (mod 11), men usædvanlig gruppering og intet “konto” foran",
+  "en": "valid check digit (mod 11), but unusual grouping and no “account” in front"
+ },
  "helsefelt (kolonne «{header}»)": {
   "sv": "hälsofält (kolumn ”{header}”)",
   "da": "helbredsfelt (kolonne ”{header}”)",
@@ -3324,6 +3434,11 @@
   "da": "intern adresse",
   "en": "internal address"
  },
+ "intern vertsendelse": {
+  "sv": "intern värdändelse",
+  "da": "intern værtsendelse",
+  "en": "internal host suffix"
+ },
  "internasjonalt nummer med landkode": {
   "sv": "internationellt nummer med landskod",
   "da": "internationalt nummer med landekode",
@@ -3363,6 +3478,11 @@
   "sv": "länk med åtkomstnyckel i adressen",
   "da": "link med adgangsnøgle i adressen",
   "en": "link with an access key in the address"
+ },
+ "lønn knyttet til person": {
+  "sv": "lön kopplad till person",
+  "da": "løn knyttet til person",
+  "en": "pay tied to a person"
  },
  "markering i brødtekst": {
   "sv": "märkning i brödtext",
@@ -3449,6 +3569,11 @@
   "da": "overskrift",
   "en": "heading"
  },
+ "personalsak knyttet til person": {
+  "sv": "personalärende kopplat till person",
+  "da": "personalesag knyttet til person",
+  "en": "HR matter tied to a person"
+ },
  "personnummer, gyldig Luhn": {
   "sv": "personnummer, giltigt enligt Luhn",
   "da": "personnummer, gyldigt Luhn",
@@ -3529,6 +3654,11 @@
   "da": "seksuel orientering knyttet til person",
   "en": "sexual orientation linked to a person"
  },
+ "server i nettverkssti": {
+  "sv": "server i nätverkssökväg",
+  "da": "server i netværkssti",
+  "en": "server in network path"
+ },
  "sideinnhold eller metadata": {
   "sv": "sidinnehåll eller metadata",
   "da": "sideindhold eller metadata",
@@ -3579,6 +3709,11 @@
   "da": "stednavn",
   "en": "place name"
  },
+ "straffbart forhold knyttet til person": {
+  "sv": "brottsligt förhållande kopplat till person",
+  "da": "strafbart forhold knyttet til person",
+  "en": "criminal matter tied to a person"
+ },
  "står i kundelisten": {
   "sv": "finns i kundlistan",
   "da": "står på kundelisten",
@@ -3624,6 +3759,11 @@
   "da": "ukendt led",
   "en": "unknown part"
  },
+ "utdanning knyttet til person": {
+  "sv": "utbildning kopplad till person",
+  "da": "uddannelse knyttet til person",
+  "en": "education tied to a person"
+ },
  "uten navn": {
   "sv": "utan namn",
   "da": "uden navn",
@@ -3658,6 +3798,16 @@
   "sv": "välj fil",
   "da": "vælg fil",
   "en": "choose a file"
+ },
+ "verdi etter «brukernavn/user»": {
+  "sv": "värde efter “användarnamn/user”",
+  "da": "værdi efter “brugernavn/user”",
+  "en": "value after “username/user”"
+ },
+ "verdi etter «server/host»": {
+  "sv": "värde efter “server/host”",
+  "da": "værdi efter “server/host”",
+  "en": "value after “server/host”"
  },
  "visningsnavn i e-posthode": {
   "sv": "visningsnamn i e-posthuvud",

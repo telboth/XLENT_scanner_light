@@ -9,6 +9,7 @@ from urllib.parse import quote
 import pytest
 
 from xlent_scanner_light import testpage
+from xlent_scanner_light.business import SHOW_ONLY
 from xlent_scanner_light.extract import extract, extract_text
 from xlent_scanner_light.pseudonym import CODE_RE, LABELS, Mapping, document_text
 from xlent_scanner_light.scan import find_all
@@ -175,7 +176,7 @@ def test_documents_round_trip(path):
     m, text = Mapping(), document_text(doc)
     r = m.pseudonymize(text, find_all(doc))
     for f in find_all(doc):
-        if f.category not in {"company", "confidential"} and f.category != "person_name":
+        if f.category not in {"company", "confidential", *SHOW_ONLY} and f.category != "person_name":
             assert f.text not in r.text, f.category
     back = m.restore(r.text)
     assert back.unknown == [] and back.unused == []

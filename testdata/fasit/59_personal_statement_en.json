@@ -1,0 +1,68 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/59_personal_statement_en.pdf",
+  "format": "pdf",
+  "language": "en",
+  "split": "tune",
+  "complete": [
+    "education",
+    "criminal",
+    "personnel",
+    "username",
+    "server_name",
+    "file_path",
+    "bank_account_no"
+  ],
+  "description": "Engelsk PDF med utdanning og konto, og litteraturliste og tilknytning som skal være rene.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Daniel Shaw",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "education",
+      "text": "University of Leeds",
+      "count": 1,
+      "required": true,
+      "note": "«I studied economics at the University of Leeds»"
+    },
+    {
+      "category": "education",
+      "text": "master's degree",
+      "count": 1,
+      "required": false,
+      "note": "Står på neste linje i PDF-en"
+    },
+    {
+      "category": "bank_account_no",
+      "text": "9710 0488 233",
+      "count": 1,
+      "required": true,
+      "note": "4-4-3 med mellomrom; «account» står på samme linje"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "PhD thesis",
+      "must_not_be": "education",
+      "reason": "Litteraturliste"
+    },
+    {
+      "text": "Department of Economics",
+      "must_not_be": "education",
+      "reason": "Tilknytning"
+    },
+    {
+      "text": "2024 1500 250",
+      "must_not_be": "bank_account_no",
+      "reason": "Tabellrad"
+    },
+    {
+      "text": "2025 1800 300",
+      "must_not_be": "bank_account_no",
+      "reason": "Tabellrad"
+    }
+  ]
+}

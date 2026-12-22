@@ -55,6 +55,12 @@ LABELS = {
     "margin": "Sats",
     "url": "Lenke",
     "ip_address": "IP-adresse",
+    "education": "Utdanning",
+    "criminal": "Straffesak",
+    "personnel": "Personalsak",
+    "username": "Brukernavn",
+    "server_name": "Server",
+    "file_path": "Filsti",
 }
 # Slik kan AI-tjenesten ha oversatt eller omskrevet kodeordet (svensk, dansk, engelsk).
 _ALIASES = {
@@ -79,6 +85,12 @@ _ALIASES = {
     "Sats": ("rate",),
     "Lenke": ("link", "länk"),
     "IP-adresse": ("ip address", "ip-address", "ip-adress"),
+    "Utdanning": ("education", "utbildning", "uddannelse"),
+    "Straffesak": ("criminal case", "criminal record", "brottmål", "straffesag"),
+    "Personalsak": ("hr case", "personnel matter", "personalärende", "personalesag"),
+    "Brukernavn": ("username", "user name", "användarnamn", "brugernavn"),
+    "Server": ("servernavn", "servername", "host"),
+    "Filsti": ("file path", "filepath", "sökväg", "filsökväg"),
     OTHER: ("value", "värde", "værdi"),
 }
 _WORDS = {label.casefold(): label for label in {*LABELS.values(), OTHER}}

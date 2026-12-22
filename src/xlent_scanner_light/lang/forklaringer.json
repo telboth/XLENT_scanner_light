@@ -1,4 +1,9 @@
 {
+ "Advarsel, oppsigelse, avskjed eller annen personalsak knyttet til en person. «Advarsel:» på et skilt og oppsigelse av en avtale gir ikke funn.": {
+  "sv": "Varning, uppsägning, avsked eller annat personalärende kopplat till en person. “Varning:” på en skylt och uppsägning av ett avtal ger inga träffar.",
+  "da": "Advarsel, opsigelse, afskedigelse eller anden personalesag knyttet til en person. “Advarsel:” på et skilt og opsigelse af en aftale giver ingen fund.",
+  "en": "A warning, dismissal or other HR matter tied to a person. “Warning:” on a sign and termination of a contract give no findings."
+ },
  "Bruk den for filer det er bortkastet å skanne, som arkiver og maler. Filer som hoppes over, er ikke kontrollert. De står i listen over hoppede filer etter skanningen.": {
   "sv": "Använd den för filer som inte är värda att skanna, som arkiv och mallar. Filer som hoppas över har inte kontrollerats. De visas i listan över överhoppade filer efter skanningen.",
   "da": "Brug den til filer, det er spild at scanne, som arkiver og skabeloner. Filer, der springes over, er ikke kontrolleret. De vises på listen over oversprungne filer efter scanningen.",
@@ -29,6 +34,11 @@
   "da": "Brug den, når programmet bliver ved med at tage fejl af det samme, f.eks. et produktnavn, der ligner et personnavn. Teksten skal være lig med hele fundet. Den slår også ægte fund med samme tekst fra.",
   "en": "Use it when the program keeps getting the same thing wrong, such as a product name that looks like a person's name. The text must match the whole finding. It also turns off genuine findings with the same text."
  },
+ "Brukernavn fra logger og feilmeldinger, for eksempel etter «user=» eller i C:\\Users\\navn. Brukernavn peker ofte rett på en person.": {
+  "sv": "Användarnamn från loggar och felmeddelanden, till exempel efter “user=” eller i C:\\Users\\namn. Användarnamn pekar ofta direkt på en person.",
+  "da": "Brugernavne fra logfiler og fejlmeddelelser, for eksempel efter “user=” eller i C:\\Users\\navn. Brugernavne peger ofte direkte på en person.",
+  "en": "User names from logs and error messages, for example after “user=” or in C:\\Users\\name. A user name often points straight to a person."
+ },
  "Bytter funnene ut med koder som «Person 1» i stedet for å fjerne dem. Passer når du vil ha hjelp av AI med teksten og få de ekte navnene tilbake i svaret.": {
   "sv": "Byter ut fynden mot koder som ”Person 1” i stället för att ta bort dem. Passar när du vill ha hjälp av AI med texten och få tillbaka de riktiga namnen i svaret.",
   "da": "Skifter fundene ud med koder som ”Person 1” i stedet for at fjerne dem. Passer, når du vil have hjælp af AI med teksten og få de rigtige navne tilbage i svaret.",
@@ -54,6 +64,11 @@
   "da": "Dokumentet er mærket som fortroligt eller internt. Mærket maskeres ikke, for det er indholdet, der er problemet. Tjek, om det overhovedet må deles.",
   "en": "The document is marked as confidential or internal. The marking is not redacted, because the content is the problem. Check whether it may be shared at all."
  },
+ "Dom, siktelse, anmeldelse eller arrestasjon knyttet til en person. Personvernreglene har egne, strenge regler for dette. Ord som «dom» og «anmeldelse» alene gir ikke funn.": {
+  "sv": "Dom, åtal, polisanmälan eller gripande kopplat till en person. Dataskyddsreglerna har egna, strikta regler för detta. Ord som “dom” och “anmälan” ensamma ger inga träffar.",
+  "da": "Dom, sigtelse, anmeldelse eller anholdelse knyttet til en person. Databeskyttelsesreglerne har egne, strenge regler for dette. Ord som “dom” og “anmeldelse” alene giver ingen fund.",
+  "en": "A conviction, charge, police report or arrest tied to a person. Data protection law has its own strict rules for this. Words like “conviction” or “sentence” alone give no findings."
+ },
  "E-postadresser peker ofte rett på en person og arbeidsgiveren.": {
   "sv": "E-postadresser pekar ofta direkt på en person och dess arbetsgivare.",
   "da": "E-mailadresser peger ofte direkte på en person og arbejdsgiveren.",
@@ -68,6 +83,11 @@
   "sv": "Ett datum som är märkt som födelsedatum. Tillsammans med namn pekar det ofta ut en enda person. Andra datum ger inte fynd.",
   "da": "En dato, der er mærket som fødselsdato. Sammen med navn udpeger den ofte én person. Andre datoer giver ikke fund.",
   "en": "A date labelled as a date of birth. Together with a name it often identifies one person. Other dates are not reported."
+ },
+ "En filsti. Mappe- og filnavn kan røpe mye, men er sjelden sensitive alene. Vises, men er ikke krysset av fra start. Står det et brukernavn i stien, vises det som eget funn.": {
+  "sv": "En sökväg. Mapp- och filnamn kan avslöja mycket men är sällan känsliga i sig. Visas men är inte förbockad från start. Står ett användarnamn i sökvägen visas det som en egen träff.",
+  "da": "En filsti. Mappe- og filnavne kan afsløre meget, men er sjældent følsomme alene. Vises, men er ikke krydset af fra start. Står der et brugernavn i stien, vises det som et selvstændigt fund.",
+  "en": "A file path. Folder and file names can reveal a lot but are rarely sensitive on their own. Shown, but not ticked from the start. A user name in the path is shown as a finding of its own."
  },
  "Et beløp knyttet til et prosjekt eller budsjett. Vurder om tallet røper noe som ikke er offentlig.": {
   "sv": "Ett belopp kopplat till ett projekt eller en budget. Bedöm om siffran avslöjar något som inte är offentligt.",
@@ -99,10 +119,25 @@
   "da": "Filerne pakkes midlertidigt ud på denne computer, mens de scannes, og slettes ved næste scanning, eller når programmet lukkes.",
   "en": "The files are unpacked temporarily on this computer while they are scanned, and deleted at the next scan or when the program is closed."
  },
+ "Finner advarsler, oppsigelser og lønn knyttet til en person, som «Kari tjener 720 000». Lønnsstatistikk og stillingsannonser gir ikke funn.": {
+  "sv": "Hittar varningar, uppsägningar och lön kopplade till en person, som “Kari tjänar 45 000”. Lönestatistik och platsannonser ger inga träffar.",
+  "da": "Finder advarsler, opsigelser og løn knyttet til en person, som “Kari tjener 45.000”. Lønstatistik og stillingsopslag giver ingen fund.",
+  "en": "Finds warnings, dismissals and pay tied to a person, such as “Kari earns 72,000”. Pay statistics and job adverts give no findings."
+ },
  "Finner bare datoer som er merket som fødselsdato, og gir derfor få falske treff.": {
   "sv": "Hittar bara datum som är märkta som födelsedatum och ger därför få falska träffar.",
   "da": "Finder kun datoer, der er mærket som fødselsdato, og giver derfor få falske positiver.",
   "en": "Only finds dates labelled as a date of birth, and so gives few false positives."
+ },
+ "Finner brukernavn, interne servernavn og filstier i logger og feilmeldinger. Brukernavn er krysset av fra start; servernavn og filstier vises bare. IP-adresser styres av «Nettadresser og IP-adresser».": {
+  "sv": "Hittar användarnamn, interna servernamn och sökvägar i loggar och felmeddelanden. Användarnamn är förbockade från start; servernamn och sökvägar visas bara. IP-adresser styrs av “Webbadresser och IP-adresser”.",
+  "da": "Finder brugernavne, interne servernavne og filstier i logfiler og fejlmeddelelser. Brugernavne er krydset af fra start; servernavne og filstier vises kun. IP-adresser styres af “Webadresser og IP-adresser”.",
+  "en": "Finds user names, internal server names and file paths in logs and error messages. User names are ticked from the start; server names and file paths are only shown. IP addresses are controlled by “Web addresses and IP addresses”."
+ },
+ "Finner dommer, siktelser og anmeldelser bare når de er knyttet til en person. Nyheter om rettssaker gir ikke funn. La den stå på.": {
+  "sv": "Hittar domar, åtal och anmälningar bara när de är kopplade till en person. Nyheter om rättegångar ger inga träffar. Låt den vara på.",
+  "da": "Finder domme, sigtelser og anmeldelser kun når de er knyttet til en person. Nyheder om retssager giver ingen fund. Lad den være slået til.",
+  "en": "Finds convictions, charges and police reports only when tied to a person. News about court cases gives no findings. Leave it on."
  },
  "Finner helseord bare når de er knyttet til en person. Fagtekst om helse skal normalt ikke gi funn, så den kan som regel stå på.": {
   "sv": "Hittar hälsoord bara när de är kopplade till en person. Facktext om hälsa ska normalt inte ge fynd, så den kan oftast vara på.",
@@ -118,6 +153,11 @@
   "sv": "Hittar priser, budgetar, marginaler och löner. Stäng av för dokument där siffrorna är offentliga, till exempel årsredovisningar.",
   "da": "Finder priser, budgetter, marginer og løn. Slå fra for dokumenter, hvor tallene er offentlige, for eksempel årsrapporter.",
   "en": "Finds prices, budgets, margins and salaries. Turn off for documents where the figures are public, such as annual reports."
+ },
+ "Finner studiested og grad knyttet til en person. Funnene vises, men er ikke krysset av, så du velger selv om de skal sladdes.": {
+  "sv": "Hittar lärosäte och examen kopplade till en person. Träffarna visas men är inte förbockade, så du väljer själv om de ska maskeras.",
+  "da": "Finder uddannelsessted og grad knyttet til en person. Fundene vises, men er ikke krydset af, så du vælger selv, om de skal maskeres.",
+  "en": "Finds place of study and degree tied to a person. The findings are shown but not ticked, so you decide whether to redact them."
  },
  "Fødselsnummer, kontonummer, passord, helseopplysninger eller lignende. Del ikke dokumentet slik det er.": {
   "sv": "Personnummer, kontonummer, lösenord, hälsouppgifter eller liknande. Dela inte dokumentet som det är.",
@@ -214,6 +254,11 @@
   "da": "Navn med selskabsform, som A/S eller Ltd. Firmanavne er som regel offentlige, så de vises uden at hæve risikoen.",
   "en": "Name with a company suffix, such as AS or Ltd. Company names are usually public, so they are shown without raising the risk."
  },
+ "Navn på en intern server. Røper hvordan systemene er satt opp, men er sjelden personopplysninger. Vises, men er ikke krysset av fra start.": {
+  "sv": "Namn på en intern server. Avslöjar hur systemen är uppsatta men är sällan personuppgifter. Visas men är inte förbockad från start.",
+  "da": "Navn på en intern server. Afslører, hvordan systemerne er sat op, men er sjældent personoplysninger. Vises, men er ikke krydset af fra start.",
+  "en": "The name of an internal server. Reveals how the systems are set up but is rarely personal data. Shown, but not ticked from the start."
+ },
  "Navn på en person. Programmet vurderer ordlister og ordene rundt, så uvanlige navn kan glippe og vanlige ord kan bli tatt med.": {
   "sv": "Namn på en person. Programmet väger in ordlistor och orden runt omkring, så ovanliga namn kan missas och vanliga ord kan komma med.",
   "da": "Navn på en person. Programmet vurderer ordlister og ordene omkring, så usædvanlige navne kan blive overset, og almindelige ord kan komme med.",
@@ -234,10 +279,10 @@
   "da": "Nordiske numre og udenlandske med landekode. Numre fra andre lande uden landekode kan tilføjes som eget mønster.",
   "en": "Nordic numbers, and foreign ones with a country code. Numbers from other countries without a country code can be added as a custom pattern."
  },
- "Norsk kontonummer. Elleve siffer med gyldig kontrollsiffer kan i sjeldne tilfeller være et annet nummer.": {
-  "sv": "Norskt kontonummer. Elva siffror med giltig kontrollsiffra kan i sällsynta fall vara ett annat nummer.",
-  "da": "Norsk kontonummer. Elleve cifre med gyldigt kontrolciffer kan i sjældne tilfælde være et andet nummer.",
-  "en": "Norwegian account number. Eleven digits with a valid check digit can in rare cases be some other number."
+ "Norsk kontonummer, også skrevet 1234.5678.903. Elleve siffer med gyldig kontrollsiffer kan i sjeldne tilfeller være et annet nummer, og uten «konto» foran blir en uvanlig gruppering bare «mulig».": {
+  "sv": "Norskt kontonummer, även skrivet 1234.5678.903. Elva siffror med giltig kontrollsiffra kan i sällsynta fall vara ett annat nummer, och utan “konto” framför blir en ovanlig gruppering bara “möjlig”.",
+  "da": "Norsk kontonummer, også skrevet 1234.5678.903. Elleve cifre med gyldigt kontrolciffer kan i sjældne tilfælde være et andet nummer, og uden “konto” foran bliver en usædvanlig gruppering kun “mulig”.",
+  "en": "Norwegian account number, also written 1234.5678.903. Eleven digits with a valid check digit can occasionally be another number, and without “account” in front an unusual grouping is only “possible”."
  },
  "Norsk organisasjonsnummer. Det er offentlig, men røper hvilken virksomhet dokumentet gjelder.": {
   "sv": "Norskt organisationsnummer. Det är offentligt men avslöjar vilken verksamhet dokumentet gäller.",
@@ -309,6 +354,11 @@
   "da": "Slå til, når det er hemmeligt, hvem I arbejder med. Kunder på kundelisten og ord på sortlisten maskeres uanset hvad.",
   "en": "Turn on when it is secret who you work with. Clients in the client list and words on the blocklist are redacted regardless."
  },
+ "Studiested eller grad knyttet til en person, som «studerte ved Universitetet i Bergen» eller «har en mastergrad». Kan gjøre det lettere å se hvem det gjelder. Vises, men er ikke krysset av fra start.": {
+  "sv": "Lärosäte eller examen kopplade till en person, som “studerade vid Lunds universitet” eller “har en masterexamen”. Kan göra det lättare att se vem det gäller. Visas men är inte förbockad från start.",
+  "da": "Uddannelsessted eller grad knyttet til en person, som “læste jura på Københavns Universitet” eller “har en kandidatgrad”. Kan gøre det lettere at se, hvem det drejer sig om. Vises, men er ikke krydset af fra start.",
+  "en": "Place of study or degree tied to a person, such as “studied at the University of Leeds” or “has a master's degree”. Can make it easier to tell who it is about. Shown, but not ticked from the start."
+ },
  "Står i kundelisten din. Fjern navnet der hvis det ikke lenger skal gi funn.": {
   "sv": "Finns i din kundlista. Ta bort namnet där om det inte längre ska ge fynd.",
   "da": "Står på din kundeliste. Fjern navnet der, hvis det ikke længere skal give fund.",
@@ -328,6 +378,11 @@
   "sv": "Känsliga personuppgifter (GDPR art. 9): etnicitet, religion, politisk åsikt, fackförening och sexuell läggning. Kräver särskilt stöd och bör nästan aldrig delas med AI. Ger bara fynd när de är kopplade till en person eller står i fält som ”Religion:”, inte som ämne.",
   "da": "Følsomme personoplysninger (GDPR art. 9): etnicitet, religion, politik, fagforening og seksuel orientering. Kræver særligt grundlag og bør næsten aldrig deles med AI. Giver kun fund knyttet til en person eller i felter som ”Religion:”, ikke som emne.",
   "en": "Special category data (GDPR art. 9): ethnicity, religion, politics, trade union and sexual orientation. Needs a specific legal basis and should almost never be shared with AI. Only reported when linked to a person or in fields such as “Religion:”, not as a topic."
+ },
+ "Ta bort krysset for funn som skal stå i kopien, for eksempel et navn som skal være med. Valget gjelder bare denne kopien og hver verdi overalt i dokumentet. «Ikke sensitivt» husker derimot teksten for alle dokumenter.": {
+  "sv": "Ta bort krysset för fynd som ska stå kvar i kopian, till exempel ett namn som ska vara med. Valet gäller bara den här kopian och varje värde överallt i dokumentet. ”Inte känsligt” kommer däremot ihåg texten för alla dokument.",
+  "da": "Fjern krydset for fund, der skal stå i kopien, for eksempel et navn, der skal være med. Valget gælder kun denne kopi og hver værdi overalt i dokumentet. ”Ikke følsomt” husker derimod teksten for alle dokumenter.",
+  "en": "Untick findings that should stay in the copy, for example a name that should remain. The choice applies to this copy only, and to each value everywhere in the document. “Not sensitive”, by contrast, remembers the text for all documents."
  },
  "Ta med både tekst som skal gi treff, og vanlige tall og ord som ikke skal det. Da ser du om mønsteret er for vidt før det gir falske treff i dokumentene dine.": {
   "sv": "Ta med både text som ska ge träff och vanliga siffror och ord som inte ska det. Då ser du om mönstret är för brett innan det ger falska träffar i dina dokument.",

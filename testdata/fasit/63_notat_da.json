@@ -1,0 +1,78 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/63_notat_da.docx",
+  "format": "docx",
+  "language": "da",
+  "split": "tune",
+  "complete": [
+    "education",
+    "criminal",
+    "personnel",
+    "username",
+    "server_name",
+    "file_path",
+    "bank_account_no"
+  ],
+  "description": "Dansk notat med utdanning, siktelse og oppsigelse, og vanlige feller.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Mette Lund",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "education",
+      "text": "Københavns Universitet",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "education",
+      "text": "cand.merc.",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "education",
+      "text": "CBS",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "criminal",
+      "text": "sigtet for dokumentfalsk",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "personnel",
+      "text": "opsagt",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "personnel",
+      "text": "advarsel",
+      "count": 1,
+      "required": false
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Aarhus Universitet",
+      "must_not_be": "education",
+      "reason": "Partner"
+    },
+    {
+      "text": "Advarsel: maskinen",
+      "must_not_be": "personnel",
+      "reason": "Skilt"
+    },
+    {
+      "text": "Opsigelse af kontrakten",
+      "must_not_be": "personnel",
+      "reason": "Kontrakt"
+    }
+  ]
+}

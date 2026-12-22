@@ -1,0 +1,90 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/66_saksnotat_holdout_nb.pdf",
+  "format": "pdf",
+  "language": "nb",
+  "split": "holdout",
+  "complete": [
+    "education",
+    "criminal",
+    "personnel",
+    "username",
+    "server_name",
+    "file_path",
+    "bank_account_no"
+  ],
+  "description": "Holdout: norsk saksnotat i PDF med alle nye typer.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Per Strand",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "criminal",
+      "text": "siktet for innbrudd",
+      "count": 1,
+      "required": true,
+      "known_gap": "«Per» alene gjenkjennes ikke som navn, og setningen har ikke pronomen. Funnet i holdout-målingen 22.12; ikke justert."
+    },
+    {
+      "category": "criminal",
+      "text": "betinget dom",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "personnel",
+      "text": "sagt opp",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "personnel",
+      "text": "advarsel",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "education",
+      "text": "sivilingeniør",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "education",
+      "text": "NTNU",
+      "count": 2,
+      "required": false
+    },
+    {
+      "category": "bank_account_no",
+      "text": "3208 5519 068",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Dommen i lagmannsretten",
+      "must_not_be": "criminal",
+      "reason": "Nyhet"
+    },
+    {
+      "text": "Oppsigelse av leieavtalen",
+      "must_not_be": "personnel",
+      "reason": "Kontrakt"
+    },
+    {
+      "text": "Universitetet i Oslo",
+      "must_not_be": "education",
+      "reason": "Kurs"
+    },
+    {
+      "text": "1822 9044 377",
+      "must_not_be": "bank_account_no",
+      "reason": "Artikkelnummer"
+    }
+  ]
+}

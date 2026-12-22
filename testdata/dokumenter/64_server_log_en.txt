@@ -1,0 +1,10 @@
+2026-03-02 08:14:11 INFO  Login ok user=jhansen from 10.20.4.17
+2026-03-02 08:14:12 WARN  Share \\filesrv02\hr\lonn is slow (server filesrv02.corp.local)
+2026-03-02 08:15:40 ERROR Could not open C:\Users\kari.nordmann\Documents\budsjett.xlsx
+2026-03-02 08:16:02 INFO  Service account CORP\svc_backup started backup job
+2026-03-02 08:16:05 INFO  Loaded config from C:\Program Files\Redaction Scanner\config.json
+2026-03-02 08:16:07 DEBUG Listening on 127.0.0.1:8080, netmask 255.255.255.0
+2026-03-02 08:16:09 INFO  Client version 4.2.10.1 connected
+2026-03-02 08:16:11 INFO  Docs example uses 192.0.2.10 (documentation range)
+2026-03-02 08:16:12 INFO  Username: <your username>
+2026-03-02 08:16:13 INFO  Update check https://downloads.example.com/latest

@@ -24,7 +24,7 @@ FINDINGS = {
     "fodselsnummer_no": "Identifiserer én person entydig. «Mulig» betyr at formen stemmer, men ikke kontrollsifrene. Det kan være en skrivefeil.",
     "personnummer_se": "Identifiserer én person entydig. Kontrollsifferet er sjekket.",
     "cpr_dk": "Identifiserer én person entydig. Nyere CPR-numre har ikke alltid et gyldig kontrollsiffer, og blir da «mulig».",
-    "bank_account_no": "Norsk kontonummer. Elleve siffer med gyldig kontrollsiffer kan i sjeldne tilfeller være et annet nummer.",
+    "bank_account_no": "Norsk kontonummer, også skrevet 1234.5678.903. Elleve siffer med gyldig kontrollsiffer kan i sjeldne tilfeller være et annet nummer, og uten «konto» foran blir en uvanlig gruppering bare «mulig».",
     "iban": "Internasjonalt kontonummer. Kontrollsifrene er sjekket.",
     "credit_card": "Kortnummer der kortserien og kontrollsifferet stemmer. Skal aldri deles.",
     "secret": "Passord, nøkler og andre tilgangskoder. Er en ekte nøkkel allerede delt, må den byttes ut. Sladding hjelper ikke da.",
@@ -50,6 +50,12 @@ FINDINGS = {
     "salary": "Lønn. Er den knyttet til en person, er det en personopplysning.",
     "url": "Lenker kan røpe interne systemer, og noen gir direkte tilgang til et dokument. Slike lenker er «sikre» funn.",
     "ip_address": "En adresse i et datanettverk. Interne adresser sier noe om hvordan systemene er satt opp.",
+    "education": "Studiested eller grad knyttet til en person, som «studerte ved Universitetet i Bergen» eller «har en mastergrad». Kan gjøre det lettere å se hvem det gjelder. Vises, men er ikke krysset av fra start.",
+    "criminal": "Dom, siktelse, anmeldelse eller arrestasjon knyttet til en person. Personvernreglene har egne, strenge regler for dette. Ord som «dom» og «anmeldelse» alene gir ikke funn.",
+    "personnel": "Advarsel, oppsigelse, avskjed eller annen personalsak knyttet til en person. «Advarsel:» på et skilt og oppsigelse av en avtale gir ikke funn.",
+    "username": "Brukernavn fra logger og feilmeldinger, for eksempel etter «user=» eller i C:\\Users\\navn. Brukernavn peker ofte rett på en person.",
+    "server_name": "Navn på en intern server. Røper hvordan systemene er satt opp, men er sjelden personopplysninger. Vises, men er ikke krysset av fra start.",
+    "file_path": "En filsti. Mappe- og filnavn kan røpe mye, men er sjelden sensitive alene. Vises, men er ikke krysset av fra start. Står det et brukernavn i stien, vises det som eget funn.",
     "custom": "Treff på et av dine egne mønstre. Du endrer dem under Innstillinger.",
 }
 
@@ -61,6 +67,10 @@ GROUPS = {
     "medical": "Finner helseord bare når de er knyttet til en person. Fagtekst om helse skal normalt ikke gi funn, så den kan som regel stå på.",
     "birth_date": "Finner bare datoer som er merket som fødselsdato, og gir derfor få falske treff.",
     "special": "Særlige personopplysninger (GDPR art. 9): etnisitet, religion, politisk syn, fagforening og legning. Krever særskilt grunnlag og bør nesten aldri deles med AI. Gir bare funn knyttet til en person eller i felt som «Religion:», ikke som tema.",
+    "criminal": "Finner dommer, siktelser og anmeldelser bare når de er knyttet til en person. Nyheter om rettssaker gir ikke funn. La den stå på.",
+    "hr": "Finner advarsler, oppsigelser og lønn knyttet til en person, som «Kari tjener 720 000». Lønnsstatistikk og stillingsannonser gir ikke funn.",
+    "education": "Finner studiested og grad knyttet til en person. Funnene vises, men er ikke krysset av, så du velger selv om de skal sladdes.",
+    "it": "Finner brukernavn, interne servernavn og filstier i logger og feilmeldinger. Brukernavn er krysset av fra start; servernavn og filstier vises bare. IP-adresser styres av «Nettadresser og IP-adresser».",
     "financial": "Finner priser, budsjetter, marginer og lønn. Slå av for dokumenter der tallene er offentlige, for eksempel årsrapporter.",
     "url": "Slå av hvis dokumentene har mange vanlige nettlenker, for eksempel kildelister.",
 }

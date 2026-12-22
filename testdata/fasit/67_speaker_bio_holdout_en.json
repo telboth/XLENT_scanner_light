@@ -1,0 +1,82 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/67_speaker_bio_holdout_en.docx",
+  "format": "docx",
+  "language": "en",
+  "split": "holdout",
+  "complete": [
+    "criminal",
+    "personnel",
+    "server_name",
+    "file_path",
+    "bank_account_no"
+  ],
+  "description": "Holdout: engelsk foredragsholderbiografi.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Anna Grey",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "education",
+      "text": "PhD",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "education",
+      "text": "Imperial College London",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "education",
+      "text": "University of Edinburgh",
+      "count": 2,
+      "required": false
+    },
+    {
+      "category": "criminal",
+      "text": "arrested for shoplifting",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "personnel",
+      "text": "fired",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "username",
+      "text": "agrey",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "server_name",
+      "text": "lab-ws07.research.internal",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "hosts the conference",
+      "must_not_be": "education",
+      "reason": "Arrangør"
+    },
+    {
+      "text": "Termination of employment contracts",
+      "must_not_be": "personnel",
+      "reason": "Tema"
+    },
+    {
+      "text": "written warning if",
+      "must_not_be": "personnel",
+      "reason": "Regel, ikke person"
+    }
+  ]
+}

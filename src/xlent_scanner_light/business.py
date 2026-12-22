@@ -34,6 +34,8 @@ CATEGORIES = {
 NOT_REDACTED = {"confidential"}
 # Funn som bare sladdes når brukeren har valgt det i innstillingene.
 REDACT_ON_REQUEST = {"company"}
+# Funn som bare vises: brukeren kan krysse av for å sladde dem, men de er ikke avkrysset fra start.
+SHOW_ONLY = {"education", "server_name", "file_path"}
 
 # Grense per egendefinert mønster, som vern mot mønstre som treffer nesten alt.
 MAX_CUSTOM_MATCHES = 200
@@ -259,6 +261,7 @@ _SHARE_FRAGMENT_RE = re.compile(
 )
 _SHARE_REASON = msg("delingslenke (kan gi tilgang til alle som har lenken)")
 _IPV4_RE = re.compile(r"(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.]|\.\d)")
+_DOC_NETS = tuple(ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24"))
 _VERSION_BEFORE = re.compile(r"(?:versjon|version|release|build|v)\s*[:=]?\s*$", re.IGNORECASE)
 
 
@@ -300,6 +303,9 @@ def _url_hits(doc: Document) -> list[Hit]:
                 continue
             ip = ipaddress.ip_address(m.group(0))
             if ip.is_unspecified or ip.is_loopback or str(ip) == "255.255.255.255":
+                continue
+            # Nettmasker (255.255.255.0) og adresser som er satt av til dokumentasjon og eksempler.
+            if str(ip).startswith("255.") or any(ip in n for n in _DOC_NETS):
                 continue
             level = "sure" if ip.is_private else "possible"
             reason = msg("privat (intern) IP-adresse") if ip.is_private else msg("IP-adresse")

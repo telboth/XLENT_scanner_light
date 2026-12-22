@@ -86,6 +86,27 @@ _HEALTH_WORDS = [
     "sertralin", "sertraline", "escitalopram", "cipralex", "fluoksetin", "fluoxetine", "prozac", "zoloft",
     "metformin", "levaxin", "levothyroxine", "ritalin", "metylfenidat", "methylphenidate", "concerta",
     "imovane", "zopiklon", "sobril", "vival", "valium", "diazepam", "malarone", "lyrica", "pregabalin",
+    # Flere vanlige legemidler i Norden og på engelsk. Ord som også er vanlige navn eller ord
+    # («Yasmin», «lithium», «PrEP»/«prep», «Treo») er utelatt med vilje.
+    "paralgin", "paralgin forte", "pinex", "pinex forte", "alvedon", "ipren", "panodil", "pamol", "ibumetin",
+    "tylenol", "advil", "nurofen", "aspirin", "albyl", "albyl-e", "magnyl", "globoid", "acetylsalisylsyre",
+    "penicillin", "penicillinkur", "antibiotikakur", "antibiotikum", "kåvepenin", "apocillin", "amoxicillin",
+    "flagyl", "doksysyklin", "doxycyklin", "doxycycline", "ciproxin", "selexid", "lariam", "mefloquine",
+    "citalopram", "venlafaxin", "venlafaxine", "efexor", "mirtazapin", "mirtazapine", "remeron", "wellbutrin",
+    "bupropion", "abilify", "zyprexa", "olanzapin", "olanzapine", "seroquel", "quetiapin", "quetiapine",
+    "risperdal", "lamictal", "lamotrigin", "lamotrigine", "keppra", "orfiril", "tegretol", "elvanse",
+    "strattera", "medikinet", "circadin", "stilnoct", "zolpidem", "oxazepam", "xanax", "alprazolam", "rivotril",
+    "klonazepam", "clonazepam", "atarax", "oxycontin", "oksykodon", "oxykodon", "oxycodone", "metadon",
+    "methadone", "subutex", "suboxone", "buprenorfin", "buprenorphine", "antabus", "naltrekson", "naltrexone",
+    "ozempic", "wegovy", "saxenda", "semaglutid", "semaglutide", "lantus", "novorapid", "humalog", "januvia",
+    "atorvastatin", "lipitor", "simvastatin", "zocor", "marevan", "warfarin", "eliquis", "apixaban", "xarelto",
+    "plavix", "losartan", "cozaar", "metoprolol", "selo-zok", "amlodipin", "amlodipine", "norvasc", "ramipril",
+    "triatec", "omeprazol", "omeprazole", "losec", "nexium", "somac", "pantoprazol", "pantoprazole",
+    "prednisolon", "prednisolone", "prednison", "prednisone", "ventoline", "airomir", "symbicort", "seretide",
+    "flutide", "bricanyl", "aerius", "zyrtec", "cetirizin", "cetirizine", "clarityn", "viagra", "cialis",
+    "sildenafil", "p-piller", "p-pille", "p-stav", "microgynon", "mirena", "nexplanon", "ellaone", "angrepille",
+    "truvada", "humira", "enbrel", "remicade", "metotreksat", "methotrexate", "euthyrox", "thyroxin", "imurel",
+    "tamoxifen", "herceptin", "keytruda", "cellgift",
 ]
 _HEALTH_RE = re.compile(
     r"(?i)(?<![\w-])(?:" + "|".join(re.escape(w) for w in sorted(set(_HEALTH_WORDS), key=len, reverse=True))

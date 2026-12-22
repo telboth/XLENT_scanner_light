@@ -1,4 +1,4 @@
-# Redaction Scanner 0.7 – veiledning for testere
+# Redaction Scanner 0.8 – veiledning for testere
 
 Takk for at du tester! Redaction Scanner finner sensitiv informasjon i dokumenter før
 du deler dem med en AI-tjeneste, og kan lage en sladdet kopi. Denne testrunden handler
@@ -16,7 +16,7 @@ ting det overser.
 
 ## Installere
 
-1. Kjør `Redaction-Scanner-0.7.0-setup.exe` (du får filen av den som har gitt deg
+1. Kjør `Redaction-Scanner-0.8.0-setup.exe` (du får filen av den som har gitt deg
    programmet). Den installerer bare for din bruker og krever ikke administratorrettigheter.
    Har du en eldre versjon fra før, også «XLENT scanner light», installerer du bare over:
    innstillinger og lister beholdes, og det gamle navnet forsvinner fra Start-menyen.
@@ -85,11 +85,20 @@ Filtyper: Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PDF, e-post (.eml), .
   («Kari er muslim», «han stemte på …», «medlem av Fagforbundet») eller står i et merket felt
   («Religion:»). Religion, partier og fagforeninger som tema gir ikke funn. Hold musen over
   spørsmålstegnet i Innstillinger for en forklaring.
+- **Straffbare forhold (svart nivå):** dom, siktelse, anmeldelse eller arrestasjon knyttet til
+  en person («dømt for underslag», «was convicted of fraud»). Ord som «dom» og «anmeldelse»
+  alene, og nyheter om rettssaker, gir ikke funn.
+- **Lønn og personalsaker (rødt nivå):** advarsel, oppsigelse og avskjed knyttet til en person
+  («fikk en skriftlig advarsel», «ble oppsagt»), og lønn etter «tjener» eller «earns».
+- **Utdanning:** studiested og grad knyttet til en person («studerte ved Universitetet i Bergen»,
+  «har en mastergrad»). Vises, men er ikke krysset av: du velger selv om det skal sladdes.
+- **IT-opplysninger:** brukernavn i logger og feilmeldinger («user=…», «Brukernavn:», C:\Users\navn)
+  er krysset av. Interne servernavn og filstier vises bare.
 - **Adresser:** gate med husnummer, postnummer og sted, postboks, og gate uten nummer når
   det står «bor i» foran og et kjent sted etter. Firmaadresser meldes som «mulig».
 - **Virksomheter:** firmanavn med AS, AB, ApS, Ltd o.l. og org.nr./CVR. Firmanavn vises,
   men sladdes ikke med mindre du slår det på under Innstillinger.
-- **Økonomi og annet:** konto, IBAN, kort, priser, beløp med valuta, lønn,
+- **Økonomi og annet:** konto (også skrevet 1234.5678.903), IBAN, kort, priser, beløp med valuta, lønn,
   konfidensialitetsmarkører, nettadresser og hemmeligheter (nøkler, passord).
 
 Reglene er med vilje strenge, så programmet heller overser et vanskelig tilfelle enn å
@@ -124,7 +133,9 @@ sensitivt. Slike ord legger du i svartelisten:
 5. Prøv «Til AI og tilbake» med en tekst og et svar du lager selv.
 6. Ta bort krysset for et par funn i et dokument, lag en kopi og se at nettopp de står igjen.
 7. Bytt språk og se at alt er forståelig. Meld fra om rare oversettelser.
-8. Prøv både Word, Excel, PowerPoint og PDF hvis du har dem, og åpne de sladdede kopiene i
+8. Prøv de nye typene: et personalnotat, en CV og en logg eller feilmelding. Blir noe vanlig
+   tekst markert som dom, advarsel, utdanning eller brukernavn, si fra.
+9. Prøv både Word, Excel, PowerPoint og PDF hvis du har dem, og åpne de sladdede kopiene i
    Word, Excel og PowerPoint. Kommer det en feilmelding eller et «reparer»-spørsmål, si fra.
 
 ## Melde fra om feiltreff (uten å sende dokumenter)

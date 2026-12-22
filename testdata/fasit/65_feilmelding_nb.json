@@ -1,0 +1,60 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/65_feilmelding_nb.md",
+  "format": "md",
+  "language": "nb",
+  "split": "tune",
+  "complete": [
+    "education",
+    "criminal",
+    "personnel",
+    "username",
+    "server_name",
+    "bank_account_no"
+  ],
+  "description": "Norsk feilmelding med merkede felt og sti med brukernavn.",
+  "findings": [
+    {
+      "category": "username",
+      "text": "ola.nordmann",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "username",
+      "text": "olanor",
+      "count": 1,
+      "required": true,
+      "note": "Brukernavn i sti"
+    },
+    {
+      "category": "server_name",
+      "text": "srv-app01",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "file_path",
+      "text": "/usr/local/bin/redact",
+      "count": 1,
+      "required": false
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "2.3.0.1",
+      "must_not_be": "ip_address",
+      "reason": "Versjonsnummer"
+    },
+    {
+      "text": "(ditt brukernavn)",
+      "must_not_be": "username",
+      "reason": "Plassholder"
+    },
+    {
+      "text": "usr",
+      "must_not_be": "username",
+      "reason": "Systemmappe"
+    }
+  ]
+}

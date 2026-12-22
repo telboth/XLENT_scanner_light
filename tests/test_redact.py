@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from xlent_scanner_light.business import SHOW_ONLY
 from xlent_scanner_light.extract import extract
 from xlent_scanner_light.redact import Target, default_output, redact
 
@@ -30,7 +31,7 @@ def test_required_findings_are_gone_and_original_untouched(fp, tmp_path):
     text = extract(out).text
     for item in fasit["findings"]:
         # Firmanavn sladdes bare når brukeren har valgt det.
-        if item["required"] and item["category"] != "company" and "known_gap" not in item:
+        if item["required"] and item["category"] not in {"company", *SHOW_ONLY} and "known_gap" not in item:
             assert item["text"] not in text, item
 
 

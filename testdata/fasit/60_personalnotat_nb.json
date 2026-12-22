@@ -1,0 +1,77 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/60_personalnotat_nb.docx",
+  "format": "docx",
+  "language": "nb",
+  "split": "tune",
+  "complete": [
+    "education",
+    "criminal",
+    "personnel",
+    "username",
+    "server_name",
+    "file_path"
+  ],
+  "description": "Norsk personalnotat med advarsel, oppsigelse, lønn og dom, og vanlige feller.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Lars Vik",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "personnel",
+      "text": "skriftlig advarsel",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "personnel",
+      "text": "oppsagt",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "salary",
+      "text": "720 000",
+      "count": 1,
+      "required": true,
+      "note": "«Lars tjener 720 000»"
+    },
+    {
+      "category": "criminal",
+      "text": "dømt for underslag",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "criminal",
+      "text": "sonet straffen",
+      "count": 1,
+      "required": false
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Advarsel: høy spenning",
+      "must_not_be": "personnel",
+      "reason": "Skilt"
+    },
+    {
+      "text": "Oppsigelse av avtalen",
+      "must_not_be": "personnel",
+      "reason": "Kontrakt"
+    },
+    {
+      "text": "Dommen i Høyesterett",
+      "must_not_be": "criminal",
+      "reason": "Nyhet"
+    },
+    {
+      "text": "Anmeldelsen av boken",
+      "must_not_be": "criminal",
+      "reason": "Bokanmeldelse"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/62_anteckningar_sv.txt",
+  "format": "txt",
+  "language": "sv",
+  "split": "tune",
+  "complete": [
+    "criminal",
+    "personnel",
+    "username",
+    "server_name",
+    "file_path"
+  ],
+  "description": "Svenske samtalenotater med varning, uppsägning, lön, dom og utdanning.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Erik Holm",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "personnel",
+      "text": "skriftlig varning",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "personnel",
+      "text": "uppsagd",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "salary",
+      "text": "45 000",
+      "count": 1,
+      "required": true,
+      "note": "«Han tjänar 45 000 kr»"
+    },
+    {
+      "category": "criminal",
+      "text": "dömdes för misshandel",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "education",
+      "text": "Lunds universitet",
+      "count": 2,
+      "required": true,
+      "note": "Bare den første forekomsten er knyttet til person"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Varning: hal golv",
+      "must_not_be": "personnel",
+      "reason": "Skylt"
+    },
+    {
+      "text": "Uppsägning av avtalet",
+      "must_not_be": "personnel",
+      "reason": "Kontrakt"
+    },
+    {
+      "text": "Domen i hovrätten",
+      "must_not_be": "criminal",
+      "reason": "Nyhet"
+    }
+  ]
+}

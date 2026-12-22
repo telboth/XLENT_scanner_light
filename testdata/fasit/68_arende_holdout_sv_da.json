@@ -1,0 +1,91 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/68_arende_holdout_sv_da.eml",
+  "format": "eml",
+  "language": "sv",
+  "split": "holdout",
+  "complete": [
+    "education",
+    "criminal",
+    "personnel",
+    "username",
+    "server_name",
+    "file_path",
+    "bank_account_no"
+  ],
+  "description": "Holdout: svensk og dansk e-post.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Sofia Ek",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Peter Dahl",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Karin Berg",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Jens Holm",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "personnel",
+      "text": "avskedad",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "criminal",
+      "text": "dömts till villkorlig dom",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "education",
+      "text": "masterexamen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "education",
+      "text": "KTH",
+      "count": 2,
+      "required": false
+    },
+    {
+      "category": "criminal",
+      "text": "tiltalt for bedrageri",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "personnel",
+      "text": "skriftlig advarsel",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Varning för halt väglag",
+      "must_not_be": "personnel",
+      "reason": "Vær"
+    },
+    {
+      "text": "KTH meddelar",
+      "must_not_be": "education",
+      "reason": "Nyhet"
+    }
+  ]
+}

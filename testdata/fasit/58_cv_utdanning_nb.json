@@ -1,0 +1,75 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/58_cv_utdanning_nb.docx",
+  "format": "docx",
+  "language": "nb",
+  "split": "tune",
+  "complete": [
+    "education",
+    "criminal",
+    "personnel",
+    "username",
+    "server_name",
+    "file_path",
+    "bank_account_no"
+  ],
+  "description": "Norsk CV med utdanning knyttet til person, kontonummer 4-4-3, og universitet som partner og kilde.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Ingrid Moe",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "education",
+      "text": "Universitetet i Bergen",
+      "count": 1,
+      "required": true,
+      "note": "«Ingrid studerte … ved»"
+    },
+    {
+      "category": "education",
+      "text": "mastergrad",
+      "count": 1,
+      "required": true,
+      "note": "«Hun har en mastergrad fra NTNU»"
+    },
+    {
+      "category": "education",
+      "text": "NTNU",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "education",
+      "text": "doktorgraden",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "bank_account_no",
+      "text": "1503.2201.471",
+      "count": 1,
+      "required": true,
+      "note": "4-4-3 med punktum, gyldig mod 11"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Høgskolen i Molde",
+      "must_not_be": "education",
+      "reason": "Samarbeidspartner"
+    },
+    {
+      "text": "NTNU publiserte",
+      "must_not_be": "education",
+      "reason": "Kilde"
+    },
+    {
+      "text": "6012 7733 107",
+      "must_not_be": "bank_account_no",
+      "reason": "Varenummer"
+    }
+  ]
+}

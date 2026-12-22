@@ -1,0 +1,100 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/61_case_notes_en.eml",
+  "format": "eml",
+  "language": "en",
+  "split": "tune",
+  "complete": [
+    "education",
+    "criminal",
+    "personnel",
+    "username",
+    "server_name",
+    "file_path"
+  ],
+  "description": "Engelsk e-post med personalsak, lønn og dom, og vanlige feller.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Mark Allen",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Sarah Cole",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Helen Price",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Tom Baker",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "personnel",
+      "text": "final written warning",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "personnel",
+      "text": "dismissed",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "personnel",
+      "text": "disciplinary hearing",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "salary",
+      "text": "52,000",
+      "count": 1,
+      "required": true,
+      "note": "«Mark earns £52,000»"
+    },
+    {
+      "category": "criminal",
+      "text": "convicted of fraud",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "termination of this agreement",
+      "must_not_be": "personnel",
+      "reason": "Kontrakt"
+    },
+    {
+      "text": "Warning: the disk",
+      "must_not_be": "personnel",
+      "reason": "Teknisk"
+    },
+    {
+      "text": "strong conviction",
+      "must_not_be": "criminal",
+      "reason": "Mening"
+    },
+    {
+      "text": "last sentence",
+      "must_not_be": "criminal",
+      "reason": "Tekst"
+    },
+    {
+      "text": "crime novel",
+      "must_not_be": "criminal",
+      "reason": "Bokanmeldelse"
+    }
+  ]
+}

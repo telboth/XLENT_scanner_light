@@ -177,6 +177,7 @@ def _eml(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> N
 
 # ------------------------------------------------------------------ PDF
 _SCALE = 200 / 72  # rasteroppløsning for utsnitt: 200 dpi
+_MAX_PIXELS = 60_000_000  # svært store sider får lavere oppløsning, ellers går minnet tomt
 _PAD = 1.0  # punkter rundt hver sladdeboks
 _SCAN_MARGIN = 0.35  # ekstra margin over bilder, som andel av teksthøyden
 
@@ -255,8 +256,9 @@ def _pdf_lines(pdf, page, boxes: list[tuple]) -> bool:
     from PIL import ImageDraw
 
     left, bottom, right, top = page.get_bbox()
+    scale = min(_SCALE, (_MAX_PIXELS / max((right - left) * (top - bottom), 1.0)) ** 0.5)
     # Merknader tegnes ikke inn i bildet: de sladdes for seg.
-    img = page.render(scale=_SCALE, may_draw_forms=False, draw_annots=False).to_pil().convert("RGB")
+    img = page.render(scale=scale, may_draw_forms=False, draw_annots=False).to_pil().convert("RGB")
     draw = ImageDraw.Draw(img)
     objects = list(page.get_objects(max_depth=1))
     covered = [(o, o.get_bounds()) for o in objects]
@@ -266,12 +268,12 @@ def _pdf_lines(pdf, page, boxes: list[tuple]) -> bool:
             # Tekstlaget fra tekstgjenkjenning ligger sjelden nøyaktig over bokstavene i bildet.
             extra = (t - b) * _SCAN_MARGIN
             l, b, r, t = l - extra, b - extra, r + extra, t + extra
-        draw.rectangle([(l - left) * _SCALE, (top - t) * _SCALE, (r - left) * _SCALE, (top - b) * _SCALE], fill="black")
+        draw.rectangle([(l - left) * scale, (top - t) * scale, (r - left) * scale, (top - b) * scale], fill="black")
 
     def insert(l, b, r, t) -> None:
         if not _overlaps((l, b, r, t), (left, bottom, right, top)):
             return  # teksten lå utenfor siden og skal bare bort
-        crop = img.crop((int((l - left) * _SCALE), int((top - t) * _SCALE), int((r - left) * _SCALE) + 1, int((top - b) * _SCALE) + 1))
+        crop = img.crop((int((l - left) * scale), int((top - t) * scale), int((r - left) * scale) + 1, int((top - b) * scale) + 1))
         image = pdfium.PdfImage.new(pdf)
         image.set_bitmap(pdfium.PdfBitmap.from_pil(crop))
         image.set_matrix(pdfium.PdfMatrix().scale(r - l, t - b).translate(l, b))

@@ -41,7 +41,7 @@ def main() -> int:
             seen["prosesser"] = subprocess.run(
                 ["powershell", "-NoProfile", "-Command",
                  "Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | ForEach-Object CommandLine"],
-                capture_output=True, text=True, timeout=TIMEOUT).stdout
+                capture_output=True, text=True, timeout=TIMEOUT).stdout.splitlines()[:2]
         window.destroy()
 
     webview.start(lambda: threading.Thread(target=look).start(), private_mode=True)

@@ -54,8 +54,10 @@ def quiet_webview(on_error: Callable[[str], None]) -> None:
     class QuietWebView(base):
         def EnsureCoreWebView2Async(self, _environment):
             props = self.CreationProperties
-            options = CoreWebView2EnvironmentOptions(props.AdditionalBrowserArguments)
-            options.IsCustomCrashReportingEnabled = True
+
+            def failed(exc: Exception) -> None:
+                log.error("WebView2 kunne ikke startes: %s", exc)
+                on_error(type(exc).__name__)
 
             def ready(task) -> None:
                 try:
@@ -64,13 +66,18 @@ def quiet_webview(on_error: Callable[[str], None]) -> None:
                     controller.IsInPrivateModeEnabled = props.IsInPrivateModeEnabled
                     base.EnsureCoreWebView2Async(self, env, controller)
                 except Exception as exc:  # noqa: BLE001 - .NET-feil
-                    log.exception("WebView2 kunne ikke startes")
-                    on_error(type(exc).__name__)
+                    failed(exc)
 
-            # Fortsetter i vindustråden når miljøet er klart. Å vente her ville låst den.
-            CoreWebView2Environment.CreateAsync(None, props.UserDataFolder, options).ContinueWith(
-                edge.Action[edge.Task[CoreWebView2Environment]](ready),
-                edge.TaskScheduler.FromCurrentSynchronizationContext())
+            try:
+                # Alle fem argumentene, ellers velger pythonnet en konstruktør som tar et COM-objekt.
+                options = CoreWebView2EnvironmentOptions(props.AdditionalBrowserArguments, None, None, False, None)
+                options.IsCustomCrashReportingEnabled = True
+                # Fortsetter i vindustråden når miljøet er klart. Å vente her ville låst den.
+                CoreWebView2Environment.CreateAsync(None, props.UserDataFolder, options).ContinueWith(
+                    edge.Action[edge.Task[CoreWebView2Environment]](ready),
+                    edge.TaskScheduler.FromCurrentSynchronizationContext())
+            except Exception as exc:  # noqa: BLE001 - .NET-feil
+                failed(exc)
 
     def create():
         view = QuietWebView()

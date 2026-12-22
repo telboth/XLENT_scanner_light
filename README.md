@@ -22,6 +22,9 @@ Apache License 2.0, se [LICENSE](LICENSE). Alle avhengigheter har tillatende lis
 (PDF håndteres med pypdfium2/PDFium, Apache-2.0/BSD-3). PyMuPDF brukes ikke, fordi
 den er AGPL-lisensiert.
 
+XLENT-navnet og logoen (`src/xlent_scanner_light/web/logo.svg`) er varemerker og omfattes ikke
+av lisensen (se punkt 6 i lisensteksten). Bruk egen logo hvis du distribuerer en endret versjon.
+
 ## Ordlister
 
 Navne- og stedslister ligger i `src/xlent_scanner_light/data/` og bygges fra offentlig

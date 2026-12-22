@@ -76,7 +76,14 @@ def main(root: Path) -> int:
     total = 0
     for fp in sorted((root / "fasit").glob("*.json")):
         fasit = json.loads(fp.read_text(encoding="utf-8"))
-        text = READERS[fasit["format"]](root / fasit["document"])
+        if "hidden" in fasit:  # teksten ligger der de vanlige leserne ikke ser (se measure_hidden.py)
+            sys.path.insert(0, str(Path(__file__).parent))
+            from measure_hidden import raw_texts
+
+            doc = root / fasit["document"]
+            text = "\n".join(raw_texts(doc.read_bytes(), doc.name))
+        else:
+            text = READERS[fasit["format"]](root / fasit["document"])
         for item in fasit["findings"]:
             total += 1
             n = text.count(item["text"])

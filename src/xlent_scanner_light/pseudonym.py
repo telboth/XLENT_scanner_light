@@ -480,6 +480,8 @@ def document_text(doc: Document) -> str:
     lines: list[str] = []
     previous = None
     for block in doc.blocks:
+        if block.hidden:  # kommentarer, slettet tekst og lignende skal ikke limes inn uten at brukeren vet det
+            continue
         row = None
         if block.kind == TABLE_CELL:
             m = re.match(r"(?s)(.*, rad \d+), kolonne \d+$", block.location) or re.match(r"(?s)(.*)![A-Z]+(\d+)$", block.location)

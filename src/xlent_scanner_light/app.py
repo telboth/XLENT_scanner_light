@@ -82,7 +82,20 @@ def selftest() -> int:
         batch = scan_path(tmp)
         assert {f.rel for f in batch.files} == {"a.txt", "b.txt", "c.zip/mappe/a.txt"}, [f.rel for f in batch.files]
         assert batch.risk == "svart" and "912 34 567" not in to_html(batch)
-        import pypdfium2  # noqa: F401  PDF-motoren må være med i bygget
+        # PDF-motorene og Office-lesingen må være med i bygget.
+        import pypdfium2
+        from docx import Document
+
+        pdf = pypdfium2.PdfDocument.new()
+        pdf.new_page(200, 200)
+        pdf.save(Path(tmp) / "d.pdf")
+        redact(Path(tmp) / "d.pdf", Path(tmp) / "e.pdf")
+        word = Document()
+        word.core_properties.author = "Kari Nordmann"
+        word.add_paragraph(text)
+        word.save(Path(tmp) / "f.docx")
+        assert redact(Path(tmp) / "f.docx", Path(tmp) / "g.docx").ok
+        assert Document(Path(tmp) / "g.docx").core_properties.author == ""
     print(f"XLENT scanner light {__version__}: selvtest OK")
     return 0
 

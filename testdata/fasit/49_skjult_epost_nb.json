@@ -1,0 +1,48 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/49_skjult_epost_nb.eml",
+  "format": "eml",
+  "language": "nb",
+  "split": "tune",
+  "description": "E-post med HTML-del, tekniske hoder og vedlegg.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Silje Haugen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Ingrid Bakken",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Eirik Sørlie",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Marte Lunde",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [],
+  "hidden": {
+    "avsender": "Silje Haugen",
+    "mottaker": "Ingrid Bakken",
+    "HTML-del": "Eirik Sørlie",
+    "alternativ tekst i HTML": "Marte Lunde"
+  },
+  "raw_absent": {
+    "tekniske hoder": "pc-torunnm",
+    "avsenderens bruker": "Halvard Brekke",
+    "metadata i HTML": "Torunn Myhre",
+    "HTML-kommentar": "Sindre Fjeld",
+    "vedlegg": "Jonas Haugland"
+  }
+}

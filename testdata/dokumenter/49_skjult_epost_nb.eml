@@ -1,0 +1,47 @@
+Received: from pc-torunnm.fjordlys.example ([192.0.2.17]) by
+ mail.fjordlys.example; Mon, 05 Jan 2026 10:00:00 +0100
+From: Silje Haugen <silje.haugen@fjordlys.example>
+To: Ingrid Bakken <ingrid.bakken@fjordlys.example>
+Subject: Status for leveransen
+Date: Mon, 05 Jan 2026 10:00:00 +0100
+Message-ID: <1234.halvardb@fjordlys.example>
+X-Originating-User: Halvard Brekke
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_testsett_49_0"
+
+--=_testsett_49_0
+Content-Type: multipart/alternative;
+ boundary="=_testsett_49_1"
+
+--=_testsett_49_1
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Hei
+
+Leveransen er i rute.
+
+Mvh
+Silje Haugen
+
+--=_testsett_49_1
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><head><meta name=3D'author' content=3D'Torunn Myhre'></head><body><p>He=
+i</p><p>Leveransen er i rute.</p><p>Kontaktperson: <b>Eirik</b> S&oslash;rlie=
+</p><!-- Sindre Fjeld --><img src=3D"cid:x" alt=3D"Bilde av Marte Lunde"><p>M=
+vh<br>Silje Haugen</p></body></html>
+
+--=_testsett_49_1--
+
+--=_testsett_49_0
+Content-Type: text/plain
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="notat.txt"
+MIME-Version: 1.0
+
+S29udGFrdHBlcnNvbjogSm9uYXMgSGF1Z2xhbmQ=
+
+--=_testsett_49_0--

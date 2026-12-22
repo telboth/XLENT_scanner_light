@@ -449,7 +449,8 @@ def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool
                  progress: Progress | None = None, redact_companies: bool = False) -> list[RedactOutcome]:
     """Lager sladdede kopier av alle skannede filer i ``out_dir`` med samme mappestruktur.
     Filer i ZIP-filer legges i en mappe med ZIP-filens navn. Kopier med rester slettes."""
-    from xlent_scanner_light.redact import redact, targets_from_findings
+    from xlent_scanner_light.match import safe_name
+    from xlent_scanner_light.redact import copy_name, redact, targets_from_findings
 
     out_root = Path(out_dir).expanduser()
     out_root.mkdir(parents=True, exist_ok=True)
@@ -470,12 +471,14 @@ def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool
         rel = PurePosixPath(f.rel)
         # «arkiv.zip/a.docx» blir «arkiv_zip/a_sladdet.docx»: en mappe, ikke noe som ser ut som en ZIP-fil.
         parts = [p[:-4] + "_zip" if p.lower().endswith(ZIP_SUFFIX) else p for p in rel.parent.parts]
-        dst = _free_path(out_root.joinpath(*parts) / f"{rel.stem}_sladdet{rel.suffix}")
+        targets = targets_from_findings(f.findings, include_possible, redact_companies)
+        parts = [safe_name(p, targets) for p in parts]  # «Ansatte/Kari Hansen/avtale.docx»
+        dst = _free_path(out_root.joinpath(*parts) / copy_name(rel.name, targets))
         try:
             if Path(f.path).resolve() == dst.resolve():
                 raise ValueError("Utfilen kan ikke være den samme som originalen.")
             dst.parent.mkdir(parents=True, exist_ok=True)
-            rep = redact(f.path, dst, targets=targets_from_findings(f.findings, include_possible, redact_companies))
+            rep = redact(f.path, dst, targets=targets)
         except Exception as exc:
             o.message = f"Sladding feilet ({type(exc).__name__})."
             continue

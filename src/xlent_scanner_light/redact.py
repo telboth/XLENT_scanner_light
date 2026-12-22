@@ -6,7 +6,8 @@ Prinsipper:
   tekstobjektene fjernes; et overlag med svart boks alene er ikke sladding.
 - Etter sladding leses kopien inn på nytt, og hver sladdet tekst søkes etter.
   Finnes noe igjen, står det i rapporten som "rester", og resultatet regnes som ikke OK.
-- Metadata (forfatter, tittel, sist endret av) tømmes, siden de ofte inneholder navn.
+- Kopien skal være ren også der leseren ikke ser: kommentarer, slettet tekst, egenskaper, innebygde
+  filer og tidligere versjoner. Se ooxml.py og pdfclean.py.
 
 PDF bruker en hybrid med pypdfium2: tekstobjekter som overlapper en sladdeboks
 fjernes, og et rasterutsnitt av de berørte linjene (med svart boks) settes inn i
@@ -16,53 +17,27 @@ søkbar.
 from __future__ import annotations
 
 import email
+import io
 import re
 from dataclasses import dataclass, field
 from email import policy
 from pathlib import Path
 
-from xlent_scanner_light.extract import extract
-
-LABELS = {
-    "person_name": "NAVN",
-    "email": "E-POST",
-    "phone": "TELEFON",
-    "fodselsnummer_no": "FØDSELSNUMMER",
-    "personnummer_se": "PERSONNUMMER",
-    "cpr_dk": "CPR",
-    "bank_account_no": "KONTONUMMER",
-    "org_nr_no": "ORG.NR.",
-    "org_nr_se": "ORG.NR.",
-    "iban": "IBAN",
-    "credit_card": "KORTNUMMER",
-    "secret": "HEMMELIGHET",
-    "blacklist": "SLADDET",
-    "client": "KUNDE",
-    "company": "VIRKSOMHET",
-    "address": "ADRESSE",
-    "medical": "HELSEOPPLYSNING",
-    "birth_date": "FØDSELSDATO",
-    "ethnicity": "ETNISITET",
-    "cvr_dk": "ORG.NR.",
-    "rate": "BELØP",
-    "amount": "BELØP",
-    "unit_price": "BELØP",
-    "salary": "BELØP",
-    "margin": "SATS",
-    "url": "NETTADRESSE",
-    "ip_address": "IP-ADRESSE",
-}
-# Funn som beskriver dokumentet (f.eks. «Konfidensielt») og ikke er innhold som skal fjernes.
-from xlent_scanner_light.business import NOT_REDACTED, REDACT_ON_REQUEST  # noqa: E402
+from xlent_scanner_light import ooxml, pdfclean
+from xlent_scanner_light.business import NOT_REDACTED, REDACT_ON_REQUEST
+from xlent_scanner_light.extract import FILE_NAME, extract
+from xlent_scanner_light.match import Segment as _Segment
+from xlent_scanner_light.match import (
+    Target,
+    loose_rx,
+    replace_all,
+    replace_segments,
+    safe_name,
+    target_rx,
+)
 
 # Tekst som må kunne erstattes i PDF krever minst så mange tegn, ellers sladdes for mye.
 _MIN_LEN = 2
-
-
-@dataclass
-class Target:
-    text: str
-    category: str
 
 
 @dataclass
@@ -102,174 +77,12 @@ def collect_targets(path: str | Path, include_possible: bool = True, settings=No
                                  redact_companies=bool(settings and settings.redact_companies))
 
 
-def _replacement(t: Target) -> str:
-    return f"[{LABELS.get(t.category, 'SLADDET')}]"
-
-
-def _target_rx(text: str, category: str = "") -> re.Pattern:
-    """Hele forekomster av et mål. Grensen avhenger av tegnet i kanten: et beløp som «100»
-    skal treffes i «100kr», men ikke inne i «1000»; et navn ikke inne i et lengre ord,
-    men gjerne i genitiv («Ola Nordmanns» -> «[NAVN]s»)."""
-    left = r"(?<!\d)" if text[:1].isdigit() else r"(?<!\w)" if text[:1].isalnum() else ""
-    if text[-1:].isdigit():
-        right = r"(?!\d)"
-    elif text[-1:].isalnum():
-        right = r"(?=s?(?!\w))" if category == "person_name" else r"(?!\w)"
-    else:
-        right = ""
-    return re.compile(left + re.escape(text) + right)
-
-
-def _replace_all(text: str, targets: list[Target]) -> tuple[str, int]:
-    """Erstatter hele forekomster (ikke inne i lengre ord eller tall) av hvert mål."""
-    n = 0
-    for t in targets:
-        text, k = _target_rx(t.text, t.category).subn(_replacement(t), text)
-        n += k
-    return text, n
-
-
 # ------------------------------------------------------------------ Office
-def _all_runs(para) -> list:
-    """Alle tekstbiter i avsnittet. I Word gir ``para.runs`` ikke tekst inne i lenker
-    (w:hyperlink), sporede endringer (w:ins) eller smarte koder, selv om teksten vises og
-    blir lest ut. Her tas alle w:r med som hører til akkurat dette avsnittet."""
-    p = getattr(para, "_p", None)
-    if p is None or not p.tag.endswith("}p") or "wordprocessingml" not in p.tag:
-        return list(para.runs)
-    from docx.oxml.ns import qn
-    from docx.text.run import Run
-
-    out = []
-    for r in p.iter(qn("w:r")):
-        owner = next(r.iterancestors(qn("w:p")), None)
-        if owner is p and next(r.iterancestors(qn("w:del")), None) is None:
-            out.append(Run(r, para))
-    return out
-
-
-def _redact_link_targets(part, targets: list[Target], rep: RedactionReport) -> None:
-    """Lenkeadressen ligger utenfor teksten (i relasjonene til delen). Inneholder den et
-    funn, erstattes hele adressen, ellers ville funnet følge med i kopien."""
-    keys = [t.text.casefold() for t in targets]
-    for rel in part.rels.values():
-        if rel.reltype.endswith("/hyperlink") and rel.is_external:
-            target = str(rel._target)
-            if any(k in target.casefold() for k in keys):
-                rel._target = "about:blank"
-                rep.replaced += 1
-
-
-def _redact_paragraph(para, targets: list[Target]) -> int:
-    """Erstatter i ett avsnitt (python-docx eller python-pptx). Ligger et funn innenfor
-    én tekstbit (run), beholdes formateringen. Krysser det flere, slås teksten sammen
-    i første run, slik at ingenting av funnet blir stående igjen."""
-    n = 0
-    runs = _all_runs(para)
-    for run in runs:
-        new, k = _replace_all(run.text, targets)
-        if k:
-            run.text = new
-            n += k
-    full = "".join(r.text for r in runs)
-    new, k = _replace_all(full, targets)
-    if k and runs:
-        runs[0].text = new
-        for r in runs[1:]:
-            r.text = ""
-        n += k
-    return n
-
-
-def _docx(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> None:
-    from docx import Document as Docx
-
-    d = Docx(str(src))
-    paras = list(d.paragraphs)
-    for table in d.tables:
-        for row in table.rows:
-            for cell in row.cells:
-                paras.extend(cell.paragraphs)
-    for section in d.sections:
-        for part in (section.header, section.footer, section.first_page_header, section.first_page_footer):
-            paras.extend(part.paragraphs)
-            for table in part.tables:
-                for row in table.rows:
-                    for cell in row.cells:
-                        paras.extend(cell.paragraphs)
-    seen = set()
-    for p in paras:
-        if id(p._p) in seen:  # sammenslåtte celler gir samme avsnitt flere ganger
-            continue
-        seen.add(id(p._p))
-        rep.replaced += _redact_paragraph(p, targets)
-    _redact_link_targets(d.part, targets, rep)
-    for section in d.sections:
-        for part in (section.header, section.footer, section.first_page_header, section.first_page_footer):
-            _redact_link_targets(part.part, targets, rep)
-    cp = d.core_properties
-    cp.author = cp.last_modified_by = cp.title = cp.subject = cp.keywords = cp.comments = ""
-    d.save(str(dst))
-    if any("comments" in str(part.partname) for part in d.part.package.iter_parts()):
-        rep.warnings.append("Dokumentet har kommentarer. De er ikke sladdet.")
-
-
-def _xlsx(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> None:
-    from openpyxl import load_workbook
-
-    wb = load_workbook(str(src))
-    for ws in wb.worksheets:
-        for row in ws.iter_rows():
-            for cell in row:
-                if isinstance(cell.value, str):
-                    new, k = _replace_all(cell.value, targets)
-                    if k:
-                        cell.value = new
-                        rep.replaced += k
-                elif isinstance(cell.value, int | float) and not isinstance(cell.value, bool):
-                    # Tall som kontonummer eller fødselsnummer kan ligge lagret som tall.
-                    new, k = _replace_all(str(cell.value), targets)
-                    if k:
-                        cell.value = new
-                        rep.replaced += k
-        for row_cells in ws.iter_rows():
-            for cell in row_cells:
-                if cell.comment is not None:
-                    rep.warnings.append(f"Celle {ws.title}!{cell.coordinate} har en merknad. Den er fjernet.")
-                    cell.comment = None
-    wb.properties.creator = ""
-    wb.properties.lastModifiedBy = ""
-    wb.properties.title = ""
-    wb.save(str(dst))
-
-
-def _pptx(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> None:
-    from pptx import Presentation
-
-    prs = Presentation(str(src))
-
-    def frames(shapes):
-        for shape in shapes:
-            if getattr(shape, "has_table", False) and shape.has_table:
-                for row in shape.table.rows:
-                    for cell in row.cells:
-                        yield cell.text_frame
-            elif shape.shape_type == 6:  # gruppe
-                yield from frames(shape.shapes)
-            elif shape.has_text_frame:
-                yield shape.text_frame
-
-    for slide in prs.slides:
-        tfs = list(frames(slide.shapes))
-        if slide.has_notes_slide:
-            tfs.append(slide.notes_slide.notes_text_frame)
-        for tf in tfs:
-            for para in tf.paragraphs:
-                rep.replaced += _redact_paragraph(para, targets)
-        _redact_link_targets(slide.part, targets, rep)
-    cp = prs.core_properties
-    cp.author = cp.last_modified_by = cp.title = cp.subject = cp.keywords = cp.comments = ""
-    prs.save(str(dst))
+def _office(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> None:
+    data, res = ooxml.redact_package(src.read_bytes(), src.suffix.lower().lstrip("."), targets)
+    dst.write_bytes(data)
+    rep.replaced += res.replaced
+    rep.warnings += res.warnings
 
 
 def _text(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> None:
@@ -278,9 +91,58 @@ def _text(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> 
         text, enc = raw.decode("utf-8-sig"), "utf-8"
     except UnicodeDecodeError:
         text, enc = raw.decode("cp1252", errors="replace"), "cp1252"
-    new, k = _replace_all(text, targets)
+    new, k = replace_all(text, targets)
     rep.replaced += k
     dst.write_text(new, encoding=enc, newline="")
+
+
+# Hoder mottakeren ser. De andre forteller om maskiner, brukerkontoer og ruten e-posten tok.
+_KEEP_HEADERS = {"from", "to", "cc", "bcc", "reply-to", "sender", "subject", "date"}
+
+
+def _html(source: str, targets: list[Target]) -> tuple[str, int]:
+    """Sladder en HTML-del. Navn delt av formatering («<b>Kari</b> Hansen») behandles samlet."""
+    from lxml import html as lx
+
+    from xlent_scanner_light.extract import _BLOCK_TAGS
+
+    root = lx.document_fromstring(re.sub(r"^\s*<\?xml[^>]*\?>", "", source))
+    for el in list(root.iter()):
+        if not isinstance(el.tag, str) or el.tag in ("script", "meta", "base", "link"):
+            if el.getparent() is not None:
+                el.drop_tree()
+    groups: list[list[_Segment]] = [[]]
+
+    def segment(el, attr: str) -> None:
+        if getattr(el, attr):
+            groups[-1].append(_Segment(re.sub(r"\s+", " ", getattr(el, attr)), lambda v: setattr(el, attr, v)))
+
+    def walk(el) -> None:
+        if el.tag == "style":
+            return
+        if el.tag in _BLOCK_TAGS:
+            groups.append([])
+        segment(el, "text")
+        for child in el:
+            walk(child)
+            segment(child, "tail")
+        if el.tag in _BLOCK_TAGS:
+            groups.append([])
+
+    walk(root)
+    n = sum(replace_segments(g, targets) for g in groups)
+    for el in root.iter():
+        for key, value in list(el.attrib.items()):
+            if key in ("href", "src", "background", "action", "cite"):
+                if any(t.text.casefold() in value.casefold() or (t.distinctive and loose_rx(t.text, t.category).search(value)) for t in targets):
+                    el.set(key, "about:blank")
+                    n += 1
+            elif key not in ("style", "class", "width", "height"):
+                new, k = replace_all(value, targets)
+                if k:
+                    el.set(key, new)
+                    n += k
+    return lx.tostring(root, encoding="unicode", doctype="<!DOCTYPE html>"), n
 
 
 def _eml(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> None:
@@ -289,25 +151,31 @@ def _eml(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> N
     msg = email.message_from_bytes(src.read_bytes(), policy=policy.default)
     out = EmailMessage()
     for name, value in msg.items():
-        if name.lower() in {"content-type", "content-transfer-encoding", "mime-version"}:
+        if name.lower() not in _KEEP_HEADERS:
             continue
-        new, k = _replace_all(str(value), targets)
+        new, k = replace_all(str(value), targets)
         rep.replaced += k
         out[name] = new
-    body = msg.get_body(preferencelist=("plain", "html"))
-    content = body.get_content() if body is not None else ""
-    new, k = _replace_all(content, targets)
-    rep.replaced += k
-    out.set_content(new, subtype=body.get_content_subtype() if body is not None else "plain")
+    plain, rich = msg.get_body(preferencelist=("plain",)), msg.get_body(preferencelist=("html",))
+    if plain is not None or rich is None:
+        new, k = replace_all(plain.get_content() if plain is not None else "", targets)
+        rep.replaced += k
+        out.set_content(new)
+    if rich is not None and rich.get_content().strip():
+        new, k = _html(rich.get_content(), targets)
+        rep.replaced += k
+        out.add_alternative(new, subtype="html") if plain is not None else out.set_content(new, subtype="html")
     dropped = [a.get_filename() or "uten navn" for a in msg.iter_attachments()]
     if dropped:
-        rep.warnings.append("Vedlegg er fjernet fordi de ikke er kontrollert: " + ", ".join(dropped))
+        names = ", ".join(replace_all(d, targets)[0] for d in dropped)
+        rep.warnings.append(f"Vedlegg er fjernet fordi de ikke er kontrollert: {names}")
     dst.write_bytes(bytes(out))
 
 
 # ------------------------------------------------------------------ PDF
 _SCALE = 200 / 72  # rasteroppløsning for utsnitt: 200 dpi
 _PAD = 1.0  # punkter rundt hver sladdeboks
+_SCAN_MARGIN = 0.35  # ekstra margin over bilder, som andel av teksthøyden
 
 
 def _overlaps(a, b) -> bool:
@@ -317,71 +185,118 @@ def _overlaps(a, b) -> bool:
 def _pdf(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> None:
     import pypdfium2 as pdfium
     import pypdfium2.raw as raw
-    from PIL import ImageDraw
 
     pdf = pdfium.PdfDocument(str(src))
+    image_pages: set[int] = set()
+    lines = False
     try:
-        for page in pdf:
-            w, h = page.get_size()
-            tp = page.get_textpage()
-            boxes = []
-            for t in targets:
-                search = tp.search(t.text, match_case=True, match_whole_word=False)
+        for number, page in enumerate(pdf):
+            # Koordinatene for tekst gjelder siden før den roteres.
+            rotation = page.get_rotation()
+            page.set_rotation(0)
+            boxes, n = _pdf_boxes(page, targets)
+            rep.replaced += n
+            if boxes:
+                if _pdf_lines(pdf, page, boxes):
+                    lines = True
+                else:
+                    image_pages.add(number)
+            page.set_rotation(rotation)
+            if boxes:
+                page.gen_content()
+        buf = io.BytesIO()
+        pdf.save(buf, version=17, flags=raw.FPDF_REMOVE_SECURITY)
+    finally:
+        pdf.close()
+    # Bildene telles i originalen: i kopien er også de sladdede linjene bilder.
+    _blocks, _notes, unchecked = pdfclean.read_hidden(src, set())
+    unchecked = [u for u in unchecked if not u.startswith("vedlegg")]
+    if unchecked:
+        rep.warnings.append("Ikke kontrollert, se over selv: " + ", ".join(unchecked) + ".")
+    data, n, warnings = pdfclean.clean(buf.getvalue(), targets, image_pages)
+    dst.write_bytes(data)
+    rep.replaced += n
+    rep.warnings += warnings
+    if lines:
+        rep.warnings.append(
+            "Linjer med sladdet tekst er gjort om til bilder i PDF-en. Resten av teksten er fortsatt søkbar."
+        )
+    if image_pages:
+        pages = ", ".join(str(i + 1) for i in sorted(image_pages))
+        rep.warnings.append(f"Side {pages} er gjort om til bilde fordi teksten lå over et bilde eller i et sammensatt element.")
+
+
+def _pdf_boxes(page, targets: list[Target]) -> tuple[list[tuple], int]:
+    tp = page.get_textpage()
+    boxes, n = [], 0
+    try:
+        for t in targets:
+            exact = not target_rx(t.text, t.category).flags & re.IGNORECASE
+            for word in dict.fromkeys((t.text, t.text.upper()) if exact else (t.text,)):
+                search = tp.search(word, match_case=exact, match_whole_word=False)
                 while (hit := search.get_next()) is not None:
                     idx, cnt = hit
                     boxes += [tp.get_rect(i) for i in range(tp.count_rects(idx, cnt))]
-                    rep.replaced += 1
-            if not boxes:
-                continue
-            boxes = [(l - _PAD, b - _PAD, r + _PAD, t + _PAD) for l, b, r, t in boxes]
-            img = page.render(scale=_SCALE).to_pil().convert("RGB")
-            draw = ImageDraw.Draw(img)
-            for l, b, r, t in boxes:
-                draw.rectangle([l * _SCALE, (h - t) * _SCALE, r * _SCALE, (h - b) * _SCALE], fill="black")
-            removed = []
-            for obj in list(page.get_objects()):
-                if obj.type != raw.FPDF_PAGEOBJ_TEXT:
-                    continue
-                ob = obj.get_bounds()
-                if any(_overlaps(ob, bx) for bx in boxes):
-                    removed.append(ob)
-                    page.remove_obj(obj)
-            for l, b, r, t in removed:
-                # Utsnittet dekker hele det fjernede tekstobjektet, så linjen ser lik ut, men er et bilde.
-                l, b, r, t = l - _PAD, b - _PAD, r + _PAD, t + _PAD
-                crop = img.crop((int(l * _SCALE), int((h - t) * _SCALE), int(r * _SCALE) + 1, int((h - b) * _SCALE) + 1))
-                image = pdfium.PdfImage.new(pdf)
-                image.set_bitmap(pdfium.PdfBitmap.from_pil(crop))
-                image.set_matrix(pdfium.PdfMatrix().scale(r - l, t - b).translate(l, b))
-                page.insert_obj(image)
-            page.gen_content()
-            tp.close()
-        pdf.save(str(dst), version=17)
+                    n += 1
     finally:
-        pdf.close()
-    _strip_pdf_info(dst)
-    rep.warnings.append(
-        "Linjer med sladdet tekst er gjort om til bilder i PDF-en. Resten av teksten er fortsatt søkbar."
-    )
+        tp.close()
+    return [(l - _PAD, b - _PAD, r + _PAD, t + _PAD) for l, b, r, t in boxes], n
 
 
-def _strip_pdf_info(path: Path) -> None:
-    """Fjerner dokumentinformasjon (forfatter, tittel ...) ved å nøytralisere /Info-ordboken.
-    pypdfium2 lagrer den urørt, så vi overskriver verdiene i filen med like lange blanke."""
-    data = bytearray(path.read_bytes())
-    for key in (b"/Author", b"/Title", b"/Subject", b"/Keywords"):
-        for m in re.finditer(re.escape(key) + rb"\s*\((?:\\.|[^\\)])*\)", bytes(data)):
-            start = m.group(0).index(b"(") + m.start() + 1
-            end = m.end() - 1
-            data[start:end] = b" " * (end - start)
-    path.write_bytes(bytes(data))
+def _pdf_lines(pdf, page, boxes: list[tuple]) -> bool:
+    """Fjerner tekstobjektene under boksene og setter inn et bilde av linjen med svart boks. Ligger
+    teksten over et bilde (skannet side med tekstlag) eller i et gjenbrukt element, ville innholdet
+    blitt liggende under; da gjøres hele siden om til ett bilde. Gir usann i det tilfellet."""
+    import pypdfium2 as pdfium
+    import pypdfium2.raw as raw
+    from PIL import ImageDraw
+
+    left, bottom, right, top = page.get_bbox()
+    # Merknader tegnes ikke inn i bildet: de sladdes for seg.
+    img = page.render(scale=_SCALE, may_draw_forms=False, draw_annots=False).to_pil().convert("RGB")
+    draw = ImageDraw.Draw(img)
+    objects = list(page.get_objects(max_depth=1))
+    covered = [(o, o.get_bounds()) for o in objects]
+    pictures = [ob for o, ob in covered if o.type == raw.FPDF_PAGEOBJ_IMAGE]
+    for l, b, r, t in boxes:
+        if any(_overlaps((l, b, r, t), p) for p in pictures):
+            # Tekstlaget fra tekstgjenkjenning ligger sjelden nøyaktig over bokstavene i bildet.
+            extra = (t - b) * _SCAN_MARGIN
+            l, b, r, t = l - extra, b - extra, r + extra, t + extra
+        draw.rectangle([(l - left) * _SCALE, (top - t) * _SCALE, (r - left) * _SCALE, (top - b) * _SCALE], fill="black")
+
+    def insert(l, b, r, t) -> None:
+        if not _overlaps((l, b, r, t), (left, bottom, right, top)):
+            return  # teksten lå utenfor siden og skal bare bort
+        crop = img.crop((int((l - left) * _SCALE), int((top - t) * _SCALE), int((r - left) * _SCALE) + 1, int((top - b) * _SCALE) + 1))
+        image = pdfium.PdfImage.new(pdf)
+        image.set_bitmap(pdfium.PdfBitmap.from_pil(crop))
+        image.set_matrix(pdfium.PdfMatrix().scale(r - l, t - b).translate(l, b))
+        page.insert_obj(image)
+
+    flat = any(o.type in (raw.FPDF_PAGEOBJ_IMAGE, raw.FPDF_PAGEOBJ_FORM) and any(_overlaps(ob, bx) for bx in boxes)
+               for o, ob in covered)
+    if flat:
+        for o in objects:
+            page.remove_obj(o)
+        insert(left, bottom, right, top)
+        return False
+    removed = []
+    for o, ob in covered:
+        if o.type == raw.FPDF_PAGEOBJ_TEXT and any(_overlaps(ob, bx) for bx in boxes):
+            removed.append(ob)
+            page.remove_obj(o)
+    for l, b, r, t in removed:
+        # Utsnittet dekker hele det fjernede tekstobjektet, så linjen ser lik ut, men er et bilde.
+        insert(l - _PAD, b - _PAD, r + _PAD, t + _PAD)
+    return True
 
 
 # ------------------------------------------------------------------ hovedfunksjon
 _HANDLERS = {
-    "docx": _docx,
-    "xlsx": _xlsx,
-    "pptx": _pptx,
+    "docx": _office,
+    "xlsx": _office,
+    "pptx": _office,
     "pdf": _pdf,
     "eml": _eml,
     "txt": _text,
@@ -390,9 +305,15 @@ _HANDLERS = {
 }
 
 
-def default_output(path: str | Path) -> Path:
+def default_output(path: str | Path, targets: list[Target] | None = None) -> Path:
     p = Path(path)
-    return p.with_name(f"{p.stem}_sladdet{p.suffix}")
+    return p.with_name(copy_name(p.name, targets or []))
+
+
+def copy_name(name: str, targets: list[Target]) -> str:
+    """Navnet på kopien. Funn i filnavnet sladdes også: «Kari_Hansen_CV.docx» blir «NAVN_CV_sladdet.docx»."""
+    p = Path(name)
+    return f"{safe_name(p.stem, targets)}_sladdet{p.suffix}"
 
 
 def redact(
@@ -403,27 +324,43 @@ def redact(
     settings=None,
 ) -> RedactionReport:
     src = Path(path)
-    dst = Path(output) if output else default_output(src)
-    if dst.resolve() == src.resolve():
-        raise ValueError("Utfilen kan ikke være den samme som originalen.")
     fmt = src.suffix.lower().lstrip(".")
     if fmt not in _HANDLERS:
         raise ValueError(f"Sladding støttes ikke for .{fmt}")
     if targets is None:
         targets = collect_targets(src, include_possible=include_possible, settings=settings)
+    dst = Path(output) if output else default_output(src, targets)
+    if dst.resolve() == src.resolve():
+        raise ValueError("Utfilen kan ikke være den samme som originalen.")
     rep = RedactionReport(str(src), str(dst), targets=targets)
     _HANDLERS[fmt](src, dst, targets, rep)
-    # Kontroll: les kopien på nytt og let etter hver sladdet tekst, med samme grenser som
-    # ved erstatningen (ellers gir «234» treff inne i et annet tall som ikke er et funn).
+    _verify(dst, fmt, targets, rep)
+    return rep
+
+
+def _verify(dst: Path, fmt: str, targets: list[Target], rep: RedactionReport) -> None:
+    """Leser kopien på nytt og leter etter hver sladdet tekst, med samme regler som ved erstatningen.
+    Kontrollen går i tillegg gjennom filen utenom den vanlige lesingen: en lesing som ikke ser et
+    sted i filen, kan heller ikke si at stedet er rent."""
     where: dict[str, list[str]] = {}
-    for b in extract(dst).blocks:
-        low = b.text.casefold()
+    doc = extract(dst)
+    for b in doc.blocks:
+        if b.kind == FILE_NAME:
+            continue
         for t in targets:
-            if t.text.casefold() in low and re.search(_target_rx(t.text, t.category).pattern, b.text, re.IGNORECASE):
+            if target_rx(t.text, t.category).search(b.text):
                 where.setdefault(t.text, []).append(b.location)
+    raw = {}
+    if fmt in ooxml.FORMATS:
+        raw = ooxml.residue(dst.read_bytes(), targets)
+    elif fmt == "pdf":
+        raw = pdfclean.residue(dst.read_bytes(), targets)
+    for text, places in raw.items():
+        where.setdefault(text, []).extend(places)
     rep.residue = sorted(where)
     rep.residue_where = [f"«{t}» ({', '.join(dict.fromkeys(where[t]))})" for t in rep.residue]
-    return rep
+    if fmt in ooxml.FORMATS:
+        rep.warnings += [w for w in doc.warnings if w.startswith("Ikke kontrollert")]
 
 
 def main(argv: list[str] | None = None) -> int:

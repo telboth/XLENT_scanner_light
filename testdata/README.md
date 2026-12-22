@@ -1,6 +1,6 @@
 # Syntetisk testsett – XLENT scanner light
 
-Femten dokumenter med fasit for å måle navnedeteksjon og øvrige identifikatorer.
+Dokumenter med fasit for å måle navnedeteksjon og øvrige identifikatorer.
 **Alt innhold er syntetisk.** Navn er vanlige navnekombinasjoner; fødselsnumre,
 kontonumre, org.nr, personnummer og IBAN er generert med gyldige kontrollsifre
 (kontonumre med fiktivt bankregister 9998). Kortnummeret er det kjente Visa-testnummeret,
@@ -42,6 +42,8 @@ Ingen ekte kundedata skal inn her.
 | 31_epost_familj_sv | eml | sv | **Holdout** |
 | 32_familie_da | txt | da | **Holdout** |
 
+| 45–49 skjult_* | docx, xlsx, pptx, pdf, eml | nb | Skjult informasjon: ett eget navn på hvert sted |
+
 ## Justering og holdout
 
 Feltet `split` i fasit er `tune` (01–12, standard) eller `holdout` (13–15). Vekter og
@@ -61,6 +63,9 @@ selskapsform er valgfrie der: de skal legges i kundelisten eller svartelisten. P
 
 Dokument 39–44 lages med `tools/lag_testsett_m9.py` (holdout 42–44) og tester navn i genitiv:
 norsk, svensk og dansk -s, engelsk 's og apostrof etter s. 41 og 44 er bare negative. Fasit har navnet uten genitivs-s.
+
+Dokument 45–49 lages med `tools/lag_testsett_m10.py` og måles med `tools/measure_hidden.py`.
+Fasit har to ekstra felt: `hidden` (skal finnes og sladdes) og `raw_absent` (fjernes uten å være funn).
 
 ## Fasitformat (`fasit/*.json`, schema `xlent-light-fasit/1`)
 

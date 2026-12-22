@@ -5,6 +5,9 @@ er (avsnitt, tabellcelle, topptekst, e-posthode, talenotat ...) og, for
 tabellceller, hvilken kolonneoverskrift den står under. Navnegjenkjenningen
 bruker dette som signal.
 
+Skjult innhold (kommentarer, slettet tekst, skjulte ark, bokmerker ...) leses også, og får
+``hidden`` satt. Se ooxml.py og pdfclean.py.
+
 Alt skjer lokalt. PDF uten tekstlag gir status ``not_checked``: dokumentet er
 ikke kontrollert, ikke funnet rent.
 """
@@ -12,7 +15,6 @@ from __future__ import annotations
 
 import csv
 import email
-import html
 import io
 import re
 from dataclasses import dataclass, field
@@ -28,6 +30,7 @@ PAGE_FOOTER = "page_footer"
 EMAIL_HEADER = "email_header"
 NOTES = "notes"
 LINE = "line"
+FILE_NAME = "file_name"
 
 SUPPORTED_SUFFIXES = {".docx", ".xlsx", ".pptx", ".pdf", ".eml", ".txt", ".md", ".csv"}
 
@@ -39,6 +42,7 @@ class Block:
     location: str  # lesbar plassering, f.eks. "Ark Kunder!B3" eller "Side 2, linje 5"
     column_header: str | None = None
     header_field: str | None = None  # for e-posthoder: From, To, Cc ...
+    hidden: bool = False  # vises ikke når dokumentet åpnes på vanlig måte
 
 
 @dataclass
@@ -51,14 +55,15 @@ class Document:
 
     @property
     def text(self) -> str:
-        return "\n".join(b.text for b in self.blocks)
+        return "\n".join(b.text for b in self.blocks if b.kind != FILE_NAME)
 
 
 class UnsupportedFormat(ValueError):
     pass
 
 
-def extract(path: str | Path) -> Document:
+def extract(path: str | Path, name: str | None = None) -> Document:
+    """``name`` er filnavnet brukeren ser, når filen ligger under et midlertidig navn."""
     p = Path(path)
     suffix = p.suffix.lower()
     readers = {
@@ -75,7 +80,41 @@ def extract(path: str | Path) -> Document:
         raise UnsupportedFormat(f"Filtypen {suffix or '(ingen)'} støttes ikke")
     doc = Document(path=str(p), format=suffix.lstrip("."))
     readers[suffix](p, doc)
+    if suffix in {".docx", ".xlsx", ".pptx"}:
+        _office_hidden(p.read_bytes(), doc)
+    _file_name(Path(name).stem if name else p.stem, doc)
     return doc
+
+
+def extract_bytes(data: bytes, fmt: str, depth: int = 0) -> Document:
+    """En Office-fil som ligger inne i en annen fil."""
+    doc = Document(path="", format=fmt)
+    {"docx": _docx, "xlsx": _xlsx, "pptx": _pptx}[fmt](io.BytesIO(data), doc)
+    _office_hidden(data, doc, depth)
+    return doc
+
+
+def _file_name(stem: str, doc: Document) -> None:
+    """Filnavnet følger med når filen deles: «Oppsigelse_Kari_Hansen.docx»."""
+    words = re.sub(r"[_.+\-]+|(?<=[a-zæøå])(?=[A-ZÆØÅ])", " ", stem)
+    words = re.sub(r"\b(?:CV|cv|Cv)\b|\bsladdet\b", " - ", words)
+    _add(doc, words, FILE_NAME, "Filnavn", hidden=True)
+
+
+def _hidden(doc: Document, blocks: list[tuple[str, str]], notes: list[str], unchecked: list[str]) -> None:
+    for where, text in blocks:
+        _add(doc, text, LINE, where, hidden=True)
+    if notes:
+        doc.warnings.append("Skjult innhold er med i skanningen: " + ", ".join(notes) + ".")
+    if unchecked:
+        doc.warnings.append("Ikke kontrollert, se over selv: " + ", ".join(unchecked) + ".")
+
+
+def _office_hidden(data: bytes, doc: Document, depth: int = 0) -> None:
+    from xlent_scanner_light.ooxml import read_hidden
+
+    h = read_hidden(data, {b.text for b in doc.blocks}, depth)
+    _hidden(doc, h.blocks, h.notes, h.unchecked)
 
 
 def extract_text(text: str, name: str = "innlimt tekst") -> Document:
@@ -109,32 +148,50 @@ def _table(rows: list[list[str]], doc: Document, where: str) -> None:
             _add(doc, value, TABLE_CELL, f"{where}, rad {r}, kolonne {c + 1}", column_header=col_header)
 
 
+def _source(path: Path | io.BytesIO):
+    return str(path) if isinstance(path, Path) else path
+
+
 # ------------------------------------------------------------------ formater
-def _docx(path: Path, doc: Document) -> None:
+def _para_text(para) -> str:
+    """Teksten slik leseren ser den. ``para.text`` hopper over sporede tillegg og innholdsfelt i avsnittet."""
+    from docx.oxml.ns import qn
+    from docx.text.run import Run
+
+    p = para._p
+    if next(p.iter(qn("w:ins"), qn("w:moveTo"), qn("w:sdt"), qn("w:smartTag")), None) is None:
+        return para.text
+    return "".join(Run(r, para).text for r in p.iter(qn("w:r"))
+                   if next(r.iterancestors(qn("w:p")), None) is p
+                   and next(r.iterancestors(qn("w:del"), qn("w:moveFrom")), None) is None)
+
+
+def _docx(path: Path | io.BytesIO, doc: Document) -> None:
     from docx import Document as Docx
 
-    d = Docx(str(path))
+    d = Docx(_source(path))
     for i, section in enumerate(d.sections, start=1):
         for para in section.header.paragraphs:
-            _add(doc, para.text, PAGE_HEADER, f"Topptekst, seksjon {i}")
+            _add(doc, _para_text(para), PAGE_HEADER, f"Topptekst, seksjon {i}")
         for para in section.footer.paragraphs:
-            _add(doc, para.text, PAGE_FOOTER, f"Bunntekst, seksjon {i}")
+            _add(doc, _para_text(para), PAGE_FOOTER, f"Bunntekst, seksjon {i}")
     for n, para in enumerate(d.paragraphs, start=1):
         style = (para.style.name or "").lower() if para.style is not None else ""
         kind = HEADING if style.startswith(("heading", "overskrift", "title", "tittel")) else PARAGRAPH
+        text = _para_text(para)
         # Linjeskift inne i et avsnitt (f.eks. signaturer) blir egne blokker.
-        for j, line in enumerate(para.text.split("\n"), start=1):
-            _add(doc, line, kind, f"Avsnitt {n}" + (f", linje {j}" if "\n" in para.text else ""))
+        for j, line in enumerate(text.split("\n"), start=1):
+            _add(doc, line, kind, f"Avsnitt {n}" + (f", linje {j}" if "\n" in text else ""))
     for t, table in enumerate(d.tables, start=1):
         rows = [[cell.text for cell in row.cells] for row in table.rows]
         _table(rows, doc, f"Tabell {t}")
 
 
-def _xlsx(path: Path, doc: Document) -> None:
+def _xlsx(path: Path | io.BytesIO, doc: Document) -> None:
     from openpyxl import load_workbook
     from openpyxl.utils import get_column_letter
 
-    wb = load_workbook(str(path), read_only=True, data_only=True)
+    wb = load_workbook(_source(path), read_only=True, data_only=True)
     try:
         for ws in wb.worksheets:
             header: dict[int, str] = {}
@@ -153,10 +210,10 @@ def _xlsx(path: Path, doc: Document) -> None:
         wb.close()
 
 
-def _pptx(path: Path, doc: Document) -> None:
+def _pptx(path: Path | io.BytesIO, doc: Document) -> None:
     from pptx import Presentation
 
-    prs = Presentation(str(path))
+    prs = Presentation(_source(path))
     for s, slide in enumerate(prs.slides, start=1):
         for shape in slide.shapes:
             if getattr(shape, "has_table", False) and shape.has_table:
@@ -180,18 +237,58 @@ def _pdf(path: Path, doc: Document) -> None:
     try:
         any_text = False
         for i, page in enumerate(pdf, start=1):
-            text = page.get_textpage().get_text_bounded()
+            tp = page.get_textpage()
+            text = tp.get_text_bounded()
             if text.strip():
                 any_text = True
             _lines(text.replace("\r\n", "\n").replace("\r", "\n"), doc, f"Side {i}, linje")
+            # Tekst utenfor kanten av siden, f.eks. i en beskåret PDF, vises ikke, men ligger i filen.
+            if tp.count_chars() > len(text):
+                shown = {" ".join(line.split()) for line in text.splitlines()}
+                for line in tp.get_text_range().splitlines():
+                    if " ".join(line.split()) not in shown and not any(line.strip() in s for s in shown):
+                        _add(doc, line, LINE, f"Side {i}, utenfor synlig område", hidden=True)
         if not any_text:
             doc.status = "not_checked"
             doc.warnings.append("PDF-en har ikke tekstlag (skannet?). Den er ikke kontrollert.")
     finally:
         pdf.close()
+    from xlent_scanner_light.pdfclean import read_hidden
+
+    _hidden(doc, *read_hidden(path, {b.text for b in doc.blocks}))
 
 
-_TAG_RE = re.compile(r"<[^>]+>")
+_BLOCK_TAGS = frozenset("address article aside blockquote br dd div dl dt fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 "
+                        "header hr li main nav ol p pre section table tbody td tfoot th thead title tr ul".split())
+
+
+def html_text(source: str, alt: bool = False) -> str:
+    """Teksten i en HTML-del, med linjeskift bare der HTML-en har det. «<b>Kari</b> Hansen» blir én linje.
+    Med ``alt`` kommer bildenes alternative tekst i tillegg."""
+    from lxml import html as lx
+
+    if not source.strip():
+        return ""
+    root = lx.document_fromstring(re.sub(r"^\s*<\?xml[^>]*\?>", "", source))
+    out: list[str] = []
+
+    def walk(el) -> None:
+        if not isinstance(el.tag, str) or el.tag in ("script", "style"):
+            return
+        block = el.tag in _BLOCK_TAGS
+        if block:
+            out.append("\n")
+        out.append(re.sub(r"\s+", " ", el.text or ""))
+        for child in el:
+            walk(child)
+            out.append(re.sub(r"\s+", " ", child.tail or ""))
+        if block:
+            out.append("\n")
+
+    walk(root)
+    if alt:
+        out += [f"\n{v}\n" for el in root.iter() if isinstance(el.tag, str) for a in ("alt", "title") if (v := el.get(a))]
+    return re.sub(r"\n[ \n]*", "\n", "".join(out)).strip()
 
 
 def _eml(path: Path, doc: Document) -> None:
@@ -203,8 +300,16 @@ def _eml(path: Path, doc: Document) -> None:
     if body is not None:
         content = body.get_content()
         if body.get_content_subtype() == "html":
-            content = html.unescape(_TAG_RE.sub("\n", content))
+            content = html_text(content)
         _lines(content, doc, "Brødtekst, linje")
+    other = msg.get_body(preferencelist=("html",))
+    if other is not None:
+        # HTML-delen er den mottakeren vanligvis ser, og kan si noe annet enn tekstdelen.
+        seen = {b.text for b in doc.blocks}
+        for line in html_text(other.get_content(), alt=True).splitlines():
+            if line.strip() and line.strip() not in seen:
+                seen.add(line.strip())
+                _add(doc, line, LINE, "HTML-del", hidden=other is not body)
     attachments = [a.get_filename() or "uten navn" for a in msg.iter_attachments()]
     if attachments:
         doc.warnings.append("Vedlegg er ikke kontrollert: " + ", ".join(attachments))

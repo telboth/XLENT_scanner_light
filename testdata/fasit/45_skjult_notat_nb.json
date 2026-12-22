@@ -1,0 +1,94 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/45_skjult_notat_nb.docx",
+  "format": "docx",
+  "language": "nb",
+  "split": "tune",
+  "description": "Word med kommentar, sporede endringer, tekstboks, fotnote, feltkode og metadata.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Silje Haugen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Eirik Solberg",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "phone",
+      "text": "912 34 567",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Ingrid Bakken",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Marte Lunde",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Kristin Aasen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "email",
+      "text": "lars.moen@fjordlys.example",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Ola Norheim",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Jonas Haugland",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Hanne Solheim",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [],
+  "hidden": {
+    "kommentar": "Silje Haugen",
+    "slettet tekst": "Eirik Solberg",
+    "slettet telefon": "912 34 567",
+    "tekstboks": "Ingrid Bakken",
+    "alternativ tekst (VML)": "Marte Lunde",
+    "alternativ tekst (bilde)": "Kristin Aasen",
+    "feltkode": "lars.moen@fjordlys.example",
+    "fotnote delt på to biter": "Ola Norheim",
+    "tabell i tabell": "Jonas Haugland",
+    "topptekst første side": "Hanne Solheim"
+  },
+  "raw_absent": {
+    "forfatter": "Torunn Myhre",
+    "sist endret av": "Sindre Fjeld",
+    "forfatter av kommentar og endring": "Halvard Brekke",
+    "brukerkonto (people.xml)": "halvard.b@fjordlys.example",
+    "egendefinert egenskap": "Bjørn Lien",
+    "firma": "Nordfjord Rådgivning",
+    "leder": "Astrid Vik",
+    "filsti til mal": "torunnm",
+    "fotograf (EXIF)": "Vidar Strand"
+  }
+}

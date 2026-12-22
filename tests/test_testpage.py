@@ -382,3 +382,26 @@ def test_deny_add_from_selection(server):
     assert ("blacklist", "Seabright") in {(f["key"], f["text"]) for f in d["findings"]}
     status, _ = _api(server, "/deny-add", {"text": "x"})
     assert status == 400
+
+
+def test_tabs_are_not_nested():
+    """En fane inne i en annen vises aldri. Det skjedde da en avsluttende </div> forsvant i en fletting."""
+    from html.parser import HTMLParser
+
+    open_tags, tabs = [], []
+
+    class Tabs(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag in {"input", "img", "br", "meta"}:
+                return
+            a = dict(attrs)
+            if "tab" in (a.get("class") or "").split():
+                tabs.append((a["id"], list(open_tags)))
+            open_tags.append(tag)
+
+        def handle_endtag(self, tag):
+            assert open_tags.pop() == tag, f"feil avslutning </{tag}> på linje {self.getpos()[0]}"
+
+    Tabs().feed(testpage.PAGE)
+    assert open_tags == []
+    assert len(tabs) == 5 and all(parents == ["html", "body"] for _id, parents in tabs)

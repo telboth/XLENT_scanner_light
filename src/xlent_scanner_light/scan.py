@@ -165,6 +165,7 @@ class Skipped:
 @dataclass
 class BatchResult:
     source: str  # det brukeren valgte (mappe, fil eller ZIP)
+    root: str = ""  # full sti til det som ble skannet
     files: list[FileResult] = field(default_factory=list)
     skipped: list[Skipped] = field(default_factory=list)
     started: float = field(default_factory=time.time)
@@ -209,6 +210,33 @@ def scan_file(path: str | Path, rel: str | None = None, settings: Settings | Non
 
 
 # ------------------------------------------------------------------ mapper og ZIP
+# Sladdede kopier legges som standard i en undermappe «redacted». En markørfil i mappen gjør
+# at en ny skanning av samme mappe hopper over kopiene.
+REDACTED_DIR = "redacted"
+REDACTED_MARKER = ".xlent-sladdet"
+
+
+def default_redact_dir(batch: BatchResult) -> Path | None:
+    """Foreslått mappe for sladdede kopier: «redacted» i den skannede mappen, eller
+    «<navn>_redacted» ved siden av en skannet ZIP-fil eller enkeltfil."""
+    if not batch.root:
+        return None
+    root = Path(batch.root)
+    if root.is_dir():
+        return root / REDACTED_DIR
+    return root.parent / f"{root.stem}_{REDACTED_DIR}"
+
+
+def _free_path(path: Path) -> Path:
+    """Overskriver aldri en eksisterende kopi: «a_sladdet.docx» blir «a_sladdet (2).docx»."""
+    if not path.exists():
+        return path
+    n = 2
+    while (candidate := path.with_name(f"{path.stem} ({n}){path.suffix}")).exists():
+        n += 1
+    return candidate
+
+
 def _walk(root: Path, settings: Settings, recursive: bool, skipped: list[Skipped], prefix: str = ""):
     """Gir (sti, relativ sti) for filer som skal skannes, sortert for stabil rekkefølge."""
     for dirpath, dirnames, filenames in os.walk(root):
@@ -219,12 +247,16 @@ def _walk(root: Path, settings: Settings, recursive: bool, skipped: list[Skipped
             rel = (rel_dir / d).as_posix()
             if settings.is_ignored(rel):
                 skipped.append(Skipped(prefix + rel + "/", "Ignorert i innstillingene."))
+            elif (here / d / REDACTED_MARKER).exists():
+                skipped.append(Skipped(prefix + rel + "/", "Sladdede kopier fra XLENT scanner light."))
             elif (here / d).is_symlink():
                 skipped.append(Skipped(prefix + rel + "/", "Snarvei til mappe følges ikke."))
             else:
                 keep.append(d)
         dirnames[:] = keep if recursive else []
         for name in sorted(filenames):
+            if name == REDACTED_MARKER:
+                continue
             rel = (rel_dir / name).as_posix()
             yield here / name, prefix + rel
 
@@ -350,7 +382,7 @@ class Scanner:
         src = Path(source).expanduser()
         if not src.exists():
             raise FileNotFoundError(f"Finner ikke {src}.")
-        batch = BatchResult(src.name or str(src))
+        batch = BatchResult(src.name or str(src), root=str(src.resolve()))
         started = time.monotonic()
         targets = self._targets(src, recursive, batch.skipped)
         for i, (path, rel) in enumerate(targets):
@@ -390,6 +422,13 @@ def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool
 
     out_root = Path(out_dir).expanduser()
     out_root.mkdir(parents=True, exist_ok=True)
+    marker = out_root / REDACTED_MARKER
+    if not marker.exists():
+        try:
+            marker.write_text("Sladdede kopier laget av XLENT scanner light. Hoppes over ved skanning.\n",
+                              encoding="utf-8")
+        except OSError:
+            pass
     results: list[RedactOutcome] = []
     for i, f in enumerate(batch.files):
         if progress:
@@ -402,7 +441,7 @@ def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool
         rel = PurePosixPath(f.rel)
         # «arkiv.zip/a.docx» blir «arkiv_zip/a_sladdet.docx»: en mappe, ikke noe som ser ut som en ZIP-fil.
         parts = [p[:-4] + "_zip" if p.lower().endswith(ZIP_SUFFIX) else p for p in rel.parent.parts]
-        dst = out_root.joinpath(*parts) / f"{rel.stem}_sladdet{rel.suffix}"
+        dst = _free_path(out_root.joinpath(*parts) / f"{rel.stem}_sladdet{rel.suffix}")
         try:
             if Path(f.path).resolve() == dst.resolve():
                 raise ValueError("Utfilen kan ikke være den samme som originalen.")

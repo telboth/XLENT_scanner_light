@@ -241,6 +241,21 @@ def test_folder_scan_report_and_redact(server, tmp_path):
     assert "912 34 567" not in (tmp_path / "ut" / "a_sladdet.txt").read_text(encoding="utf-8")
 
 
+def test_redact_batch_defaults_to_redacted_subfolder(server, tmp_path):
+    src = tmp_path / "mappe"
+    src.mkdir()
+    (src / "a.txt").write_text(SENSITIVE, encoding="utf-8")
+    _api(server, "/scan-start", {"path": str(src)})
+    st = _wait(server)
+    assert st["result"]["default_out"] == str(src.resolve() / "redacted")
+    assert not (src / "redacted").exists()
+    status, st = _api(server, "/redact-batch", {})  # tomt felt: bruk forslaget, ingen dialog
+    assert status == 200
+    st = _wait(server)
+    assert st["result"]["ok"] == 1
+    assert (src / "redacted" / "a_sladdet.txt").exists()
+
+
 def test_scan_errors_are_readable(server, tmp_path):
     status, data = _api(server, "/scan-start", {"path": str(tmp_path / "finnes-ikke")})
     assert status == 400 and "Finner ikke" in data["error"]

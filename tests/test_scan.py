@@ -167,3 +167,35 @@ def test_cli(folder, tmp_path, capsys):
     assert "a.txt" in out and "Arkiv/" in out and rep.exists()
     assert (tmp_path / "ut" / "a_sladdet.txt").exists()
     assert main([]) == 2 and main([str(folder), "--ukjent"]) == 2
+
+
+def test_default_redact_dir_and_rescan_skips_copies(folder, tmp_path):
+    from xlent_scanner_light.scan import REDACTED_DIR, default_redact_dir
+
+    batch = Scanner(Settings()).scan(folder)
+    out = default_redact_dir(batch)
+    assert out == folder.resolve() / REDACTED_DIR and not out.exists()  # lages først ved lagring
+    first = redact_batch(batch, out)
+    assert any(o.ok for o in first)
+    # Ny skanning av samme mappe hopper over kopiene.
+    again = Scanner(Settings()).scan(folder)
+    assert not any(f.rel.startswith(REDACTED_DIR + "/") for f in again.files)
+    assert any(s.rel == REDACTED_DIR + "/" for s in again.skipped)
+    assert len(again.files) == len(batch.files)
+    # Eksisterende kopier overskrives ikke: andre runde får « (2)».
+    before = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
+    redact_batch(again, out)
+    for p, data in before.items():
+        assert p.read_bytes() == data
+    assert any(p.stem.endswith(" (2)") for p in out.rglob("*_sladdet (2).*"))
+
+
+def test_default_redact_dir_for_zip(tmp_path):
+    from xlent_scanner_light.scan import default_redact_dir
+
+    z = tmp_path / "arkiv.zip"
+    with zipfile.ZipFile(z, "w") as zf:
+        zf.writestr("a.txt", "hei")
+    with Scanner(Settings()) as sc:
+        batch = sc.scan(z)
+    assert default_redact_dir(batch) == tmp_path.resolve() / "arkiv_redacted"

@@ -42,6 +42,7 @@ from xlent_scanner_light.scan import (
     BatchResult,
     Finding,
     Scanner,
+    default_redact_dir,
     find_all,
     redact_batch,
 )
@@ -181,8 +182,10 @@ def batch_json(batch: BatchResult) -> dict:
             "total": len(f.findings),
             "findings": [finding_json(x) for x in f.findings[:MAX_FINDINGS_PER_FILE]],
         })
+    default_out = default_redact_dir(batch)
     return {
         "source": batch.source,
+        "default_out": str(default_out) if default_out else "",
         "risk": batch.risk,
         "risk_summary": risk.SUMMARY[batch.risk],
         "risk_counts": batch.risk_counts(),
@@ -243,6 +246,8 @@ class BatchState:
             started = time.monotonic()
             try:
                 batch = scanner.scan(source, recursive, progress=self._progress, cancel=cancel.is_set)
+                if extra_tmp:
+                    batch.root = ""  # opplastet ZIP i en midlertidig mappe: ingen standardmappe å foreslå
                 with self.lock:
                     self.batch = batch
                     self.job.update(state="done", result=batch_json(batch))
@@ -489,10 +494,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def r_redact_batch(self, body: dict):
         out_dir = str(body.get("out_dir") or "").strip().strip('"')
-        if not out_dir and self.folder_dialog is not None:
-            out_dir = self.folder_dialog() or ""
-            if not out_dir:
-                return self._json(HTTPStatus.OK, {"cancelled": True})
+        if not out_dir and self.state.batch is not None:
+            # Standard: «redacted» i den skannede mappen (eller ved siden av ZIP-filen).
+            default = default_redact_dir(self.state.batch)
+            out_dir = str(default) if default else ""
         if not out_dir:
             raise UnsupportedFormat("Skriv inn mappen der de sladdede kopiene skal lagres.")
         return self._json(HTTPStatus.OK, self.state.start_redact(Path(out_dir), bool(body.get("include_possible", True))))

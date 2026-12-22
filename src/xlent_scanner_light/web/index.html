@@ -450,8 +450,8 @@ function renderBatch(b) {
   let h = verdict(b.risk, `${b.source} · ${b.files.length} filer på ${b.seconds} s`) + `<div class="counts">${counts}</div>`;
   if (b.cancelled) h += `<div class="warn">Skanningen ble avbrutt. Resultatet gjelder bare filene som ble skannet.</div>`;
   h += `<div class="row"><span class="note">Rapport:</span><button class="ghost rep" data-f="html">HTML</button><button class="ghost rep" data-f="csv">CSV</button><button class="ghost rep" data-f="json">JSON</button><label class="note"><input type="checkbox" id="values"> Ta med funnverdier (ellers maskert)</label></div>`;
-  h += `<div class="row">` + (APP ? "" : `<input type="text" id="outdir" placeholder="Mappe for sladdede kopier"><button class="ghost" id="btn-pick-out">Velg mappe ...</button>`) +
-    `<button id="btn-redact-all">${APP ? "Sladd alle til mappe ..." : "Sladd alle"}</button><label class="note"><input type="checkbox" id="possible" ${!SETTINGS || SETTINGS.redact_possible ? "checked" : ""}> Sladd også «mulige» funn</label></div><div id="batch-note" style="margin:12px 0"></div>`;
+  h += `<div class="row"><input type="text" id="outdir" placeholder="Mappe for sladdede kopier" value="${esc(b.default_out || "")}" title="Foreslått: undermappen «redacted». Mappen lages først når kopiene lagres. Eksisterende kopier overskrives ikke."><button class="ghost" id="btn-pick-out">Velg annen mappe ...</button>` +
+    `<button id="btn-redact-all">Sladd alle</button><label class="note"><input type="checkbox" id="possible" ${!SETTINGS || SETTINGS.redact_possible ? "checked" : ""}> Sladd også «mulige» funn</label></div><div id="batch-note" style="margin:12px 0"></div>`;
   if (!b.files.length) h += `<p class="empty">Fant ingen filer som kan skannes.</p>`;
   else {
     h += `<table><thead><tr><th>Fil</th><th>Risiko</th><th>Funn</th><th></th></tr></thead><tbody>`;
@@ -470,8 +470,8 @@ function renderBatch(b) {
   if (po) po.onclick = () => pickFolder("outdir", document.getElementById("batch-note"));
   const ra = document.getElementById("btn-redact-all");
   if (ra) ra.onclick = () => {
-    const out = APP ? "" : document.getElementById("outdir").value.trim();
-    if (!APP && !out) { document.getElementById("batch-note").innerHTML = `<div class="warn err">Skriv inn mappen der kopiene skal lagres.</div>`; return; }
+    const out = document.getElementById("outdir").value.trim();
+    if (!out) { document.getElementById("batch-note").innerHTML = `<div class="warn err">Skriv inn mappen der kopiene skal lagres.</div>`; return; }
     startJob(api("/redact-batch", { out_dir: out, include_possible: document.getElementById("possible").checked }).then(s => {
       if (s.cancelled) { document.getElementById("batch-note").textContent = "Avbrutt."; return { state: "idle" }; }
       if (s.error) { document.getElementById("batch-note").innerHTML = `<div class="warn err">${esc(s.error)}</div>`; return { state: "idle" }; }

@@ -128,13 +128,22 @@ def test_paths_and_urls_are_not_secrets(text):
     assert not [p for p in detect_patterns(extract_text(text)) if p.category == "secret"]
 
 
-@pytest.mark.parametrize("text", [
-    "nøkkel: q7Rk2VwX9mT4pL8zB3nY6cJ1hF5d",
-    "https://files.example.com/a.pdf?sv=2024&sig=Xk9mT2qR7vB4nL8wZ3pY6cJ1hF5dGs0A",
-    "Q2hhcmxpZTk4X3NlY3JldF9rZXlfMjAyNF94eXo1",
-    "token=ab12CD34ef56GH78ij90KL12mn34",
+def _fake_key(seed: int, n: int = 32) -> str:
+    # Lages ved kjøring: oppdiktede nøkler skal ikke ligge i repoet (hemmelighetsskannere reagerer).
+    import random
+
+    rnd = random.Random(seed)
+    return "".join(rnd.choice("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789") for _ in range(n))
+
+
+@pytest.mark.parametrize("template", [
+    "nøkkel: {k}",
+    "https://files.example.com/a.pdf?id=7&s={k}",
+    "Vedlegg {k} fra kunden",
 ])
-def test_random_keys_are_still_secrets(text):
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_random_keys_are_still_secrets(template, seed):
+    text = template.format(k=_fake_key(seed))
     from xlent_scanner_light.extract import extract_text
     from xlent_scanner_light.patterns import detect_patterns
 

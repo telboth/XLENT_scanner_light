@@ -17,7 +17,7 @@ import tempfile
 import threading
 from pathlib import Path
 
-from xlent_scanner_light import APP_NAME, __version__, desktop
+from xlent_scanner_light import APP_NAME, __version__, desktop, privacy
 from xlent_scanner_light.i18n import msg, tr
 from xlent_scanner_light.instance import Instance
 from xlent_scanner_light.settings import app_data_dir
@@ -209,6 +209,8 @@ def _run_window(instance: Instance, paths: list[Path], minimized: bool) -> int:
             instance.publish(server.server_address[1], handler.token)
 
         threading.Thread(target=server.serve_forever, daemon=True).start()
+        privacy.exclude_from_error_reporting()
+        privacy.quiet_webview(lambda error: desktop.message_box(msg("Vinduet kunne ikke åpnes ({error}).", error=error)))
         # private_mode: ingen informasjonskapsler eller hurtigbuffer lagres mellom oppstarter.
         webview.start(ready, private_mode=True)
         server.shutdown()

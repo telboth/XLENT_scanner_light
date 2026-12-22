@@ -40,6 +40,11 @@ Set-Content -LiteralPath $one -Value "Kontaktperson: Kari Nordmann, tlf. 912 34 
 Start-Process -FilePath $exe -ArgumentList "`"$one`""
 Wait-For "vinduet startet" { (Test-Path $info) -and (Running).Count -eq 1 -and (Running)[0].MainWindowHandle -ne 0 }
 
+# Ingen krasjrapporter til Microsoft, verken fra programmet eller fra vinduskomponenten.
+$wer = "HKCU:\Software\Microsoft\Windows\Windows Error Reporting\ExcludedApplications"
+if ((Get-Item $wer).GetValue("Redaction Scanner.exe") -ne 1) { throw "Programmet er ikke unntatt fra feilrapportering" }
+Write-Host "OK: unntatt fra feilrapportering"
+
 # En ny oppstart skal levere stien til vinduet som kjører, og avslutte.
 $second = Start-Process -FilePath $exe -ArgumentList "`"$work`"" -PassThru
 if (-not $second.WaitForExit(30000)) { throw "Den andre prosessen avsluttet ikke" }
@@ -123,3 +128,4 @@ Wait-For "avinstallert" { -not (Test-Path $exe) -and (Running).Count -eq 0 }
 foreach ($v in $verbs) { if (Test-Path -LiteralPath $v) { throw "Menyvalget ligger igjen: $v" } }
 if ((Get-Item $run).GetValue("Redaction Scanner")) { throw "Start med Windows ligger igjen" }
 Write-Host "OK: menyvalg og autostart er fjernet"
+if ((Test-Path $wer) -and $null -ne (Get-Item $wer).GetValue("Redaction Scanner.exe")) { throw "Unntaket for feilrapportering ligger igjen" }

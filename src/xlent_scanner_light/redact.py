@@ -72,6 +72,7 @@ class RedactionReport:
     targets: list[Target] = field(default_factory=list)
     replaced: int = 0
     residue: list[str] = field(default_factory=list)  # tekst som fortsatt finnes etter sladding
+    residue_where: list[str] = field(default_factory=list)  # «tekst» (plassering) for hver rest
     warnings: list[str] = field(default_factory=list)
 
     @property
@@ -105,32 +106,70 @@ def _replacement(t: Target) -> str:
     return f"[{LABELS.get(t.category, 'SLADDET')}]"
 
 
+def _target_rx(text: str) -> re.Pattern:
+    """Hele forekomster av et mål. Grensen avhenger av tegnet i kanten: et beløp som «100»
+    skal treffes i «100kr», men ikke inne i «1000»; et navn ikke inne i et lengre ord."""
+    left = r"(?<!\d)" if text[:1].isdigit() else r"(?<!\w)" if text[:1].isalnum() else ""
+    right = r"(?!\d)" if text[-1:].isdigit() else r"(?!\w)" if text[-1:].isalnum() else ""
+    return re.compile(left + re.escape(text) + right)
+
+
 def _replace_all(text: str, targets: list[Target]) -> tuple[str, int]:
-    """Erstatter hele forekomster (ikke inne i lengre ord) av hvert mål."""
+    """Erstatter hele forekomster (ikke inne i lengre ord eller tall) av hvert mål."""
     n = 0
     for t in targets:
-        rx = re.compile(r"(?<!\w)" + re.escape(t.text) + r"(?!\w)")
-        text, k = rx.subn(_replacement(t), text)
+        text, k = _target_rx(t.text).subn(_replacement(t), text)
         n += k
     return text, n
 
 
 # ------------------------------------------------------------------ Office
+def _all_runs(para) -> list:
+    """Alle tekstbiter i avsnittet. I Word gir ``para.runs`` ikke tekst inne i lenker
+    (w:hyperlink), sporede endringer (w:ins) eller smarte koder, selv om teksten vises og
+    blir lest ut. Her tas alle w:r med som hører til akkurat dette avsnittet."""
+    p = getattr(para, "_p", None)
+    if p is None or not p.tag.endswith("}p") or "wordprocessingml" not in p.tag:
+        return list(para.runs)
+    from docx.oxml.ns import qn
+    from docx.text.run import Run
+
+    out = []
+    for r in p.iter(qn("w:r")):
+        owner = next(r.iterancestors(qn("w:p")), None)
+        if owner is p and next(r.iterancestors(qn("w:del")), None) is None:
+            out.append(Run(r, para))
+    return out
+
+
+def _redact_link_targets(part, targets: list[Target], rep: RedactionReport) -> None:
+    """Lenkeadressen ligger utenfor teksten (i relasjonene til delen). Inneholder den et
+    funn, erstattes hele adressen, ellers ville funnet følge med i kopien."""
+    keys = [t.text.casefold() for t in targets]
+    for rel in part.rels.values():
+        if rel.reltype.endswith("/hyperlink") and rel.is_external:
+            target = str(rel._target)
+            if any(k in target.casefold() for k in keys):
+                rel._target = "about:blank"
+                rep.replaced += 1
+
+
 def _redact_paragraph(para, targets: list[Target]) -> int:
     """Erstatter i ett avsnitt (python-docx eller python-pptx). Ligger et funn innenfor
     én tekstbit (run), beholdes formateringen. Krysser det flere, slås teksten sammen
     i første run, slik at ingenting av funnet blir stående igjen."""
     n = 0
-    for run in para.runs:
+    runs = _all_runs(para)
+    for run in runs:
         new, k = _replace_all(run.text, targets)
         if k:
             run.text = new
             n += k
-    full = "".join(r.text for r in para.runs)
+    full = "".join(r.text for r in runs)
     new, k = _replace_all(full, targets)
-    if k and para.runs:
-        para.runs[0].text = new
-        for r in para.runs[1:]:
+    if k and runs:
+        runs[0].text = new
+        for r in runs[1:]:
             r.text = ""
         n += k
     return n
@@ -158,6 +197,10 @@ def _docx(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> 
             continue
         seen.add(id(p._p))
         rep.replaced += _redact_paragraph(p, targets)
+    _redact_link_targets(d.part, targets, rep)
+    for section in d.sections:
+        for part in (section.header, section.footer, section.first_page_header, section.first_page_footer):
+            _redact_link_targets(part.part, targets, rep)
     cp = d.core_properties
     cp.author = cp.last_modified_by = cp.title = cp.subject = cp.keywords = cp.comments = ""
     d.save(str(dst))
@@ -217,6 +260,7 @@ def _pptx(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> 
         for tf in tfs:
             for para in tf.paragraphs:
                 rep.replaced += _redact_paragraph(para, targets)
+        _redact_link_targets(slide.part, targets, rep)
     cp = prs.core_properties
     cp.author = cp.last_modified_by = cp.title = cp.subject = cp.keywords = cp.comments = ""
     prs.save(str(dst))
@@ -363,9 +407,16 @@ def redact(
         targets = collect_targets(src, include_possible=include_possible, settings=settings)
     rep = RedactionReport(str(src), str(dst), targets=targets)
     _HANDLERS[fmt](src, dst, targets, rep)
-    # Kontroll: les kopien på nytt og let etter hver sladdet tekst.
-    after = extract(dst).text.casefold()
-    rep.residue = sorted({t.text for t in targets if t.text.casefold() in after})
+    # Kontroll: les kopien på nytt og let etter hver sladdet tekst, med samme grenser som
+    # ved erstatningen (ellers gir «234» treff inne i et annet tall som ikke er et funn).
+    where: dict[str, list[str]] = {}
+    for b in extract(dst).blocks:
+        low = b.text.casefold()
+        for t in targets:
+            if t.text.casefold() in low and re.search(_target_rx(t.text).pattern, b.text, re.IGNORECASE):
+                where.setdefault(t.text, []).append(b.location)
+    rep.residue = sorted(where)
+    rep.residue_where = [f"«{t}» ({', '.join(dict.fromkeys(where[t]))})" for t in rep.residue]
     return rep
 
 

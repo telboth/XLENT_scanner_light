@@ -417,7 +417,8 @@ def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool
             o.message = " ".join(rep.warnings)
         else:
             dst.unlink(missing_ok=True)
-            o.message = f"Ikke komplett: {len(rep.residue)} funn fantes fortsatt. Kopien er slettet."
+            o.message = (f"Ikke komplett: {len(rep.residue)} funn fantes fortsatt "
+                         f"({'; '.join(rep.residue_where[:5])}). Kopien er slettet.")
     if progress:
         progress(len(batch.files), len(batch.files), "")
     return results

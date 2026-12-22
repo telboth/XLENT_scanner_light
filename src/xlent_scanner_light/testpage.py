@@ -580,7 +580,11 @@ class Handler(BaseHTTPRequestHandler):
         if not rep.ok:
             return self._json(
                 HTTPStatus.UNPROCESSABLE_ENTITY,
-                {"error": f"Sladdingen er ikke komplett: {len(rep.residue)} funn finnes fortsatt i kopien. Filen er ikke sendt."},
+                {"error": "Sladdingen er ikke komplett, så kopien er ikke lagret. Disse funnene står fortsatt i "
+                          f"kopien: {'; '.join(rep.residue_where[:10])}"
+                          + (f" og {len(rep.residue_where) - 10} til" if len(rep.residue_where) > 10 else "")
+                          + ". Legg dem i hvitelisten hvis de ikke er sensitive, eller meld fra om feilen.",
+                 "residue": rep.residue_where},
             )
         stem = Path(name).stem
         if self.save_dialog is not None:

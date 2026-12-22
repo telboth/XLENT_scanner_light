@@ -19,7 +19,12 @@ from functools import cache
 from pathlib import Path
 
 from xlent_scanner_light.business import _LEGAL_FORMS
-from xlent_scanner_light.extract import UnsupportedFormat, decode_text
+from xlent_scanner_light.extract import (
+    UnsupportedFormat,
+    check_office,
+    check_spans,
+    decode_text,
+)
 from xlent_scanner_light.settings import MAX_ENTRIES, clean_entries
 from xlent_scanner_light.wordlists import load_lexicon, load_wordlists, normalize
 
@@ -241,6 +246,7 @@ def _cell(value) -> str:
 def _xlsx(path: Path, out: ListFile) -> None:
     from openpyxl import load_workbook
 
+    check_office(path, ".xlsx")
     wb = load_workbook(str(path), read_only=True, data_only=True)
     try:
         for ws in wb.worksheets:
@@ -309,7 +315,9 @@ def _docx(path: Path, out: ListFile) -> None:
     from docx.opc.exceptions import PackageNotFoundError
 
     try:
+        check_office(path, ".docx")
         d = Docx(str(path))
+        check_spans(d)
     except PackageNotFoundError as exc:
         raise ValueError("ikke en Word-fil") from exc
     lines = []

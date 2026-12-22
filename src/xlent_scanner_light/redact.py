@@ -226,24 +226,25 @@ def _xlsx(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> 
 
     wb = load_workbook(str(src))
     for ws in wb.worksheets:
-        for row in ws.iter_rows():
-            for cell in row:
-                if isinstance(cell.value, str):
-                    new, k = _replace_all(cell.value, targets)
-                    if k:
-                        cell.value = new
-                        rep.replaced += k
-                elif isinstance(cell.value, int | float) and not isinstance(cell.value, bool):
-                    # Tall som kontonummer eller fødselsnummer kan ligge lagret som tall.
-                    new, k = _replace_all(str(cell.value), targets)
-                    if k:
-                        cell.value = new
-                        rep.replaced += k
-        for row_cells in ws.iter_rows():
-            for cell in row_cells:
-                if cell.comment is not None:
-                    rep.warnings.append(f"Celle {ws.title}!{cell.coordinate} har en merknad. Den er fjernet.")
-                    cell.comment = None
+        # Bare celler som finnes. iter_rows() lager alle tomme celler også, og tar da alt minnet
+        # når det står én forvillet celle langt nede i arket.
+        cells = list(ws._cells.values())
+        for cell in cells:
+            if isinstance(cell.value, str):
+                new, k = _replace_all(cell.value, targets)
+                if k:
+                    cell.value = new
+                    rep.replaced += k
+            elif isinstance(cell.value, int | float) and not isinstance(cell.value, bool):
+                # Tall som kontonummer eller fødselsnummer kan ligge lagret som tall.
+                new, k = _replace_all(str(cell.value), targets)
+                if k:
+                    cell.value = new
+                    rep.replaced += k
+        for cell in cells:
+            if cell.comment is not None:
+                rep.warnings.append(f"Celle {ws.title}!{cell.coordinate} har en merknad. Den er fjernet.")
+                cell.comment = None
     wb.properties.creator = ""
     wb.properties.lastModifiedBy = ""
     wb.properties.title = ""
@@ -310,6 +311,7 @@ def _eml(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> N
 
 # ------------------------------------------------------------------ PDF
 _SCALE = 200 / 72  # rasteroppløsning for utsnitt: 200 dpi
+_MAX_PIXELS = 60_000_000  # svært store sider får lavere oppløsning, ellers går minnet tomt
 _PAD = 1.0  # punkter rundt hver sladdeboks
 
 
@@ -337,10 +339,11 @@ def _pdf(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> N
             if not boxes:
                 continue
             boxes = [(l - _PAD, b - _PAD, r + _PAD, t + _PAD) for l, b, r, t in boxes]
-            img = page.render(scale=_SCALE).to_pil().convert("RGB")
+            scale = min(_SCALE, (_MAX_PIXELS / max(w * h, 1.0)) ** 0.5)
+            img = page.render(scale=scale).to_pil().convert("RGB")
             draw = ImageDraw.Draw(img)
             for l, b, r, t in boxes:
-                draw.rectangle([l * _SCALE, (h - t) * _SCALE, r * _SCALE, (h - b) * _SCALE], fill="black")
+                draw.rectangle([l * scale, (h - t) * scale, r * scale, (h - b) * scale], fill="black")
             removed = []
             for obj in list(page.get_objects()):
                 if obj.type != raw.FPDF_PAGEOBJ_TEXT:
@@ -352,7 +355,7 @@ def _pdf(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> N
             for l, b, r, t in removed:
                 # Utsnittet dekker hele det fjernede tekstobjektet, så linjen ser lik ut, men er et bilde.
                 l, b, r, t = l - _PAD, b - _PAD, r + _PAD, t + _PAD
-                crop = img.crop((int(l * _SCALE), int((h - t) * _SCALE), int(r * _SCALE) + 1, int((h - b) * _SCALE) + 1))
+                crop = img.crop((int(l * scale), int((h - t) * scale), int(r * scale) + 1, int((h - b) * scale) + 1))
                 image = pdfium.PdfImage.new(pdf)
                 image.set_bitmap(pdfium.PdfBitmap.from_pil(crop))
                 image.set_matrix(pdfium.PdfMatrix().scale(r - l, t - b).translate(l, b))

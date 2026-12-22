@@ -82,10 +82,11 @@ def test_merge_and_version_check():
     from xlent_scanner_light.settings import merge
 
     base = Settings(allow=["A"], clients=["Kunde 1"], patterns=[{"name": "P", "regex": "x"}])
-    new = Settings(allow=["a", "B"], clients=["Kunde 2"], patterns=[{"name": "p", "regex": "y"}], disabled=["url"])
+    new = Settings(allow=["a", "B"], clients=["Kunde 2"], patterns=[{"name": "p", "regex": "y"}], disabled=["url"],
+                   redact_possible=False)
     m = merge(base, new)
     assert m.allow == ["A", "B"] and m.clients == ["Kunde 1", "Kunde 2"]
-    assert [p.regex for p in m.patterns] == ["y"] and m.disabled == ["url"]
+    assert [p.regex for p in m.patterns] == ["y"] and m.disabled == [] and m.redact_possible  # en fil fra en kollega slår ikke av noe
     with pytest.raises(ValueError, match="nyere versjon"):
         Settings.from_dict({"version": 99})
 

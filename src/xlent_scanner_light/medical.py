@@ -5,7 +5,8 @@ alene i en fagtekst («modeller for kreftdiagnostikk») sier ingenting om en per
 ordlisten teller bare når en person nevnes i samme avsnitt:
 - merket felt med verdi («Diagnose: …», «Legemiddel: …», «Pasient-ID: …»): sikkert
 - helseord og et personnavn i samme avsnitt: sikkert
-- helseord og et personord («pasienten», «den ansatte») uten navn: mulig
+- helseord og et personord («pasienten», «den ansatte», «hun») eller et uttrykk som bare
+  brukes om en person («er sykmeldt», «fikk diagnosen»), uten gjenkjent navn: mulig
 """
 from __future__ import annotations
 
@@ -73,11 +74,18 @@ _HEALTH_RE = re.compile(
     r"(?i)(?<![\w-])(?:" + "|".join(re.escape(w) for w in sorted(set(_HEALTH_WORDS), key=len, reverse=True))
     + r")(?![\w-])"
 )
+# Ord og uttrykk som bare brukes om en bestemt person («er sykmeldt», «fikk diagnosen»).
+# De gir et mulig funn også når personen ikke er gjenkjent (ukjent navn, «hun», «han»).
+_PERSONAL_STATE_RE = re.compile(
+    r"(?i)(?<![\w-])(?:(?:delvis |langtids)?sykm?e?meldt|sjukskriven|sygemeldt|on sick leave|"
+    r"(?:fikk|har fått|med|fått|stilt) diagnosen|(?:fick|har fått|med) diagnosen|diagnosed with|"
+    r"innlagt på (?:sykehus|psykiatrisk)|inlagd på sjukhus|indlagt på hospital|hospitali[sz]ed)(?![\w-])"
+)
 # Personord som peker på en bestemt person uten navn.
 _PERSON_WORDS = re.compile(
     r"(?i)(?<![\w])(?:pasienten|patienten|the patient|den ansatte|den anställde|den ansatte|medarbeideren|"
     r"medarbetaren|medarbejderen|arbeidstakeren|arbetstagaren|the employee|konsulenten|kandidaten|"
-    r"søkeren|sökanden|the candidate|eleven|studenten)(?![\w])"
+    r"søkeren|sökanden|the candidate|eleven|studenten|han|hun|hen|hon|she|he)(?![\w])"
 )
 # Fagtekst om helse som tema: et helseord rett før slike ord handler ikke om en person.
 _TOPIC_AFTER = re.compile(
@@ -118,7 +126,7 @@ def detect_medical(doc: Document, person_blocks: set[int]) -> list[MedicalHit]:
             s0 = len(text) - len(text.lstrip())
             add(s0, len(text.rstrip()), "sure", f"helsefelt (kolonne «{b.column_header.strip()}»)")
         named = i in person_blocks
-        person_word = bool(_PERSON_WORDS.search(text))
+        person_word = bool(_PERSON_WORDS.search(text)) or bool(_PERSONAL_STATE_RE.search(text))
         if not (named or person_word):
             continue
         for m in _HEALTH_RE.finditer(text):

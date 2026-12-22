@@ -84,3 +84,16 @@ def test_svart_og_sladdes():
 
 def test_kan_slaas_av():
     assert _med("Diagnose: Moderat depresjon", settings=Settings(disabled=["medical"])) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Kari Nordmann er sykmeldt med diagnosen diabetes type 2.",
+        "Hun er sykmeldt med diagnosen diabetes type 2.",
+        "Han fikk diagnosen epilepsi i fjor.",
+    ],
+)
+def test_ukjent_person_gir_mulig_funn(text):
+    found = _med(text)
+    assert found and all(level == "possible" for _, level in found)

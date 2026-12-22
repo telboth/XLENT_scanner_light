@@ -115,6 +115,14 @@ td.detail { background:var(--panel2); padding:12px; text-align:left; } td.detail
 .cols > div { display:flex; flex-direction:column; } .cols textarea { margin-top:auto; }
 .cols + .cols, .group { margin-top:22px; }
 .wide { grid-column:span 2; }
+.listhead { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+.listhead label.pick { font-size:13px; white-space:nowrap; }
+.cols > div.over textarea { border-color:var(--accent); background:var(--accent-soft); }
+.panel { margin-top:20px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:16px 18px; }
+.panel textarea { min-height:170px; margin-top:8px; } .panel .doc { background:var(--panel); white-space:pre-wrap; max-height:200px; }
+.panel select { font:14px var(--font); color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:6px 8px; max-width:100%; }
+.risky { display:flex; flex-wrap:wrap; gap:4px 18px; max-height:170px; overflow:auto; margin:6px 0 0; }
+textarea.short { min-height:64px; }
 @media (max-width:980px) {
   main.tab { grid-template-columns:minmax(0, 1fr); }
   .pair, .cols { grid-template-columns:minmax(0, 1fr); } .wide { grid-column:auto; }
@@ -129,6 +137,8 @@ td.detail { background:var(--panel2); padding:12px; text-align:left; } td.detail
 </header>
 <nav><button data-tab="t-doc" class="on">Dokument</button><button data-tab="t-folder">Mappe</button><button data-tab="t-watch">Mappevakt<span id="w-badge" hidden></span></button><button data-tab="t-ai">Til AI og tilbake</button><button data-tab="t-settings">Innstillinger</button></nav>
 </div>
+
+<div class="warn err" id="settings-problem" role="alert" style="margin:16px 24px 0" hidden></div>
 
 <main class="tab on" id="t-doc">
 <section>
@@ -223,13 +233,33 @@ td.detail { background:var(--panel2); padding:12px; text-align:left; } td.detail
   <h2>Innstillinger</h2>
   <p class="note">Én oppføring per linje. Lagres bare på denne maskinen: <code id="settings-path"></code></p>
   <div class="cols">
-    <div><h3>Hviteliste</h3><p class="note">Tekst som aldri skal regnes som funn, f.eks. firmanavn som ligner personnavn.</p><textarea class="list" id="s-allow"></textarea></div>
-    <div><h3>Svarteliste</h3><p class="note">Ord og uttrykk som alltid skal regnes som sensitive, f.eks. interne prosjektnavn. Hele ord; store og små bokstaver spiller ingen rolle.</p><textarea class="list" id="s-deny"></textarea></div>
-    <div><h3>Kundeliste</h3><p class="note">Navn på kunder eller andre virksomheter som skal regnes som funn. Listen forlater aldri maskinen, men er med når du eksporterer innstillingene.</p><textarea class="list" id="s-clients"></textarea></div>
+    <div data-list="allow"><div class="listhead"><h3>Hviteliste</h3><label class="pick">Hent fra fil ...<input type="file" class="list-file" accept=".xlsx,.csv,.docx,.txt" aria-label="Hent hvitelisten fra fil"></label></div><p class="note">Tekst som aldri skal regnes som funn, f.eks. firmanavn som ligner personnavn.</p><textarea class="list" id="s-allow"></textarea></div>
+    <div data-list="deny"><div class="listhead"><h3>Svarteliste</h3><label class="pick">Hent fra fil ...<input type="file" class="list-file" accept=".xlsx,.csv,.docx,.txt" aria-label="Hent svartelisten fra fil"></label></div><p class="note">Ord og uttrykk som alltid skal regnes som sensitive, f.eks. interne prosjektnavn. Hele ord; store og små bokstaver spiller ingen rolle.</p><textarea class="list" id="s-deny"></textarea></div>
+    <div data-list="clients"><div class="listhead"><h3>Kundeliste</h3><label class="pick">Hent fra fil ...<input type="file" class="list-file" accept=".xlsx,.csv,.docx,.txt" aria-label="Hent kundelisten fra fil"></label></div><p class="note">Navn på kunder eller andre virksomheter som skal regnes som funn. Listen forlater aldri maskinen, men er med når du eksporterer innstillingene.</p><textarea class="list" id="s-clients"></textarea></div>
   </div>
+  <p class="note" style="margin:8px 0 0">Har du listen i Excel, CSV eller Word? Velg «Hent fra fil», eller slipp filen på listen. Du ser hva som ble funnet før noe legges til.</p>
+  <div id="li" class="panel" hidden></div>
   <div class="cols">
-    <div class="wide"><h3>Egne mønstre</h3><p class="note">Ett per linje: <code>Navn | regulært uttrykk | alvorlighet</code>. Alvorlighet er gul, rød eller svart (gul hvis den utelates). Eksempel: <code>Prosjektkode | PRJ-\d{4} | rød</code></p><textarea class="list" id="s-patterns" spellcheck="false"></textarea></div>
+    <div class="wide"><h3>Egne mønstre</h3><p class="note">For numre og koder som følger en fast form, for eksempel saksnumre. Start med et eksempel, og tilpass det. Ett mønster per linje: <code>Navn | mønster | alvorlighet</code>, der alvorlighet er gul, rød eller svart.</p><textarea class="list" id="s-patterns" spellcheck="false"></textarea></div>
     <div><h3>Ignorer i mappeskanning</h3><p class="note">Fil- eller mappenavn som hoppes over. * passer alt, f.eks. *.tmp eller Arkiv. Med / gjelder mønsteret hele stien.</p><textarea class="list" id="s-ignore"></textarea></div>
+  </div>
+  <div class="panel">
+    <h3>Lag og prøv et mønster</h3>
+    <div class="row"><label for="pt-example">Eksempel</label><select id="pt-example"></select><button class="ghost" id="pt-insert">Sett inn</button></div>
+    <p class="note" id="pt-help" style="margin:8px 0 0"></p>
+    <details style="margin-top:8px"><summary>Slik leser du et mønster</summary>
+      <table style="margin-top:8px"><tbody>
+        <tr><td><code>PRJ-</code></td><td style="text-align:left">Vanlige tegn står for seg selv. Store og små bokstaver regnes som like.</td></tr>
+        <tr><td><code>\d</code></td><td style="text-align:left">Ett siffer. <code>\d{4}</code> er fire siffer, <code>\d{4,8}</code> er fire til åtte.</td></tr>
+        <tr><td><code>[A-Z]</code></td><td style="text-align:left">Én bokstav. <code>[A-Z]{2}</code> er to.</td></tr>
+        <tr><td><code>?</code></td><td style="text-align:left">Tegnet foran kan mangle. Et mellomrom og <code>?</code> betyr «med eller uten mellomrom».</td></tr>
+        <tr><td><code>\b</code></td><td style="text-align:left">Kanten av et ord eller tall, så mønsteret ikke treffer midt i noe lengre.</td></tr>
+        <tr><td><code>\.</code></td><td style="text-align:left">Et punktum. Uten skråstreken betyr punktum «hvilket som helst tegn».</td></tr>
+      </tbody></table></details>
+    <label for="pt-text" style="display:block; margin-top:14px">Prøv mønstrene på en tekst</label>
+    <textarea id="pt-text" class="short" placeholder="Lim inn noen linjer som skal gi treff, og gjerne noen som ikke skal det"></textarea>
+    <div class="row"><button class="ghost" id="pt-run">Prøv</button><span class="note">Teksten lagres ikke. Mønstrene lagres først når du trykker Lagre.</span></div>
+    <div id="pt-result" style="margin-top:12px"></div>
   </div>
   <h3 class="group">Hva skal finnes</h3>
   <p class="note">Navn, ID-numre, kontonumre, e-post, telefon og hemmeligheter finnes alltid.</p>
@@ -674,9 +704,12 @@ const lines = id => document.getElementById(id).value.split("\n").map(x => x.tri
 let SETTINGS = null;
 function fillSettings(d) {
   SETTINGS = d;
+  const problem = document.getElementById("settings-problem");
+  problem.hidden = !d.problem; problem.textContent = d.problem || "";
   document.getElementById("settings-path").textContent = d.path;
   for (const k of ["allow", "deny", "clients", "ignore"]) document.getElementById("s-" + k).value = d[k].join("\n");
   document.getElementById("s-patterns").value = d.patterns_text;
+  fillExamples(d.examples);
   document.getElementById("s-possible").checked = d.redact_possible;
   document.getElementById("s-companies").checked = d.redact_companies;
   document.getElementById("fb-count").textContent = `${d.feedback} feiltreff`;
@@ -701,6 +734,98 @@ document.getElementById("btn-save-settings").onclick = async () => {
   fillSettings(d);
   note.textContent = `Lagret ${new Date().toLocaleTimeString("no")}. Gjelder fra neste analyse.`;
 };
+// Lister fra fil: vis hva som ble funnet, og legg til først når brukeren bekrefter.
+const LIST_TEXT = { allow: "hvitelisten", deny: "svartelisten", clients: "kundelisten" };
+const liEl = document.getElementById("li");
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+function liShow(html) { liEl.innerHTML = html; liEl.hidden = false; liEl.scrollIntoView({ block: "nearest" }); }
+const liMessage = (cls, html) => liShow(`<div class="${cls}" style="margin:0">${html}</div>`);
+async function readList(kind, file) {
+  liMessage("note", `Leser ${esc(file.name)} ...`);
+  let d;
+  try {
+    const f = await readFile(file);
+    const r = await fetch("/list-read", { method: "POST", body: f, headers: { "X-Token": TOKEN, "X-List": kind, ...fileHeaders(f) } });
+    d = await r.json();
+  } catch (e) { d = { error: e instanceof TypeError ? offline(e) : e.message }; }
+  if (d.error) return liMessage("warn err", esc(d.error));
+  const several = d.columns.length > 1;
+  liShow(`<h3>Hent til ${LIST_TEXT[kind]} fra ${esc(d.file_name)}</h3>` + d.notes.map(n => `<p class="note">${esc(n)}</p>`).join("")
+    + (several ? `<div class="row"><label for="li-col">Hent fra</label><select id="li-col">` + d.columns.map((c, i) => `<option value="${i}">${esc(c.label)} (${c.values.length + c.risky.length + c.existing})</option>`).join("") + `</select></div>` : "")
+    + `<div id="li-body"></div>`);
+  if (several) document.getElementById("li-col").onchange = e => liColumn(kind, d.columns[+e.target.value]);
+  liColumn(kind, d.columns[0]);
+}
+function liColumn(kind, c) {
+  const body = document.getElementById("li-body");
+  const facts = [plural(c.values.length, "ny oppføring", "nye oppføringer")];
+  if (c.existing) facts.push(`${c.existing} står i listen fra før`);
+  if (c.duplicates) facts.push(plural(c.duplicates, "gjentakelse", "gjentakelser") + " er slått sammen");
+  if (c.truncated) facts.push("filen har flere enn listen har plass til, så resten er kuttet");
+  body.innerHTML = `<p style="margin:12px 0 0">${esc(facts.join(". "))}. Fjern eller rett linjer før du legger til.</p>
+    <textarea id="li-values" aria-label="Oppføringer som legges til" spellcheck="false"></textarea>`
+    + (c.risky.length ? `<div class="warn" style="margin:12px 0 0"><b>${plural(c.risky.length, "oppføring er holdt utenfor", "oppføringer er holdt utenfor")}</b> fordi de trolig gir mange falske treff. Kryss av de du vil ha med.
+      <button class="link" id="li-all">Kryss av alle</button><div class="risky">` + c.risky.map((r, i) => `<label><input type="checkbox" class="li-risky" value="${i}"> ${esc(r.text)} <span class="sig">${esc(r.reason)}</span></label>`).join("") + `</div></div>` : "")
+    + (c.short_example ? `<div class="row"><label><input type="checkbox" id="li-short" checked> Finn også navnene uten selskapsform, slik de ofte skrives i løpende tekst (gjelder f.eks. «${esc(c.short_example)}»)</label></div>` : "")
+    + `<div class="row"><button id="li-add"></button><button class="ghost" id="li-cancel">Avbryt</button><span class="note" id="li-note"></span></div>`;
+  const ta = document.getElementById("li-values"), add = document.getElementById("li-add");
+  ta.value = c.values.join("\n");
+  const boxes = [...body.querySelectorAll(".li-risky")];
+  const chosen = () => [...lines("li-values"), ...boxes.filter(b => b.checked).map(b => c.risky[+b.value].text)];
+  const count = () => { const n = chosen().length; add.textContent = `Legg til ${n} i ${LIST_TEXT[kind]}`; add.disabled = !n; };
+  ta.oninput = count; boxes.forEach(b => b.onchange = count); count();
+  if (boxes.length) document.getElementById("li-all").onclick = () => { boxes.forEach(b => b.checked = true); count(); };
+  document.getElementById("li-cancel").onclick = () => { liEl.hidden = true; liEl.innerHTML = ""; };
+  add.onclick = async () => {
+    add.disabled = true;
+    const short = document.getElementById("li-short");
+    const d = await api("/list-add", { list: kind, values: chosen(), short_names: !!short && short.checked }).catch(e => ({ error: offline(e) }));
+    if (d.error) { document.getElementById("li-note").innerHTML = `<span class="neg">${esc(d.error)}</span>`; add.disabled = false; return; }
+    // Behold endringer brukeren ikke har lagret i feltet ennå.
+    const have = new Set(lines("s-" + kind).map(x => x.toLowerCase()));
+    document.getElementById("s-" + kind).value = [...lines("s-" + kind), ...d.added.filter(x => !have.has(x.toLowerCase()))].join("\n");
+    liMessage("ok", `Lagt til i ${LIST_TEXT[kind]} og lagret: ${plural(d.names, "oppføring", "oppføringer")}${d.shorts ? ` og ${plural(d.shorts, "navn", "navn")} uten selskapsform` : ""}.`
+      + (d.skipped_shorts.length ? ` Disse er vanlige ord uten selskapsformen, så bare det fulle navnet er med: ${esc(d.skipped_shorts.slice(0, 15).join(", "))}${d.skipped_shorts.length > 15 ? " ..." : ""}.` : "") + " Gjelder fra neste analyse.");
+  };
+}
+document.querySelectorAll("[data-list]").forEach(el => {
+  el.querySelector(".list-file").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) readList(el.dataset.list, f); };
+  dropZone(el, f => readList(el.dataset.list, f));
+});
+
+// Egne mønstre: ferdige eksempler og prøving
+const ptSelect = document.getElementById("pt-example"), ptText = document.getElementById("pt-text"), ptResult = document.getElementById("pt-result");
+let EXAMPLES = [];
+function ptHelp() {
+  const e = EXAMPLES[+ptSelect.value];
+  if (e) document.getElementById("pt-help").textContent = `${e.help} Treffer for eksempel: ${e.samples.join(", ")}.`;
+}
+function fillExamples(list) {
+  if (EXAMPLES.length || !list) return;
+  EXAMPLES = list;
+  ptSelect.innerHTML = list.map((e, i) => `<option value="${i}">${esc(e.name)}</option>`).join("");
+  ptHelp();
+}
+ptSelect.onchange = ptHelp;
+document.getElementById("pt-insert").onclick = () => {
+  const e = EXAMPLES[+ptSelect.value], ta = document.getElementById("s-patterns");
+  if (!e) return;
+  const exists = lines("s-patterns").some(l => l.split("|")[0].trim().toLowerCase() === e.name.toLowerCase());
+  if (!exists) { ta.value = [...lines("s-patterns"), e.line].join("\n"); ta.scrollTop = ta.scrollHeight; }
+  const sample = e.samples.join("\n");
+  if (!ptText.value.includes(sample)) ptText.value = (ptText.value.trim() ? ptText.value.trimEnd() + "\n" : "") + sample;
+  ptRun();
+};
+async function ptRun() {
+  if (!ptText.value.trim()) { ptResult.innerHTML = `<p class="empty">Skriv inn en tekst å prøve på.</p>`; return; }
+  const d = await api("/patterns-test", { patterns_text: document.getElementById("s-patterns").value, text: ptText.value }).catch(e => ({ error: offline(e) }));
+  if (d.error) { ptResult.innerHTML = `<div class="warn err">${esc(d.error)}</div>`; return; }
+  ptResult.innerHTML = `<div class="doc" style="margin-bottom:10px">${d.html}</div><table><thead><tr><th>Mønster</th><th>Alvorlighet</th><th>Treff</th></tr></thead><tbody>` + d.patterns.map(p =>
+    `<tr><td>${esc(p.name)}</td><td>${riskBadge(p.severity)}</td><td style="text-align:left">${p.count ? `<b>${p.count}</b>: ${esc(p.hits.join(", "))}` : `<span class="empty">Ingen treff</span>`}`
+    + (p.too_slow ? `<div class="neg">Mønsteret er for tungt og ble stoppet. Gjør det enklere, for eksempel med færre + og *.</div>` : "")
+    + (p.builtin.length ? `<div class="sig">Noe av dette finner programmet allerede selv, som ${esc(p.builtin.join(", "))}.</div>` : "") + `</td></tr>`).join("") + `</tbody></table>`;
+}
+document.getElementById("pt-run").onclick = ptRun;
 document.getElementById("btn-export").onclick = async () => {
   const note = document.getElementById("import-note");
   try {

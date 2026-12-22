@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from email import policy
 from pathlib import Path
 
-from xlent_scanner_light.extract import extract
+from xlent_scanner_light.extract import decode_text, extract
 
 LABELS = {
     "person_name": "NAVN",
@@ -93,12 +93,19 @@ def targets_from_findings(findings, include_possible: bool = True, redact_compan
     return sorted(targets, key=lambda t: -len(t.text))
 
 
-def collect_targets(path: str | Path, include_possible: bool = True, settings=None) -> list[Target]:
+def collect_targets(path: str | Path, include_possible: bool = True, settings=None,
+                    warnings: list[str] | None = None) -> list[Target]:
     """Alle funn i dokumentet som skal sladdes. Hvitelisten og svartelisten i
-    ``settings`` gjelder; uten innstillinger brukes bare de innebygde detektorene."""
+    ``settings`` gjelder; uten innstillinger brukes bare de innebygde detektorene.
+    ``warnings`` får meldinger om egne mønstre som ikke ble kjørt ferdig."""
     from xlent_scanner_light.scan import find_all
 
-    return targets_from_findings(find_all(extract(path), settings), include_possible,
+    doc = extract(path)
+    before = len(doc.warnings)
+    findings = find_all(doc, settings)
+    if warnings is not None:
+        warnings += doc.warnings[before:]
+    return targets_from_findings(findings, include_possible,
                                  redact_companies=bool(settings and settings.redact_companies))
 
 
@@ -273,11 +280,7 @@ def _pptx(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> 
 
 
 def _text(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> None:
-    raw = src.read_bytes()
-    try:
-        text, enc = raw.decode("utf-8-sig"), "utf-8"
-    except UnicodeDecodeError:
-        text, enc = raw.decode("cp1252", errors="replace"), "cp1252"
+    text, enc = decode_text(src.read_bytes())
     new, k = _replace_all(text, targets)
     rep.replaced += k
     dst.write_text(new, encoding=enc, newline="")
@@ -409,9 +412,10 @@ def redact(
     fmt = src.suffix.lower().lstrip(".")
     if fmt not in _HANDLERS:
         raise ValueError(f"Sladding støttes ikke for .{fmt}")
+    warnings: list[str] = []
     if targets is None:
-        targets = collect_targets(src, include_possible=include_possible, settings=settings)
-    rep = RedactionReport(str(src), str(dst), targets=targets)
+        targets = collect_targets(src, include_possible=include_possible, settings=settings, warnings=warnings)
+    rep = RedactionReport(str(src), str(dst), targets=targets, warnings=warnings)
     _HANDLERS[fmt](src, dst, targets, rep)
     # Kontroll: les kopien på nytt og let etter hver sladdet tekst, med samme grenser som
     # ved erstatningen (ellers gir «234» treff inne i et annet tall som ikke er et funn).

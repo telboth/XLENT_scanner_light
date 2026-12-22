@@ -20,9 +20,11 @@ OutputBaseFilename=XLENT-scanner-light-{#AppVersion}-setup
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=xlent_scanner_light.ico
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayName=XLENT scanner light
+UninstallDisplayIcon={app}\XLENT scanner light.exe
 
 [Languages]
 Name: "norwegian"; MessagesFile: "compiler:Languages\Norwegian.isl"

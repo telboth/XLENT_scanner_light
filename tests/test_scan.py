@@ -199,3 +199,13 @@ def test_default_redact_dir_for_zip(tmp_path):
     with Scanner(Settings()) as sc:
         batch = sc.scan(z)
     assert default_redact_dir(batch) == tmp_path.resolve() / "arkiv_redacted"
+
+
+def test_redact_batch_can_be_cancelled(folder, tmp_path):
+    batch = Scanner(Settings()).scan(folder)
+    calls = []
+    out = redact_batch(batch, tmp_path / "ut", cancel=lambda: len(calls) >= 2,
+                       progress=lambda d, t, c: calls.append(d))
+    assert len(out) == 2 < len(batch.files)  # stopper mellom to filer
+    for o in out:
+        assert not o.ok or Path(o.output).is_file()  # det som er laget, er komplett

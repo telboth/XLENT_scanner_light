@@ -80,6 +80,8 @@ input[type=file] { position:absolute; width:1px; height:1px; opacity:0; pointer-
 .or { display:flex; align-items:center; gap:12px; margin:18px 0 8px; font-weight:600; }
 .or::after { content:""; flex:1; border-top:1px solid var(--line); }
 .note { color:var(--muted); font-size:13px; }
+details.level { margin-top:8px; border:1px solid var(--line); border-radius:8px; padding:6px 10px; }
+details.level > summary { cursor:pointer; font-weight:600; }
 .verdict { display:flex; align-items:center; gap:12px; flex-wrap:wrap; border:1px solid; border-radius:8px; padding:12px 14px; margin-bottom:14px; }
 .verdict b { font-size:15px; } .verdict .note { margin-left:auto; color:inherit; overflow-wrap:anywhere; }
 .verdict.grønn { background:var(--green-bg); border-color:var(--green-line); }
@@ -273,7 +275,7 @@ textarea.short { min-height:64px; }
   <p class="note" style="margin:8px 0 0">Har du listen i Excel, CSV eller Word? Velg «Hent fra fil», eller slipp filen på listen. Du ser hva som ble funnet før noe legges til.</p>
   <div id="li" class="panel" hidden></div>
   <div class="cols">
-    <div class="wide"><h3>Egne mønstre<button type="button" class="tip" data-help="mønster.om" aria-label="Forklaring: Egne mønstre">?</button></h3><p class="note">For numre og koder som følger en fast form, for eksempel saksnumre. Start med et eksempel, og tilpass det. Ett mønster per linje: <code>Navn | mønster | alvorlighet</code>, der alvorlighet er gul, rød eller svart.</p><textarea class="list" id="s-patterns" spellcheck="false"></textarea></div>
+    <div class="wide"><h3>Egne mønstre<button type="button" class="tip" data-help="mønster.om" aria-label="Forklaring: Egne mønstre">?</button></h3><p class="note">For numre og koder som følger en fast form, for eksempel saksnumre. Start med et eksempel, og tilpass det. Ett mønster per linje: <samp>Navn | mønster | alvorlighet</samp>, der alvorlighet er gul, rød eller svart.</p><textarea class="list" id="s-patterns" spellcheck="false"></textarea></div>
     <div><h3>Ignorer i mappeskanning<button type="button" class="tip" data-help="liste.ignore" aria-label="Forklaring: Ignorer i mappeskanning">?</button></h3><p class="note">Fil- eller mappenavn som hoppes over. * passer alt, f.eks. *.tmp eller Arkiv. Med / gjelder mønsteret hele stien.</p><textarea class="list" id="s-ignore"></textarea></div>
   </div>
   <div class="panel">
@@ -304,7 +306,7 @@ textarea.short { min-height:64px; }
 <section>
   <h2>Feiltreff til utviklerne<button type="button" class="tip" data-help="valg.feiltreff" aria-label="Forklaring: Feiltreff">?</button></h2>
   <p class="note">Hver gang du trykker «Ikke sensitivt», lagres en beskrivelse av feiltreffet: type, begrunnelse og formen på teksten («Aaaa Aaaaaaaa» for et navn). Selve teksten og resten av dokumentet lagres ikke. Eksporter filen og send den til den som har gitt deg programmet.</p>
-  <div class="row"><span id="fb-count" class="pill">0 feiltreff</span><button class="ghost" id="btn-fb-export">Eksporter feiltreff ...</button><button class="ghost" id="btn-fb-clear">Tøm</button><span class="note" id="fb-note"></span></div>
+  <div class="row"><span id="fb-count" class="pill"></span><button class="ghost" id="btn-fb-export">Eksporter feiltreff ...</button><button class="ghost" id="btn-fb-clear">Tøm</button><span class="note" id="fb-note"></span></div>
 </section>
 <section>
   <h2>Eksporter og importer</h2>
@@ -401,7 +403,7 @@ const STATIC = [];
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     if (n.nodeType === Node.TEXT_NODE) {
-      if (/\p{L}/u.test(n.data) && !n.parentElement.closest("script")) STATIC.push({ node: n, text: n.data.replace(/\s+/g, " ").trim(), before: /^\s/.test(n.data) ? " " : "", after: /\s$/.test(n.data) ? " " : "" });
+      if (/\p{L}/u.test(n.data) && !n.parentElement.closest("script, code")) STATIC.push({ node: n, text: n.data.replace(/\s+/g, " ").trim(), before: /^\s/.test(n.data) ? " " : "", after: /\s$/.test(n.data) ? " " : "" });
     } else for (const attr of ["placeholder", "title", "aria-label", "alt"])
       if (n.getAttribute(attr)) STATIC.push({ el: n, attr, text: n.getAttribute(attr) });
   }
@@ -707,19 +709,43 @@ async function startJob(promise) {
   }, 400);
 }
 function showProgress(s) {
+  // Skanning vises ved skanneknappen. Sladding vises ved «Sladd alle», der brukeren er.
+  if (s.kind === "redact") { progressEl.hidden = true; showRedactProgress(s); return; }
   progressEl.hidden = s.state !== "running";
-  document.getElementById("btn-cancel").hidden = s.kind !== "scan";
   const bar = document.getElementById("bar");
   bar.max = Math.max(1, s.total || 1); bar.value = s.done || 0;
   document.getElementById("progress-text").textContent = s.state === "running"
-    ? T(s.kind === "scan" ? "Skanner {n} av {total}" : "Sladder {n} av {total}", { n: s.done || 0, total: s.total || "?" }) + (s.current ? " – " + s.current : "") : "";
+    ? T("Skanner {n} av {total}", { n: s.done || 0, total: s.total || "?" }) + (s.current ? " – " + s.current : "") : "";
+}
+function showRedactProgress(s) {
+  const note = document.getElementById("batch-note");
+  const ra = document.getElementById("btn-redact-all");
+  if (ra) ra.disabled = s.state === "running";
+  if (!note || s.state !== "running") return;
+  if (!document.getElementById("rbar")) {
+    note.innerHTML = `<div class="row"><progress id="rbar" max="1" value="0"></progress><span class="note" id="rtext"></span><button class="ghost" id="btn-rcancel">${H("Avbryt")}</button></div>`;
+    document.getElementById("btn-rcancel").onclick = e => { e.target.disabled = true; e.target.textContent = T("Avbryter ..."); api("/job-cancel"); };
+  }
+  const bar = document.getElementById("rbar");
+  bar.max = Math.max(1, s.total || 1); bar.value = s.done || 0;
+  document.getElementById("rtext").textContent = T("Sladder {n} av {total}", { n: s.done || 0, total: s.total || "?" }) + (s.current ? " – " + s.current : "");
 }
 function jobDone(s) {
   if (s.state === "error") { batchEl.insertAdjacentHTML("afterbegin", `<div class="warn err">${esc(s.error)}</div>`); return; }
   if (s.kind === "scan") { lastBatch = s.result; renderBatch(s.result); return; }
   const r = s.result;
-  const fails = r.failed.map(f => `<li>${esc(f.file)}: ${esc(f.reason)}</li>`).join("");
-  document.getElementById("batch-note").innerHTML = `<div class="${r.failed.length ? "warn" : "ok"}">${H("{n} av {total} sladdede kopier lagret i {path}.", { n: r.ok, total: r.total, path: r.out_dir })}${fails ? `<ul>${fails}</ul>` : ""}</div>`;
+  const ra = document.getElementById("btn-redact-all");
+  if (ra) ra.disabled = false;
+  const note = document.getElementById("batch-note");
+  if (!note) return;
+  let h = `<b>${esc(plural(r.ok, "{n} sladdet kopi lagret i {path}.", "{n} sladdede kopier lagret i {path}.", { path: r.out_dir }))}</b>`;
+  if (r.cancelled) h += " " + H("Avbrutt etter {n} av {total} filer. Kopiene som ble laget, er komplette; resten av filene har ingen kopi.", { n: r.total, total: r.files });
+  if (r.failed.length) {
+    const li = r.failed.map(f => `<li>${esc(f.file)}: ${esc(f.reason)}</li>`).join("");
+    h += `<br>${esc(plural(r.failed.length, "{n} fil fikk ingen kopi:", "{n} filer fikk ingen kopi:"))}` +
+      (r.failed.length <= 10 ? `<ul>${li}</ul>` : `<details><summary>${H("Vis hvilke")}</summary><ul>${li}</ul></details>`);
+  }
+  note.innerHTML = `<div class="${r.failed.length || r.cancelled ? "warn" : "ok"}">${h}</div>`;
 }
 function renderBatch(b) {
   const counts = Object.entries(b.risk_counts).map(([k, v]) => `<span>${riskBadge(k)} ${v}</span>`).join("");
@@ -729,15 +755,17 @@ function renderBatch(b) {
   h += `<div class="row"><input type="text" id="outdir" placeholder="${H("Mappe for sladdede kopier")}" value="${esc(b.default_out || "")}" aria-label="${H("Mappe for sladdede kopier")}"><button class="ghost" id="btn-pick-out">${H("Velg annen mappe ...")}</button>` +
     `<button id="btn-redact-all">${H("Sladd alle")}</button>${tip("mappe.sladd_alle", T("Sladd alle"))}<label class="note"><input type="checkbox" id="possible" ${!SETTINGS || SETTINGS.redact_possible ? "checked" : ""}> ${H("Sladd også «mulige» funn")}</label></div><div id="batch-note" style="margin:12px 0"></div>`;
   if (!b.files.length) h += `<p class="empty">${H("Fant ingen filer som kan skannes.")}</p>`;
-  else {
-    h += `<table><thead><tr><th>${H("Fil")}</th><th>${H("Risiko")}${tip("risiko.om", T("Risiko"))}</th><th>${H("Funn")}</th><th></th></tr></thead><tbody>`;
-    for (const f of [...b.files].sort((x, y) => order(y.risk) - order(x.risk) || x.file.localeCompare(y.file))) {
-      let c = Object.entries(f.counts).map(([k, v]) => `${esc(k)}: ${v}`).join(", ") || H("Ingen funn");
-      if (f.error) c = esc(f.error);
-      else if (f.status === "not_checked") c += " · " + H("ikke kontrollert (ingen tekst funnet)");
-      h += `<tr><td>${esc(f.file)}</td><td>${riskBadge(f.risk)}</td><td>${c}</td><td>${f.total ? `<button class="link show" data-i="${f.index}">${H("Vis funn")}</button>` : ""}</td></tr><tr hidden><td colspan="4" class="detail" id="d-${f.index}"></td></tr>`;
-    }
-    h += `</tbody></table>`;
+  // Filer som ikke kunne leses eller kontrolleres, skal brukeren se uten å klikke.
+  const problems = b.files.filter(f => f.error || f.status === "not_checked");
+  if (problems.length) {
+    const li = problems.map(f => `<li>${esc(f.file)}: ${f.error ? esc(f.error) : H("ikke kontrollert (ingen tekst funnet)")}</li>`).join("");
+    h += `<div class="warn">${esc(plural(problems.length, "{n} fil kunne ikke leses eller kontrolleres og er ikke sjekket for sensitiv informasjon.", "{n} filer kunne ikke leses eller kontrolleres og er ikke sjekket for sensitiv informasjon."))}` +
+      (problems.length <= 10 ? `<ul>${li}</ul>` : `<details><summary>${H("Vis hvilke")}</summary><ul>${li}</ul></details>`) + `</div>`;
+  }
+  // Fillisten er delt etter risikonivå, lukket fra start. Radene lages først når en gruppe åpnes.
+  for (const level of ["svart", "rød", "gul", "grønn"]) {
+    const n = b.files.filter(f => f.risk === level).length;
+    if (n) h += `<details class="level" data-level="${level}"><summary>${riskBadge(level)} ${esc(plural(n, "{n} fil", "{n} filer"))}</summary><div class="level-body"></div></details>`;
   }
   if (b.skipped.length) h += `<details style="margin-top:12px"><summary class="note">${H("{n} hoppet over", { n: b.skipped.length })}</summary><table>` + b.skipped.map(s => `<tr><td>${esc(s.file)}</td><td class="sig">${esc(s.reason)}</td></tr>`).join("") + `</table></details>`;
   batchEl.innerHTML = h;
@@ -754,15 +782,33 @@ function renderBatch(b) {
       return s;
     }));
   };
-  batchEl.querySelectorAll("button.show").forEach(x => x.onclick = () => toggleDetail(+x.dataset.i, x));
+  batchEl.querySelectorAll("details.level").forEach(d => d.addEventListener("toggle", () => {
+    const body = d.querySelector(".level-body");
+    if (!d.open || body.dataset.filled) return;
+    body.dataset.filled = "1";
+    body.innerHTML = fileTable(b.files.filter(f => f.risk === d.dataset.level));
+    body.querySelectorAll("button.show").forEach(x => x.onclick = () => toggleDetail(+x.dataset.i, x));
+  }));
+}
+function fileTable(files) {
+  let h = `<table><thead><tr><th>${H("Fil")}</th><th>${H("Risiko")}${tip("risiko.om", T("Risiko"))}</th><th>${H("Funn")}</th><th></th></tr></thead><tbody>`;
+  for (const f of [...files].sort((x, y) => x.file.localeCompare(y.file))) {
+    let c = Object.entries(f.counts).map(([k, v]) => `${esc(k)}: ${v}`).join(", ") || H("Ingen funn");
+    if (f.error) c = esc(f.error);
+    else if (f.status === "not_checked") c += " · " + H("ikke kontrollert (ingen tekst funnet)");
+    h += `<tr><td>${esc(f.file)}</td><td>${riskBadge(f.risk)}</td><td>${c}</td><td>${f.total ? `<button class="link show" data-i="${f.index}">${H("Vis funn")}</button>` : ""}</td></tr><tr hidden><td colspan="4" class="detail" id="d-${f.index}"></td></tr>`;
+  }
+  return h + `</tbody></table>`;
 }
 async function refreshBatch() {
   if (!lastBatch) return;
   const kept = ["outdir", "possible", "values"].map(id => document.getElementById(id));
+  const opened = [...batchEl.querySelectorAll("details.level[open]")].map(x => x.dataset.level);
   const d = await api("/batch-get").catch(() => ({}));
   if (!d.result) return;
   lastBatch = d.result; renderBatch(d.result);
   for (const old of kept) if (old) { const el = document.getElementById(old.id); el.value = old.value; el.checked = old.checked; }
+  batchEl.querySelectorAll("details.level").forEach(x => x.open = opened.includes(x.dataset.level));
 }
 const order = r => ["grønn", "gul", "rød", "svart"].indexOf(r);
 async function toggleDetail(i, btn) {

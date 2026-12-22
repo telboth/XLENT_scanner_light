@@ -80,7 +80,21 @@ Start-Process -FilePath $exe -ArgumentList "--minimert"
 Wait-For "startet skjult med mappevakten på" { (Test-Path $info) -and (Api "/watch-get").ready }
 if ((Running)[0].MainWindowHandle -ne 0) { throw "Vinduet er synlig etter skjult start" }
 
+# «Avslutt» skal virke også når vinduet aldri har vært vist.
+$q = Start-Process -FilePath $exe -ArgumentList "--avslutt" -Wait -PassThru
+if ($q.ExitCode -ne 0) {
+  (Running) | Format-List Id, Responding, MainWindowHandle, MainWindowTitle, Threads | Out-String | Write-Host
+  # Vis hvor hver tråd står, så en feil her kan forstås uten Windows-maskin.
+  (Running) | ForEach-Object { uvx py-spy dump --pid $_.Id | Out-String | Write-Host }
+  throw "--avslutt ga kode $($q.ExitCode) etter skjult start"
+}
+Wait-For "avsluttet etter skjult start" { (Running).Count -eq 0 }
+
+# Avinstallering mens programmet kjører skjult.
+Start-Process -FilePath $exe -ArgumentList "--minimert"
+Wait-For "startet skjult igjen" { (Test-Path $info) -and (Api "/watch-get").ready }
 $x = Start-Process -FilePath (Join-Path $dir "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+Write-Host "Avinstallering: kode $($x.ExitCode), prosesser $((Running).Count), exe finnes: $(Test-Path $exe)"
 Wait-For "avinstallert" { -not (Test-Path $exe) -and (Running).Count -eq 0 }
 foreach ($v in $verbs) { if (Test-Path -LiteralPath $v) { throw "Menyvalget ligger igjen: $v" } }
 if ((Get-Item $run).GetValue("XLENT scanner light")) { throw "Start med Windows ligger igjen" }

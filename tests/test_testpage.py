@@ -322,3 +322,21 @@ def test_settings_patterns_import_export(server, tmp_path):
     assert status == 400 and "JSON" in d["error"]
     status, d = _api(server, "/settings-import", {"content": exported, "mode": "replace"})
     assert status == 200 and d["clients"] == ["Nordlys Energi"]
+
+
+def test_allow_add_records_feedback_without_text(server):
+    finding = {"key": "secret", "level": "mulig", "score": None, "reason": "lang tilfeldig streng (mulig nøkkel)",
+               "signals": [], "location": "Side 29, linje 11", "format": "pdf"}
+    status, d = _api(server, "/allow-add", {"text": "com/file/d/abc/view", "finding": finding})
+    assert status == 200 and d["feedback"] == 1
+    token = server.RequestHandlerClass.token
+    req = urllib.request.Request(_url(server, "/feedback-export"), data=b"{}", method="POST",
+                                 headers={"Content-Type": "application/json", "X-Token": token})
+    with urllib.request.urlopen(req) as r:
+        body = r.read().decode("utf-8")
+    assert "abc" not in body and "aaa/aaaa/a/aaa/aaaa" in body
+    _, s = _api(server, "/settings-get")
+    assert s["feedback"] == 1
+    _api(server, "/feedback-clear")
+    _, s = _api(server, "/settings-get")
+    assert s["feedback"] == 0

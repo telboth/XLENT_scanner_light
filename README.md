@@ -37,6 +37,10 @@ lastes opp til en release når en versjonstag (`v*`) pushes. Den installerer per
 administratorrettigheter, under `%LOCALAPPDATA%\Programs\XLENT scanner light`. Programmet bruker
 Edge WebView2, som følger med Windows 10 og 11.
 
+For testere: se [docs/testveiledning.md](docs/testveiledning.md) (installasjon, SmartScreen,
+og hvordan man melder fra om feiltreff uten å sende dokumenttekst). En tag `v*` lager en
+release som **utkast**; den blir offentlig først når noen publiserer den på GitHub.
+
 Bygget sjekkes mot en størrelsesgrense (`tools/check_size.py`: installer høyst 60 MB, installert
 mappe høyst 150 MB) og kjører en selvtest (`--selftest`) både før og etter installasjon.
 

@@ -1,6 +1,6 @@
 ﻿; Inno Setup-skript for Redaction Scanner (het XLENT scanner light til og med 0.6.0).
 ; Installerer per bruker (ingen administratorrettigheter) under %LOCALAPPDATA%\Programs.
-; Bygg: ISCC.exe /DAppVersion=0.8.0 packaging\windows\installer.iss
+; Bygg: ISCC.exe /DAppVersion=0.9.0 packaging\windows\installer.iss
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"

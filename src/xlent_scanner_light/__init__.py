@@ -5,4 +5,4 @@
 # Installasjonen (packaging/) skriver navnet selv; tests/test_installer.py passer på at det er det samme.
 APP_NAME = "Redaction Scanner"
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"

@@ -135,6 +135,8 @@ class Settings:
     redact_possible: bool = True
     # Firmanavn vises som funn, men sladdes bare når dette er slått på.
     redact_companies: bool = False
+    # Se etter ny versjon på GitHub når programmet starter (update.py). Det eneste programmet sender ut.
+    check_updates: bool = True
 
     def __post_init__(self) -> None:
         self.allow = clean_entries(self.allow)
@@ -152,6 +154,7 @@ class Settings:
                          if g in OPTIONAL_GROUPS]
         self.redact_possible = bool(self.redact_possible)
         self.redact_companies = bool(self.redact_companies)
+        self.check_updates = bool(self.check_updates)
         self._allow_keys = {_key(t) for t in self.allow}
         self._deny_re = _deny_regex(self.deny)
         self._client_re = _deny_regex(self.clients)
@@ -207,6 +210,7 @@ class Settings:
             "disabled": list(self.disabled),
             "redact_possible": self.redact_possible,
             "redact_companies": self.redact_companies,
+            "check_updates": self.check_updates,
         }
 
     @classmethod
@@ -224,7 +228,7 @@ class Settings:
                 if not isinstance(data[name], list):
                     raise ValueError(msg("«{name}» må være en liste.", name=name))
                 kwargs[name] = data[name]
-        for flag in ("redact_possible", "redact_companies"):
+        for flag in ("redact_possible", "redact_companies", "check_updates"):
             if flag in data:
                 if not isinstance(data[flag], bool):
                     raise ValueError(msg("«{name}» må være true eller false.", name=flag))
@@ -289,6 +293,7 @@ def merge(base: Settings, incoming: Settings) -> Settings:
         disabled=[g for g in base.disabled if g in incoming.disabled],
         redact_possible=base.redact_possible or incoming.redact_possible,
         redact_companies=base.redact_companies or incoming.redact_companies,
+        check_updates=base.check_updates,  # et personlig valg, følger ikke med en delt fil
     )
 
 

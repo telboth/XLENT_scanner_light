@@ -265,8 +265,9 @@ def test_switch_translates_answers_from_the_program(server):
 
 # ------------------------------------------------------------------ «ingenting sendes ut»
 def test_program_has_no_code_for_calling_out():
-    """Siden «Om programmet» sier at programmet ikke kobler seg til internett. Eneste klient i koden er den som
-    leverer en fil til vinduet som alt kjører, på samme maskin."""
+    """Siden «Om programmet» sier at dokumentene ikke forlater maskinen, og at det eneste programmet sender ut, er
+    spørsmålet til GitHub om ny versjon. Ellers er eneste klient den som leverer en fil til vinduet som alt kjører,
+    på samme maskin."""
     clients = {"urllib.request", "http.client", "requests", "httpx", "aiohttp", "ftplib", "smtplib", "socket", "ssl", "websocket"}
     for path in sorted(collect.SRC.glob("*.py")):
         used = set()
@@ -275,7 +276,12 @@ def test_program_has_no_code_for_calling_out():
                 used |= {a.name for a in node.names}
             elif isinstance(node, ast.ImportFrom) and node.module:
                 used |= {node.module, *(f"{node.module}.{a.name}" for a in node.names)}
-        if path.name != "instance.py":
+        if path.name == "update.py":
+            assert used & clients <= {"urllib.request", "ssl"}, used & clients
+        elif path.name != "instance.py":
             assert not used & clients, (path.name, used & clients)
     instance = (collect.SRC / "instance.py").read_text(encoding="utf-8")
     assert set(re.findall(r"https?://([^/:\"'{]+)", instance)) <= {"127.0.0.1"}
+    upd = (collect.SRC / "update.py").read_text(encoding="utf-8")
+    assert set(re.findall(r"https://([^/:\"'{]+)", upd)) == {"api.github.com", "github.com"}
+    assert upd.count("urlopen(") == 1 and "RELEASES_URL" in upd.split("urlopen(")[0].rsplit("def ", 1)[1]

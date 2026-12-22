@@ -354,6 +354,11 @@
   "da": "Det, du selv indsætter i en AI-tjeneste eller sender til andre.",
   "en": "Whatever you paste into an AI service or send to others yourself."
  },
+ "Det eneste programmet selv sender ut, er et spørsmål til GitHub om det finnes en nyere versjon: høyst én gang i døgnet når programmet starter, og når du trykker «Se etter ny versjon». Spørsmålet inneholder ingenting om deg eller dokumentene, men GitHub ser IP-adressen, som ved alle besøk på et nettsted. Du kan slå det av under Innstillinger.": {
+  "sv": "Det enda programmet självt skickar ut är en fråga till GitHub om det finns en nyare version: högst en gång per dygn när programmet startar, och när du trycker på “Sök efter ny version”. Frågan innehåller inget om dig eller dokumenten, men GitHub ser IP-adressen, som vid alla besök på en webbplats. Du kan stänga av det under Inställningar.",
+  "da": "Det eneste, programmet selv sender ud, er et spørgsmål til GitHub om, der findes en nyere version: højst én gang i døgnet, når programmet starter, og når du trykker på “Søg efter ny version”. Spørgsmålet indeholder intet om dig eller dokumenterne, men GitHub ser IP-adressen, som ved alle besøg på et websted. Du kan slå det fra under Indstillinger.",
+  "en": "The only thing the program itself sends out is a question to GitHub about whether a newer version exists: at most once a day when the program starts, and when you press “Check for a new version”. The question contains nothing about you or the documents, but GitHub sees the IP address, as with any visit to a website. You can turn it off under Settings."
+ },
  "Det finner ikke alt. Uvanlige navn, skrivefeil og opplysninger uten tydelig sammenheng kan glippe. Les alltid gjennom før du deler.": {
   "sv": "Det hittar inte allt. Ovanliga namn, stavfel och uppgifter utan tydligt sammanhang kan missas. Läs alltid igenom innan du delar.",
   "da": "Det finder ikke alt. Usædvanlige navne, stavefejl og oplysninger uden tydelig sammenhæng kan blive overset. Læs altid igennem, før du deler.",
@@ -404,10 +409,15 @@
   "da": "Dokument",
   "en": "Document"
  },
- "Dokumentene leses, analyseres og sladdes på denne maskinen. Programmet kobler seg ikke til internett. Det har ingen innlogging, ingen bruksstatistikk og ingen automatisk oppdatering.": {
-  "sv": "Dokumenten läses, analyseras och maskeras på den här datorn. Programmet ansluter inte till internet. Det har ingen inloggning, ingen användningsstatistik och ingen automatisk uppdatering.",
-  "da": "Dokumenterne læses, analyseres og maskeres på denne computer. Programmet opretter ikke forbindelse til internettet. Det har intet login, ingen brugsstatistik og ingen automatisk opdatering.",
-  "en": "Documents are read, analysed and redacted on this computer. The program does not connect to the internet. It has no sign-in, no usage statistics and no automatic updates."
+ "Dokumentene forlater ikke maskinen": {
+  "sv": "Dokumenten lämnar inte datorn",
+  "da": "Dokumenterne forlader ikke computeren",
+  "en": "The documents never leave this computer"
+ },
+ "Dokumentene leses, analyseres og sladdes på denne maskinen. Verken dokumenter, funn eller innstillinger sendes noe sted. Programmet har ingen innlogging og ingen bruksstatistikk, og det laster ikke ned eller installerer noe av seg selv.": {
+  "sv": "Dokumenten läses, analyseras och maskeras på den här datorn. Varken dokument, träffar eller inställningar skickas någonstans. Programmet har ingen inloggning och ingen användningsstatistik, och det laddar inte ner eller installerar något av sig självt.",
+  "da": "Dokumenterne læses, analyseres og maskeres på denne computer. Hverken dokumenter, fund eller indstillinger sendes nogen steder hen. Programmet har intet login og ingen brugsstatistik, og det downloader eller installerer ikke noget af sig selv.",
+  "en": "The documents are read, analysed and redacted on this computer. Neither documents, findings nor settings are sent anywhere. The program has no sign-in and no usage statistics, and it never downloads or installs anything by itself."
  },
  "Dokumentet har {n} tekstblokker. Alle er analysert, men bare de første {max} vises.": {
   "sv": "Dokumentet har {n} textblock. Alla har analyserats, men bara de första {max} visas.",
@@ -418,6 +428,11 @@
   "sv": "Dokumentvariabel",
   "da": "Dokumentvariabel",
   "en": "Document variable"
+ },
+ "Du har den nyeste versjonen.": {
+  "sv": "Du har den senaste versionen.",
+  "da": "Du har den nyeste version.",
+  "en": "You have the latest version."
  },
  "E-POST": {
   "sv": "E-POST",
@@ -608,6 +623,11 @@
   "sv": "Klart: {n} ersättningar, kontrollerat utan rester.",
   "da": "Færdig: {n} erstatninger, kontrolleret uden rester.",
   "en": "Done: {n} replacements, checked, nothing left behind."
+ },
+ "Fikk ikke kontakt med GitHub. Prøv igjen senere.": {
+  "sv": "Fick ingen kontakt med GitHub. Försök igen senare.",
+  "da": "Kunne ikke få kontakt med GitHub. Prøv igen senere.",
+  "en": "Could not reach GitHub. Try again later."
  },
  "Fikk ikke kontakt med programmets motor ({error}). Start programmet på nytt.": {
   "sv": "Fick inte kontakt med programmets motor ({error}). Starta om programmet.",
@@ -1479,6 +1499,11 @@
   "da": "Tilføjet til {list} og gemt.",
   "en": "Added to {list} and saved."
  },
+ "Last ned": {
+  "sv": "Ladda ner",
+  "da": "Download",
+  "en": "Download"
+ },
  "Lastet ned: {name}": {
   "sv": "Nedladdat: {name}",
   "da": "Downloadet: {name}",
@@ -1618,6 +1643,11 @@
   "sv": "Listan töms när programmet avslutas.",
   "da": "Listen tømmes, når programmet afsluttes.",
   "en": "The list is cleared when the program is closed."
+ },
+ "Lukk": {
+  "sv": "Stäng",
+  "da": "Luk",
+  "en": "Close"
  },
  "Lukker du programmet, stopper vakten til neste gang det åpnes.": {
   "sv": "Om du stänger programmet stoppas bevakningen tills det öppnas igen.",
@@ -2044,11 +2074,6 @@
   "da": "Programmet kører allerede, men svarer ikke. Afslut det i Jobliste, og prøv igen.",
   "en": "The program is already running but is not responding. End it in Task Manager and try again."
  },
- "Programmet sender ingenting ut": {
-  "sv": "Programmet skickar ingenting vidare",
-  "da": "Programmet sender intet ud",
-  "en": "The program sends nothing out"
- },
  "Prosjektkode": {
   "sv": "Projektkod",
   "da": "Projektkode",
@@ -2169,6 +2194,16 @@
   "da": "Sats",
   "en": "Rate"
  },
+ "Se etter ny versjon": {
+  "sv": "Sök efter ny version",
+  "da": "Søg efter ny version",
+  "en": "Check for a new version"
+ },
+ "Se etter ny versjon når programmet starter": {
+  "sv": "Sök efter ny version när programmet startar",
+  "da": "Søg efter ny version, når programmet starter",
+  "en": "Check for a new version when the program starts"
+ },
  "Seksuell orientering": {
   "sv": "Sexuell läggning",
   "da": "Seksuel orientering",
@@ -2178,6 +2213,11 @@
   "sv": "Känsliga fynd – dela inte utan maskering",
   "da": "Følsomme fund – del ikke uden maskering",
   "en": "Sensitive findings – do not share without redacting"
+ },
+ "Ser etter ...": {
+  "sv": "Söker ...",
+  "da": "Søger ...",
+  "en": "Checking ..."
  },
  "Server": {
   "sv": "Server",
@@ -2824,6 +2864,11 @@
   "da": "UDDANNELSE",
   "en": "EDUCATION"
  },
+ "Ugyldig lenke.": {
+  "sv": "Ogiltig länk.",
+  "da": "Ugyldigt link.",
+  "en": "Invalid link."
+ },
  "Ukjent adresse.": {
   "sv": "Okänd adress.",
   "da": "Ukendt adresse.",
@@ -2998,6 +3043,16 @@
   "sv": "Version",
   "da": "Version",
   "en": "Version"
+ },
+ "Versjon {version} er tilgjengelig.": {
+  "sv": "Version {version} finns tillgänglig.",
+  "da": "Version {version} er tilgængelig.",
+  "en": "Version {version} is available."
+ },
+ "Viktig oppdatering: {app} {version} retter en alvorlig feil. Last ned og installer den nye versjonen.": {
+  "sv": "Viktig uppdatering: {app} {version} rättar ett allvarligt fel. Ladda ner och installera den nya versionen.",
+  "da": "Vigtig opdatering: {app} {version} retter en alvorlig fejl. Download og installer den nye version.",
+  "en": "Important update: {app} {version} fixes a serious error. Download and install the new version."
  },
  "Vinduet kunne ikke åpnes ({error}).": {
   "sv": "Fönstret kunde inte öppnas ({error}).",
@@ -3818,6 +3873,11 @@
   "sv": "{app} hittar och maskerar känslig information i dokument innan du delar dem, till exempel med en AI-tjänst.",
   "da": "{app} finder og maskerer følsomme oplysninger i dokumenter, før du deler dem, for eksempel med en AI-tjeneste.",
   "en": "{app} finds and redacts sensitive information in documents before you share them, for example with an AI service."
+ },
+ "{app} {version} er tilgjengelig.": {
+  "sv": "{app} {version} finns tillgänglig.",
+  "da": "{app} {version} er tilgængelig.",
+  "en": "{app} {version} is available."
  },
  "{app}: mappevakten er på": {
   "sv": "{app}: mappbevakningen är på",

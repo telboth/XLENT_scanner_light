@@ -10,12 +10,22 @@ hemmeligheter) finnes, sammen med sladding, mappeskanning, rapporter og et progr
 
 ## Prinsipper
 
-- All behandling skjer lokalt. Ingen telemetri, sentral lagring eller nettverksoverføring.
+- All behandling skjer lokalt. Ingen telemetri eller sentral lagring, og dokumenter, funn og innstillinger
+  sendes aldri ut. Eneste unntak er et oppslag i den offentlige releaselisten på GitHub for å se om det finnes
+  en nyere versjon (høyst én gang i døgnet, uten noe om brukeren, kan slås av; se `update.py`).
 - Lite og enkelt å installere: ingen Ollama, ingen spaCy, ingen Docling/torch, ingen OCR.
 - PDF-er uten tekstlag rapporteres som «ikke kontrollert», ikke som rene.
 - PDF-anonymisering beholder PDF-formatet (ekte sladding: teksten fjernes, ikke bare dekkes over).
 - Navnedeteksjon: norsk, svensk, dansk og engelsk primært; tysk, fransk og spansk er «nice to have».
 - Ingen ekte kundedata i tester, logger eller eksempler.
+
+## Release
+
+En release lages fra en tag `vX.Y.Z` på main (se `.github/workflows/windows.yml`), med notater fra
+`docs/release/vX.Y.Z.md`. Programmet varsler om publiserte releaser (ikke utkast). Står
+`<!-- redaction-scanner: important -->` i release-teksten, sier varselet at oppdateringen er viktig,
+for alle som har en eldre versjon. Bruk det når en versjon retter en feil som kan la sensitiv
+informasjon stå igjen.
 
 ## Lisens
 

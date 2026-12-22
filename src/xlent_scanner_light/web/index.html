@@ -178,6 +178,7 @@ textarea.short { min-height:64px; }
 </div>
 
 <div class="warn err" id="settings-problem" role="alert" style="margin:16px 24px 0" hidden></div>
+<div class="warn" id="update-note" role="status" style="margin:16px 24px 0" hidden></div>
 
 <main class="tab on" id="t-doc">
 <section>
@@ -304,6 +305,7 @@ textarea.short { min-height:64px; }
   <p class="note">Navn, ID-numre, kontonumre, e-post, telefon og hemmeligheter finnes alltid.</p>
   <div class="row" id="s-groups"></div>
   <div class="row"><label><input type="checkbox" id="s-possible"> Sladd også «mulige» funn som standard</label><button type="button" class="tip" data-help="valg.mulige" aria-label="Forklaring: Sladd mulige funn">?</button></div>
+  <div class="row"><label><input type="checkbox" id="s-updates"> Se etter ny versjon når programmet starter</label><button type="button" class="tip" data-help="valg.oppdatering" aria-label="Forklaring: Se etter ny versjon">?</button></div>
   <div class="row"><label><input type="checkbox" id="s-companies"> Sladd firmanavn (de vises alltid som funn, men sladdes ikke som standard)</label><button type="button" class="tip" data-help="valg.firma" aria-label="Forklaring: Sladd firmanavn">?</button></div>
   <div class="row"><button id="btn-save-settings">Lagre</button><span class="note" id="settings-note"></span></div>
 </section>
@@ -329,12 +331,13 @@ textarea.short { min-height:64px; }
 <section class="lead">
   <h2>Om programmet</h2>
   <p>{app} finner og sladder sensitiv informasjon i dokumenter før du deler dem, for eksempel med en AI-tjeneste.</p>
-  <p>Versjon <b>__VERSION__</b></p>
+  <p>Versjon <b>__VERSION__</b> <button type="button" class="ghost" id="btn-update">Se etter ny versjon</button> <span class="note" id="update-status" role="status"></span></p>
   <p class="note">Åpen kildekode fra XLENT, med lisensen Apache 2.0. Navnelistene bygger på data fra Statistisk sentralbyrå (CC BY 4.0), Statistiska centralbyrån, Danmarks Statistik og US Social Security Administration.</p>
 </section>
 <section class="local">
-  <h2>Programmet sender ingenting ut</h2>
-  <p>Dokumentene leses, analyseres og sladdes på denne maskinen. Programmet kobler seg ikke til internett. Det har ingen innlogging, ingen bruksstatistikk og ingen automatisk oppdatering.</p>
+  <h2>Dokumentene forlater ikke maskinen</h2>
+  <p>Dokumentene leses, analyseres og sladdes på denne maskinen. Verken dokumenter, funn eller innstillinger sendes noe sted. Programmet har ingen innlogging og ingen bruksstatistikk, og det laster ikke ned eller installerer noe av seg selv.</p>
+  <p>Det eneste programmet selv sender ut, er et spørsmål til GitHub om det finnes en nyere versjon: høyst én gang i døgnet når programmet starter, og når du trykker «Se etter ny versjon». Spørsmålet inneholder ingenting om deg eller dokumentene, men GitHub ser IP-adressen, som ved alle besøk på et nettsted. Du kan slå det av under Innstillinger.</p>
   <h3>Dette kan likevel forlate maskinen</h3>
   <ul>
     <li>Det du selv limer inn i en AI-tjeneste eller sender til andre.</li>
@@ -996,14 +999,15 @@ function fillSettings(d) {
   fillExamples(d.examples);
   document.getElementById("s-possible").checked = d.redact_possible;
   document.getElementById("s-companies").checked = d.redact_companies;
+  document.getElementById("s-updates").checked = d.check_updates;
   document.getElementById("fb-count").textContent = T("{n} feiltreff", { n: d.feedback });
   document.getElementById("s-groups").innerHTML = Object.entries(d.groups).map(([k, label]) =>
     `<span><label><input type="checkbox" class="grp" value="${esc(k)}" ${d.disabled.includes(k) ? "" : "checked"}> ${esc(label)}</label>${I18N.help["gruppe." + k] ? tip("gruppe." + k, label) : ""}</span>`).join("");
-  document.querySelectorAll("#t-settings textarea.list, #s-possible, #s-companies").forEach(el => savedForm.set(el.id, el.type === "checkbox" ? el.checked : el.value));
+  document.querySelectorAll("#t-settings textarea.list, #s-possible, #s-companies, #s-updates").forEach(el => savedForm.set(el.id, el.type === "checkbox" ? el.checked : el.value));
 }
 // Nye tekster etter et språkbytte, uten å miste det brukeren har endret og ikke lagret.
 async function refreshSettings() {
-  const fields = [...document.querySelectorAll("#t-settings textarea.list, #s-possible, #s-companies")];
+  const fields = [...document.querySelectorAll("#t-settings textarea.list, #s-possible, #s-companies, #s-updates")];
   const value = el => el.type === "checkbox" ? el.checked : el.value;
   const changed = fields.filter(el => savedForm.has(el.id) && savedForm.get(el.id) !== value(el)).map(el => [el, value(el)]);
   const off = [...document.querySelectorAll("input.grp")].filter(x => !x.checked).map(x => x.value);
@@ -1025,6 +1029,7 @@ document.getElementById("btn-save-settings").onclick = async () => {
     patterns_text: document.getElementById("s-patterns").value, disabled,
     redact_possible: document.getElementById("s-possible").checked,
     redact_companies: document.getElementById("s-companies").checked,
+    check_updates: document.getElementById("s-updates").checked,
   }).catch(e => ({ error: offline(e) }));
   const note = document.getElementById("settings-note");
   if (d.error) { note.innerHTML = `<span class="neg">${H("Ikke lagret: {error}", { error: d.error })}</span>`; return; }
@@ -1160,6 +1165,37 @@ document.getElementById("btn-fb-clear").onclick = async () => {
   await api("/feedback-clear"); loadSettings(); document.getElementById("fb-note").textContent = T("Tømt.");
 };
 loadSettings();
+
+// ---------------------------------------------------------------- ny versjon
+// Svaret fra GitHub vises bare som versjonsnummer og en knapp; ingen tekst fra svaret settes inn som HTML.
+function showUpdate(u) {
+  const note = document.getElementById("update-note");
+  note.replaceChildren();
+  note.classList.toggle("err", !!u.important);
+  const text = u.important
+    ? T("Viktig oppdatering: {app} {version} retter en alvorlig feil. Last ned og installer den nye versjonen.", { app: "__APP_NAME__", version: u.version })
+    : T("{app} {version} er tilgjengelig.", { app: "__APP_NAME__", version: u.version });
+  const open = document.createElement("button");
+  open.type = "button"; open.className = "ghost"; open.textContent = T("Last ned");
+  open.onclick = () => api("/update-open", { url: u.url });
+  const close = document.createElement("button");
+  close.type = "button"; close.className = "ghost"; close.textContent = T("Lukk");
+  close.onclick = () => { note.hidden = true; };
+  note.append(text + " ", open, " ", close);
+  note.hidden = false;
+}
+async function checkUpdate(force) {
+  const status = document.getElementById("update-status");
+  if (force) status.textContent = T("Ser etter ...");
+  const d = await api("/update-check", { force }).catch(() => ({ error: true }));
+  if (d.update) showUpdate(d.update);
+  if (!force) return;
+  status.textContent = d.update ? T("Versjon {version} er tilgjengelig.", { version: d.update.version })
+    : d.error ? T("Fikk ikke kontakt med GitHub. Prøv igjen senere.") : T("Du har den nyeste versjonen.");
+}
+document.getElementById("btn-update").onclick = () => checkUpdate(true);
+// I programvinduet: et øyeblikk etter start, slik at oppstarten aldri venter på nettet.
+if (APP) setTimeout(() => checkUpdate(false), 3000);
 
 // ---------------------------------------------------------------- mappevakt og filer åpnet utenfra
 const $w = id => document.getElementById("w-" + id);

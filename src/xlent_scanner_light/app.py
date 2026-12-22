@@ -2,7 +2,8 @@
 
 Starter den lokale serveren (bare 127.0.0.1, tilfeldig port, token per oppstart) og
 viser siden i et eget vindu med PyWebView. På Windows brukes Edge WebView2, som
-følger med Windows 10 og 11. Ingenting sendes ut av maskinen.
+følger med Windows 10 og 11. Dokumenter og funn sendes aldri ut av maskinen; det eneste
+programmet sender ut, er spørsmålet om ny versjon (se update.py).
 
 Er programmet allerede åpent, brukes det vinduet (se instance.py). Er mappevakten på, skjuler
 krysset vinduet på Windows, og programmet ligger ved klokken (se desktop.py).

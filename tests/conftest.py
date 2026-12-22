@@ -7,3 +7,18 @@ def isolated_settings(tmp_path_factory, monkeypatch):
     d = tmp_path_factory.mktemp("appdata")
     monkeypatch.setenv("XLENT_LIGHT_DATA_DIR", str(d))
     return d
+
+
+@pytest.fixture(autouse=True)
+def no_real_folder_dialog(request, monkeypatch):
+    """Ingen test skal åpne en ekte mappevelger (den ville ventet på en bruker).
+    test_dialogs.py tester selve funksjonen med subprocess byttet ut."""
+    from xlent_scanner_light import dialogs
+
+    if request.module.__name__.endswith("test_dialogs"):
+        return
+
+    def refuse():
+        raise dialogs.NoDialog("Fant ingen mappevelger på denne maskinen. Skriv inn stien i stedet.")
+
+    monkeypatch.setattr(dialogs, "choose_folder", refuse)

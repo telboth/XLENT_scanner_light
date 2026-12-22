@@ -77,10 +77,11 @@ td.detail { background:#fafbfc; }
   <h2>Skann en mappe</h2>
   <div class="row">
     <input type="text" id="folder" placeholder="Sti til mappen, f.eks. C:\Users\navn\Dokumenter\Prosjekt">
-    <button class="ghost" id="btn-pick" hidden>Velg mappe ...</button>
+    <button class="ghost" id="btn-pick">Velg mappe ...</button>
     <label class="note"><input type="checkbox" id="recursive" checked> Ta med undermapper</label>
     <button id="btn-scan">Skann mappe</button>
   </div>
+  <div class="note" id="pick-note"></div>
   <div class="drop" id="zipdrop">Eller slipp en ZIP-fil her, eller <label style="color:var(--accent);cursor:pointer;text-decoration:underline">velg ZIP-fil<input id="zipfile" type="file" accept=".zip" hidden></label><br><span class="note">ZIP-filer i mappen skannes også. Filer som ikke støttes, listes som hoppet over.</span></div>
   <div class="row" id="progress" hidden><progress id="bar" max="1" value="0"></progress><span class="note" id="progress-text"></span><button class="ghost" id="btn-cancel">Avbryt</button></div>
 </section>
@@ -234,11 +235,14 @@ dropZone(document.getElementById("drop"), sendFile);
 const batchEl = document.getElementById("batch");
 const progressEl = document.getElementById("progress");
 let polling = null, lastBatch = null;
-if (APP) document.getElementById("btn-pick").hidden = false;
-document.getElementById("btn-pick").onclick = async () => {
-  const d = await api("/pick-folder");
-  if (d.path) document.getElementById("folder").value = d.path;
-};
+async function pickFolder(inputId, noteEl) {
+  noteEl.textContent = "Velg mappe i dialogen (den kan ligge bak nettleservinduet) ...";
+  const d = await api("/pick-folder").catch(e => ({ error: offline(e) }));
+  noteEl.textContent = d.error ? d.error : "";
+  if (d.path) document.getElementById(inputId).value = d.path;
+  return d.path;
+}
+document.getElementById("btn-pick").onclick = () => pickFolder("folder", document.getElementById("pick-note"));
 document.getElementById("btn-scan").onclick = async () => {
   const path = document.getElementById("folder").value.trim();
   if (!path) { batchEl.innerHTML = `<div class="warn err">Velg eller skriv inn en mappe.</div>`; return; }
@@ -287,7 +291,7 @@ function renderBatch(b) {
   let h = `<div class="summary">${riskBadge(b.risk)}<b>${esc(RISK_TEXT[b.risk])}</b><span class="note">${esc(b.source)} · ${b.files.length} filer på ${b.seconds} s</span></div><p>${counts}</p>`;
   if (b.cancelled) h += `<div class="warn">Skanningen ble avbrutt. Resultatet gjelder bare filene som ble skannet.</div>`;
   h += `<div class="row"><span class="note">Rapport:</span><button class="ghost rep" data-f="html">HTML</button><button class="ghost rep" data-f="csv">CSV</button><button class="ghost rep" data-f="json">JSON</button><label class="note"><input type="checkbox" id="values"> Ta med funnverdier (ellers maskert)</label></div>`;
-  h += `<div class="row">` + (APP ? "" : `<input type="text" id="outdir" placeholder="Mappe for sladdede kopier">`) +
+  h += `<div class="row">` + (APP ? "" : `<input type="text" id="outdir" placeholder="Mappe for sladdede kopier"><button class="ghost" id="btn-pick-out">Velg mappe ...</button>`) +
     `<button id="btn-redact-all">${APP ? "Sladd alle til mappe ..." : "Sladd alle"}</button><label class="note"><input type="checkbox" id="possible" checked> Sladd også «mulige» funn</label></div><div id="batch-note" style="margin-top:10px"></div>`;
   if (!b.files.length) h += `<p class="empty">Fant ingen filer som kan skannes.</p>`;
   else {
@@ -303,6 +307,8 @@ function renderBatch(b) {
   if (b.skipped.length) h += `<details style="margin-top:12px"><summary class="note">${b.skipped.length} hoppet over</summary><table>` + b.skipped.map(s => `<tr><td>${esc(s.file)}</td><td class="sig">${esc(s.reason)}</td></tr>`).join("") + `</table></details>`;
   batchEl.innerHTML = h;
   batchEl.querySelectorAll("button.rep").forEach(x => x.onclick = () => saveReport(x.dataset.f));
+  const po = document.getElementById("btn-pick-out");
+  if (po) po.onclick = () => pickFolder("outdir", document.getElementById("batch-note"));
   const ra = document.getElementById("btn-redact-all");
   if (ra) ra.onclick = () => {
     const out = APP ? "" : document.getElementById("outdir").value.trim();

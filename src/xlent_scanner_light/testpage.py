@@ -24,7 +24,8 @@ from importlib import resources
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-from xlent_scanner_light import __version__, risk
+from xlent_scanner_light import __version__, dialogs, risk
+from xlent_scanner_light.dialogs import NoDialog
 from xlent_scanner_light.extract import (
     SUPPORTED_SUFFIXES,
     UnsupportedFormat,
@@ -373,7 +374,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise
                 return self._json(HTTPStatus.OK, self.state.start_scan(src, True, extra_tmp=tmp))
             self._drain(length)
-        except UnsupportedFormat as exc:
+        except (UnsupportedFormat, NoDialog) as exc:
             _log(f"{self.path}: {exc}")
             return self._json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
         except (FileNotFoundError, NotADirectoryError, PermissionError, ValueError) as exc:
@@ -556,8 +557,8 @@ def serve(port: int = 0, open_browser: bool = True, save_dialog=None, folder_dia
     attrs = {"token": secrets.token_urlsafe(24), "app_mode": save_dialog is not None, "state": BatchState()}
     if save_dialog is not None:
         attrs["save_dialog"] = staticmethod(save_dialog)
-    if folder_dialog is not None:
-        attrs["folder_dialog"] = staticmethod(folder_dialog)
+    # I nettleseren åpner serveren systemets mappevelger (nettsiden kan ikke få vite stien selv).
+    attrs["folder_dialog"] = staticmethod(folder_dialog or (lambda: dialogs.choose_folder()))
     handler = type("TokenHandler", (Handler,), attrs)
     preferred = port or (0 if save_dialog is not None else PREFERRED_PORT)
     try:

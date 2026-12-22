@@ -1,0 +1,78 @@
+"""Mappevelger for testsiden i nettleseren.
+
+En nettside kan ikke få vite den fulle stien til en mappe brukeren velger. Derfor
+åpner den lokale serveren systemets egen mappevelger i en egen prosess og sender
+stien tilbake. Programvinduet (PyWebView) bruker sin egen dialog og trenger ikke dette.
+
+Windows: PowerShell med FolderBrowserDialog (følger med Windows).
+macOS:   osascript «choose folder».
+Linux:   zenity eller kdialog hvis installert, ellers tkinter hvis Python har det.
+"""
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+
+TITLE = "Velg mappe"
+TIMEOUT = 15 * 60  # sekunder; dialogen lukkes ikke av seg selv før dette
+
+
+class NoDialog(RuntimeError):
+    """Ingen mappevelger er tilgjengelig på denne maskinen."""
+
+
+_PS = r"""
+Add-Type -AssemblyName System.Windows.Forms
+[System.Windows.Forms.Application]::EnableVisualStyles()
+$owner = New-Object System.Windows.Forms.Form -Property @{TopMost = $true; ShowInTaskbar = $false}
+$d = New-Object System.Windows.Forms.FolderBrowserDialog
+$d.Description = '__TITLE__'
+$d.ShowNewFolderButton = $true
+if ($d.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) {
+  [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+  [Console]::Out.Write($d.SelectedPath)
+}
+$owner.Dispose()
+"""
+
+_TK = (
+    "import tkinter as tk\n"
+    "from tkinter import filedialog\n"
+    "r = tk.Tk(); r.withdraw(); r.attributes('-topmost', True)\n"
+    "p = filedialog.askdirectory(title=%r, mustexist=True)\n"
+    "import sys; sys.stdout.buffer.write((p or '').encode('utf-8'))\n"
+) % TITLE
+
+
+def _command() -> list[str]:
+    if sys.platform == "win32":
+        ps = shutil.which("powershell") or shutil.which("pwsh")
+        if ps:
+            return [ps, "-NoProfile", "-STA", "-NonInteractive", "-Command", _PS.replace("__TITLE__", TITLE)]
+    elif sys.platform == "darwin":
+        return ["osascript", "-e", f'POSIX path of (choose folder with prompt "{TITLE}")']
+    else:
+        if shutil.which("zenity"):
+            return ["zenity", "--file-selection", "--directory", f"--title={TITLE}"]
+        if shutil.which("kdialog"):
+            return ["kdialog", "--getexistingdirectory", ".", "--title", TITLE]
+    try:
+        import tkinter  # noqa: F401
+    except ImportError as exc:
+        raise NoDialog("Fant ingen mappevelger på denne maskinen. Skriv inn stien i stedet.") from exc
+    return [sys.executable, "-c", _TK]
+
+
+def choose_folder() -> str | None:
+    """Viser mappevelgeren og returnerer valgt sti, eller None hvis brukeren avbrøt."""
+    cmd = _command()
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)  # ingen konsollvindu som blinker på Windows
+    try:
+        proc = subprocess.run(cmd, capture_output=True, timeout=TIMEOUT, creationflags=flags)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise NoDialog("Mappevelgeren kunne ikke åpnes. Skriv inn stien i stedet.") from exc
+    path = proc.stdout.decode("utf-8", errors="replace").strip()
+    if sys.platform == "darwin" and path.endswith("/") and len(path) > 1:
+        path = path.rstrip("/")
+    return path or None

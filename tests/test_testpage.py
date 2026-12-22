@@ -227,7 +227,7 @@ def test_scan_errors_are_readable(server, tmp_path):
     status, data = _api(server, "/report", {"format": "html"})
     assert status == 400 and "Skann en mappe først" in data["error"]
     status, data = _api(server, "/pick-folder")
-    assert status == 400  # mappevelger finnes bare i programvinduet
+    assert status == 400 and "Skriv inn stien" in data["error"]  # ingen mappevelger på maskinen
 
 
 def test_zip_upload_scan(server, tmp_path):
@@ -279,3 +279,14 @@ def test_app_mode_report_uses_save_dialog(tmp_path):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_browser_mode_folder_picker(server, monkeypatch, tmp_path):
+    from xlent_scanner_light import dialogs
+
+    monkeypatch.setattr(dialogs, "choose_folder", lambda: str(tmp_path))
+    status, d = _api(server, "/pick-folder")
+    assert status == 200 and d["path"] == str(tmp_path)
+    monkeypatch.setattr(dialogs, "choose_folder", lambda: None)
+    status, d = _api(server, "/pick-folder")
+    assert status == 200 and d["cancelled"] is True

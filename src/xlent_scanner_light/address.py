@@ -27,6 +27,7 @@ _SUFFIXES = [
 _EN_SUFFIXES = ["Street", "St.", "Road", "Rd.", "Avenue", "Ave.", "Lane", "Drive", "Boulevard", "Square",
                 "Place", "Terrace", "Crescent", "Close", "Way"]
 
+_EN_AMBIGUOUS = {"Way", "Place", "Square", "Close", "Drive", "Terrace", "Crescent"}
 _UP = "A-ZÆØÅÄÖÜÉ"
 _LO = "a-zæøåäöüéß"
 _SUF = "|".join(sorted(_SUFFIXES, key=len, reverse=True))
@@ -129,6 +130,9 @@ def detect_addresses(doc: Document, person_blocks: set[int], company_blocks: set
                 add(start, m.end(), "possible", "gatenavn og husnummer")
         for m in _EN_RE.finditer(text):
             sure = bool(m.group("zip"))
+            # «Way», «Place», «Square» o.l. er også vanlige ord i navn («5 Data Way»): krever postnummer.
+            if not sure and m.group("street").split()[-1] in _EN_AMBIGUOUS:
+                continue
             add(m.start(), m.end(), "sure" if sure else "possible",
                 "street address with postcode" if sure else "husnummer og gatenavn")
     return out

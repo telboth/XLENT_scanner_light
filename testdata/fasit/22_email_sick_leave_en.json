@@ -1,0 +1,57 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/22_email_sick_leave_en.eml",
+  "format": "eml",
+  "language": "en",
+  "split": "tune",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Engelsk e-post: sykefravær, firmaadresse med PO Box, helseord som produkt.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Sarah Mitchell",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "medical",
+      "text": "sick leave",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "surgery",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "company",
+      "text": "Greyhaven Data Ltd",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "address",
+      "text": "PO Box 455, Leeds LS2 7HJ",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "medication",
+      "must_not_be": "medical",
+      "reason": "Produkt («medication tracking dashboard»)"
+    },
+    {
+      "text": "5 Data Way",
+      "must_not_be": "address",
+      "reason": "Navn på arkitektur"
+    }
+  ]
+}

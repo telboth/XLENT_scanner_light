@@ -14,7 +14,7 @@ def test_fasit_matches_documents():
 
 def test_fasit_schema_basics():
     files = sorted((TESTDATA / "fasit").glob("*.json"))
-    assert len(files) == 15
+    assert len(files) == 27
     splits = []
     for fp in files:
         data = json.loads(fp.read_text(encoding="utf-8"))
@@ -26,4 +26,13 @@ def test_fasit_schema_basics():
             assert {"category", "text", "count", "required"} <= item.keys()
         for item in data["must_not_flag"]:
             assert {"text", "must_not_be", "reason"} <= item.keys()
-    assert splits.count("holdout") == 3
+    assert splits.count("holdout") == 7
+
+
+def test_firma_adresser_helse_mot_fasit(capsys):
+    """Alle påkrevde funn for firma, adresser og helse, og ingen sikre falske treff."""
+    measure = runpy.run_path(str(ROOT / "tools" / "measure_categories.py"))["measure"]
+    for split in ("tune", "holdout"):
+        r = measure(TESTDATA, split=split)
+        assert r["found"] == r["expected"], (split, r)
+        assert all(v.get("sure", 0) == 0 for v in r["fp"].values()), (split, r)

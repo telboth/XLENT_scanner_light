@@ -1,0 +1,57 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/26_relocation_en.docx",
+  "format": "docx",
+  "language": "en",
+  "split": "holdout",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Holdout: engelsk notat med astma, egen helse i første person, fagtema.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Tom Parker",
+      "count": 2,
+      "required": false
+    },
+    {
+      "category": "address",
+      "text": "27 Elm Avenue, Cambridge CB1 2AB",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "company",
+      "text": "Fernhill Software Ltd",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "asthma",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "long covid",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "cancer detection",
+      "must_not_be": "medical",
+      "reason": "Fagtema"
+    },
+    {
+      "text": "Zone 2",
+      "must_not_be": "address",
+      "reason": "Skysone"
+    }
+  ]
+}

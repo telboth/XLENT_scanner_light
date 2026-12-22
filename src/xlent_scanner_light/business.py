@@ -99,7 +99,7 @@ def _confidential(doc: Document) -> list[Hit]:
 
 
 # ------------------------------------------------------------------ priser og beløp
-_CCY = r"(?:NOK|SEK|DKK|EUR|USD|GBP|CHF|kroner|kronor|kr\.?|euro|€|\$|£)"
+_CCY = r"(?:NOK|SEK|DKK|EUR|USD|GBP|CHF|kroner|kronor|NKr\.?|nkr\.?|kr\.?|euro|US\$|€|\$|£)"
 _NUM = r"(?P<v>\d{1,3}(?:[ \u00a0.,]\d{3})+(?:[.,]\d{1,2})?|\d{2,7}(?:[.,]\d{1,2})?)"
 _SCALE = r"(?:\s*(?:mill(?:ioner|ion)?\.?|mrd\.?|milliarder|MNOK|MSEK|MDKK|MEUR|tusen|k)(?!\w))"
 # Beløp med skala («4,5 mill.») tillater ett siffer; uten skala kreves minst to.
@@ -117,7 +117,8 @@ _RATE_UNIT_RE = re.compile(
 )
 _RATE_KW_RE = re.compile(
     r"(?<!\w)(?P<kw>timepris|timesats|timerate|konsulentpris|timkostnad|timpris|timtaxa|konsulttaxa|timepris(?:en)?"
-    r"|dagspris|dagsats|dagpris|dagsrate|hourly\s+rate|day\s+rate|daily\s+rate|billing\s+rate)"
+    r"|dagspris|dagsats|dagpris|dagsrate|hourly\s+rate|day\s+rate|daily\s+rate|billing\s+rate"
+    r"|(?:pris|kostnad|kost|price|cost|rate)\s+(?:per|pr\.?)\s+(?:time|timme|hour|dag|day)|hourly\s+(?:cost|price|fee))"
     rf"\s*(?:er|är|is|på|of)?\s*:?\s*(?:{_CCY}\s*)?{_NUM}",
     re.IGNORECASE,
 )
@@ -125,9 +126,14 @@ _SUM_KW_RE = re.compile(
     r"(?<!\w)(?:budsjett(?:et)?|budget(?:en)?|prosjektsum(?:men)?|tilbudssum(?:men)?|kontraktsverdi(?:en)?"
     r"|prosjektkostnad(?:er|en)?|totalkostnad(?:en)?|total\s+kostnad|samlet\s+(?:pris|sum|kostnad)|anbudssum"
     r"|fakturabeløp|offertsumma|kontraktsvärde|projektbudget|projektkostnad|kontraktsum|tilbudspris"
-    r"|contract\s+value|project\s+(?:budget|cost|value)|total\s+(?:cost|value|price|fee|amount)|invoice\s+(?:total|amount))"
+    r"|contract\s+value|project\s+(?:budget|cost|value)|total\s+(?:cost|value|price|fee|amount)|invoice\s+(?:total|amount)"
+    r"|materialkostnad(?:er|en)?|material\s+costs?|kostnad(?:en|er)?|costs?|pris(?:en)?|price)"
     rf"\s*(?:er|är|is|på|of|:)?\s*:?\s*(?:{_CCY}\s*)?{_NUM_SCALED}",
     re.IGNORECASE,
+)
+# Beløp med valuta uten nøkkelord («345 kr», «nkr 234,-», «US$1000»): mulig funn.
+_CCY_AMOUNT_RE = re.compile(
+    rf"(?<![\w.,]){_CCY}\s?{_NUM}(?:,-)?(?![\w%])|(?<![\w.,]){_NUM.replace('?P<v>', '?P<v2>')}\s?(?:{_CCY})(?:,-)?(?![\w])",
 )
 _UNIT_PRICE_RE = re.compile(
     rf"(?<!\w)(?:enhetspris|stykkpris|styckpris|enhedspris|unit\s+price|price\s+per\s+unit)\s*:?\s*(?:{_CCY}\s*)?{_NUM}",
@@ -158,12 +164,13 @@ def _amount_hits(doc: Document) -> list[Hit]:
         (_UNIT_PRICE_RE, "unit_price", "enhetspris"),
         (_MARGIN_RE, "margin", "prosentsats etter nøkkelord"),
         (_SALARY_RE, "salary", "beløp etter lønnsord"),
+        (_CCY_AMOUNT_RE, "amount", "beløp med valuta"),
     ]
     for i, b in enumerate(doc.blocks):
         taken: list[tuple[int, int]] = []
         for rx, cat, reason in rules:
             for m in rx.finditer(b.text):
-                s, e = m.span("v")
+                s, e = next(sp for sp in (m.span(g) for g in ("v", "v2") if g in rx.groupindex) if sp[0] >= 0)
                 value = b.text[s:e].rstrip(" .,")
                 e = s + len(value)
                 if _BIBLIO.search(b.text[max(0, m.start() - 40):m.start()]):
@@ -173,7 +180,7 @@ def _amount_hits(doc: Document) -> list[Hit]:
                 if any(s < te and ts < e for ts, te in taken):
                     continue
                 taken.append((s, e))
-                out.append(Hit(cat, value, "sure", reason, i, s, e))
+                out.append(Hit(cat, value, "possible" if rx is _CCY_AMOUNT_RE else "sure", reason, i, s, e))
     return out
 
 

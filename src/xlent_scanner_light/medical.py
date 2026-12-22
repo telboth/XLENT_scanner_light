@@ -69,6 +69,22 @@ _HEALTH_WORDS = [
     "schizophrenia", "bipolar disorder", "eating disorder", "substance abuse", "alcoholism",
     "pregnant", "pregnancy", "maternity leave", "miscarriage", "hospitalised", "hospitalized",
     "dementia", "medical leave",
+    # Sykdom, behandling og legemidler generelt (teller bare med person i samme avsnitt).
+    "sykdom", "sykdommen", "alvorlig syk", "sjukdom", "sygdom", "illness", "serious illness", "disease",
+    "medisiner", "medisinering", "medikamenter", "antibiotika", "smertestillende", "antidepressiva",
+    "fikk resept", "på resept", "lungebetennelse", "infeksjon", "influensa", "allergisk", "operert",
+    "läkemedel", "lægemidler", "medication", "medications", "prescribed", "antibiotics", "painkillers",
+    "antidepressants", "insulin", "infection", "influenza", "pneumonia", "allergic", "surgery", "malaria",
+    "covid", "covid-19", "long covid", "tuberculosis", "tuberkulose",
+    # Engelske, svenske og danske motstykker til de norske ordene over.
+    "asthma", "migraine", "epilepsy", "dyslexia", "copd", "hepatitis", "fibromyalgia", "anxiety",
+    "eating disorder", "heart failure", "cancer diagnosis", "astma", "migrän", "epilepsi", "dyslexi",
+    "migræne", "ordblind", "kræftsyg", "hjärtinfarkt", "blodpropp", "blodprop",
+    # Vanlige legemidler (virkestoff og merkenavn).
+    "paracetamol", "paracet", "ibuprofen", "ibux", "voltaren", "diklofenak", "kodein", "morfin", "tramadol",
+    "sertralin", "sertraline", "escitalopram", "cipralex", "fluoksetin", "fluoxetine", "prozac", "zoloft",
+    "metformin", "levaxin", "levothyroxine", "ritalin", "metylfenidat", "methylphenidate", "concerta",
+    "imovane", "zopiklon", "sobril", "vival", "valium", "diazepam", "malarone", "lyrica", "pregabalin",
 ]
 _HEALTH_RE = re.compile(
     r"(?i)(?<![\w-])(?:" + "|".join(re.escape(w) for w in sorted(set(_HEALTH_WORDS), key=len, reverse=True))
@@ -79,19 +95,27 @@ _HEALTH_RE = re.compile(
 _PERSONAL_STATE_RE = re.compile(
     r"(?i)(?<![\w-])(?:(?:delvis |langtids)?sykm?e?meldt|sjukskriven|sygemeldt|on sick leave|"
     r"(?:fikk|har fått|med|fått|stilt) diagnosen|(?:fick|har fått|med) diagnosen|diagnosed with|"
-    r"innlagt på (?:sykehus|psykiatrisk)|inlagd på sjukhus|indlagt på hospital|hospitali[sz]ed)(?![\w-])"
+    r"(?:er|är|is|was|var|blev|ble) (?:gravid|pregnant)|innlagt på (?:sykehus|psykiatrisk)|inlagd på sjukhus|indlagt på hospital|hospitali[sz]ed)(?![\w-])"
 )
 # Personord som peker på en bestemt person uten navn.
 _PERSON_WORDS = re.compile(
     r"(?i)(?<![\w])(?:pasienten|patienten|the patient|den ansatte|den anställde|den ansatte|medarbeideren|"
     r"medarbetaren|medarbejderen|arbeidstakeren|arbetstagaren|the employee|konsulenten|kandidaten|"
-    r"søkeren|sökanden|the candidate|eleven|studenten|han|hun|hen|hon|she|he)(?![\w])"
+    r"søkeren|sökanden|the candidate|eleven|studenten|han|hun|hen|hon|she|he"
+    # Første person: forfatteren skriver om seg selv (CV, søknad, e-post).
+    # «I» bare med stor bokstav (norsk «i» er en preposisjon), «min» ikke som forkortelse for minutter.
+    r"|jeg|meg|min(?!\.)|mitt|mine|jag|mig|me|my|myself|(?-i:I))(?![\w'’])"
+    # «the patient flow», «pasienten-portalen»: ordet beskriver et tema, ikke en person.
+    r"(?![\s-]+(?:flow|flyt|journey|reise|portal|portalen|record|records|pathway|safety|sikkerhet|"
+    r"experience|opplevelse|data|dashboard|app|system|systems))"
 )
 # Fagtekst om helse som tema: et helseord rett før slike ord handler ikke om en person.
 _TOPIC_AFTER = re.compile(
     r"(?i)^[\s-]*(?:forskning|research|diagnostikk|diagnostics|deteksjon|detection|screening|data|"
     r"datasett|dataset|register|registeret|modell|model|studie|study|behandlingen\b|forening|society|"
-    r"klinikk|clinic|avdeling|department|sektor|sector|pasienter|patients)"
+    r"klinikk|clinic|avdeling|department|sektor|sector|pasienter|patients|prediction|prediksjon|"
+    r"tracking|management|system|systems|app|platform|plattform|software|industry|industri|"
+    r"selskap|company|companies|management|prosjekt|project)"
 )
 
 
@@ -129,8 +153,11 @@ def detect_medical(doc: Document, person_blocks: set[int]) -> list[MedicalHit]:
         person_word = bool(_PERSON_WORDS.search(text)) or bool(_PERSONAL_STATE_RE.search(text))
         if not (named or person_word):
             continue
+        nxt = doc.blocks[i + 1].text if i + 1 < len(doc.blocks) else ""
         for m in _HEALTH_RE.finditer(text):
-            if _TOPIC_AFTER.match(text[m.end():]):
+            rest = text[m.end():]
+            # Ved linjeskift i PDF kan temaordet («tracking») stå først i neste blokk.
+            if _TOPIC_AFTER.match(rest if rest.strip() else nxt):
                 continue
             if named:
                 add(m.start(), m.end(), "sure", "helseopplysning om navngitt person")

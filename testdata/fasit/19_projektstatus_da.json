@@ -1,0 +1,69 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/19_projektstatus_da.txt",
+  "format": "txt",
+  "language": "da",
+  "split": "tune",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Dansk statusrapport: ApS, A/S, CVR, adresser med etasje, sygemelding.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Mads Kjeldsen",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "company",
+      "text": "Havbris Rådgivning ApS",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "cvr_dk",
+      "text": "29145377",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "company",
+      "text": "Kystnet A/S",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "address",
+      "text": "Nørregade 21, 3. th, 8000 Aarhus C",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "address",
+      "text": "Søndergade 5, 7100 Vejle",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "sygemeldt",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Kafka Streams 3",
+      "must_not_be": "address",
+      "reason": "Teknologi og versjon"
+    },
+    {
+      "text": "Kapitel 2",
+      "must_not_be": "address",
+      "reason": "Kapittel"
+    }
+  ]
+}

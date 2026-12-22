@@ -97,3 +97,32 @@ def test_kan_slaas_av():
 def test_ukjent_person_gir_mulig_funn(text):
     found = _med(text)
     assert found and all(level == "possible" for _, level in found)
+
+
+# Fra brukertest 22.12: engelsk dokument der forfatteren skriver om egen helse i første person.
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("I was prescribed antibiotics last winter.", {"prescribed", "antibiotics"}),
+        ("I never had a serious illness, but my medication gave me strange dreams.", {"serious illness", "medication"}),
+        ("When I have a headache I take ibuprofen.", {"ibuprofen"}),
+        ("Jeg har astma og bruker medisiner hver dag.", {"astma", "medisiner"}),
+    ],
+)
+def test_forste_person(text, expected):
+    found = _med(text)
+    assert {t for t, _ in found} == expected
+    assert all(level == "possible" for _, level in found)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Vi jobber i Oslo med diabetes forskning.",  # norsk «i» er ikke «I»
+        "Møtet i dag handlet om sykdom i bransjen.",
+        "We built the patient flow dashboard and a medication tracking service.",
+        "I built a medication\ntracking app for pharmacies.",
+    ],
+)
+def test_forste_person_ikke_tema(text):
+    assert _med(*text.split("\n")) == []

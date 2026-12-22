@@ -1,0 +1,9 @@
+Projektstatus uge 11
+
+Leverandør: Havbris Rådgivning ApS, CVR-nr. 29145377
+Kontor: Nørregade 21, 3. th, 8000 Aarhus C
+
+Mads Kjeldsen er sygemeldt med stress og vender tilbage efter påske.
+Vi brugte Kafka Streams 3 og Spark 4 i løsningen, og sprint 7 blev afsluttet.
+Kapitel 2 i rapporten beskriver arkitekturen.
+Workshoppen holdes hos Kystnet A/S i Søndergade 5, 7100 Vejle.

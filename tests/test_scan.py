@@ -98,7 +98,7 @@ def test_broken_file_does_not_stop_scan(tmp_path):
 
 def test_testdata_folder():
     batch = scan_path(DOCS)
-    assert len(batch.files) == 15
+    assert len(batch.files) == 27
     assert all(f.status == "ok" for f in batch.files)
     assert all(f.risk != "grønn" for f in batch.files)
 

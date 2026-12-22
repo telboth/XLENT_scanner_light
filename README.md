@@ -98,6 +98,7 @@ I tillegg til personopplysninger finner programmet (`business.py`):
   De påvirker risikonivået, men sladdes ikke.
 - time- og dagspriser, prosjektsummer og budsjetter, enhetspriser, marginer og rabatter, og lønn.
   Det kreves et nøkkelord eller en enhet («Timepris:», «/time»), så vanlige tall blir ikke funn.
+  Beløp med valuta uten nøkkelord («345 kr», «US$1000») er mulige funn.
 - nettadresser og IP-adresser. Interne adresser og lenker med tilgangsnøkkel er sikre funn.
 - kunder fra en lokal kundeliste og egne mønstre (regulære uttrykk) med valgfri alvorlighet.
 
@@ -112,8 +113,8 @@ I tillegg til personopplysninger finner programmet (`business.py`):
   er med. Står adressen ved et firmanavn eller org.nr. og ingen person, meldes den som mulig firmaadresse.
 - Helseopplysninger (`medical.py`, svart nivå): merkede felt («Diagnose:», «Legemiddel:», «Pasient-ID:»,
   ICD-10-koder, tabellkolonner med slike overskrifter) er sikre funn. Helseord («sykmeldt», «sjukskriven»,
-  «maternity leave») teller bare når en person nevnes i samme avsnitt: med navn sikkert, med
-  «pasienten» eller «den ansatte» mulig. Helse som fagtema («kreftdiagnostikk», «cancer detection») er ikke funn.
+  «maternity leave», «antibiotics», vanlige legemidler) teller bare når en person nevnes i samme avsnitt:
+  med navn sikkert, med «pasienten», «den ansatte», «hun» eller første person («I», «my», «jeg») mulig. Helse som fagtema («kreftdiagnostikk», «cancer detection») er ikke funn.
 
 Gruppene for markører, firmanavn, adresser, helseopplysninger, beløp og nettadresser kan slås av i innstillingene.
 

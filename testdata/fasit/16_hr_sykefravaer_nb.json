@@ -1,0 +1,77 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/16_hr_sykefravaer_nb.docx",
+  "format": "docx",
+  "language": "nb",
+  "split": "tune",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "HR-notat om sykefravær: merkede felt, legemiddel, privat- og firmaadresse.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Ingrid Solheim Berg",
+      "count": 2,
+      "required": false
+    },
+    {
+      "category": "address",
+      "text": "Lindeveien 14, 1412 Sofiemyr",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "address",
+      "text": "Postboks 230 Skøyen, 0213 Oslo",
+      "count": 1,
+      "required": true,
+      "note": "Firmaadresse: mulig er nok"
+    },
+    {
+      "category": "address",
+      "text": "Lysakerveien 40, 1366 Lysaker",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "sykmeldt",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "Utbrenthet og søvnvansker",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "Sobril",
+      "count": 1,
+      "required": true,
+      "note": "Legemiddel, personord «Hun»"
+    },
+    {
+      "category": "company",
+      "text": "Helsevakt Bedrift AS",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "sykefravær under fire prosent",
+      "must_not_be": "medical",
+      "reason": "Statistikk for avdelingen, ingen person"
+    },
+    {
+      "text": "Strandgata",
+      "must_not_be": "address",
+      "reason": "Gate uten husnummer"
+    }
+  ]
+}

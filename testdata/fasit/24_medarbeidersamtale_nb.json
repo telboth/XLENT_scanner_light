@@ -1,0 +1,57 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/24_medarbeidersamtale_nb.docx",
+  "format": "docx",
+  "language": "nb",
+  "split": "holdout",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Holdout: helse i medarbeidersamtale, bosted, firma, IT-bruk av «diagnose».",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Tore Vik",
+      "count": 2,
+      "required": false
+    },
+    {
+      "category": "company",
+      "text": "Vestlandsdata AS",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "address",
+      "text": "Fjellveien 3B, 5019 Bergen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "diabetes",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "insulin",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "diagnosen av ytelsesproblemene",
+      "must_not_be": "medical",
+      "reason": "IT-feilsøking"
+    },
+    {
+      "text": "Kanalveien",
+      "must_not_be": "address",
+      "reason": "Gate uten husnummer"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/25_intyg_sv.pdf",
+  "format": "pdf",
+  "language": "sv",
+  "split": "holdout",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Holdout: svensk legeerklæring med merkede felt.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Lena Holm",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "address",
+      "text": "Vasagatan 12, 411 24 Göteborg",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "Lunginflammation",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "Kåvepenin",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "company",
+      "text": "Göteborgs Hälsodata AB",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "diabetes",
+      "must_not_be": "medical",
+      "reason": "Folkehelsestatistikk"
+    }
+  ]
+}

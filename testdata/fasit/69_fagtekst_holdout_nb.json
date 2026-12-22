@@ -1,0 +1,64 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/69_fagtekst_holdout_nb.txt",
+  "format": "txt",
+  "language": "nb",
+  "split": "holdout",
+  "complete": [
+    "education",
+    "criminal",
+    "personnel",
+    "username",
+    "server_name",
+    "file_path",
+    "bank_account_no"
+  ],
+  "description": "Holdout: norsk fagtekst som nesten bare skal være ren.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Nina Aas",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "education",
+      "text": "mastergraden",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "education",
+      "text": "Universitetet i Bergen",
+      "count": 2,
+      "required": false
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Universitetet i Oslo",
+      "must_not_be": "education",
+      "reason": "Kilde"
+    },
+    {
+      "text": "Studenter ved NTNU",
+      "must_not_be": "education",
+      "reason": "Ikke en navngitt person"
+    },
+    {
+      "text": "Dommen i Borgarting",
+      "must_not_be": "criminal",
+      "reason": "Rettspraksis"
+    },
+    {
+      "text": "Advarsel: tabell 2",
+      "must_not_be": "personnel",
+      "reason": "Forbehold"
+    },
+    {
+      "text": "Oppsigelser i offentlig sektor",
+      "must_not_be": "personnel",
+      "reason": "Statistikk"
+    }
+  ]
+}

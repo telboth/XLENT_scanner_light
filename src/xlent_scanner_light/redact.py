@@ -24,7 +24,7 @@ from email import policy
 from pathlib import Path
 
 from xlent_scanner_light import ooxml, pdfclean
-from xlent_scanner_light.business import NOT_REDACTED, REDACT_ON_REQUEST
+from xlent_scanner_light.business import NOT_REDACTED, REDACT_ON_REQUEST, SHOW_ONLY
 from xlent_scanner_light.extract import FILE_NAME, decode_text, extract
 from xlent_scanner_light.i18n import Msg, join, language, msg
 from xlent_scanner_light.match import Segment as _Segment
@@ -61,6 +61,8 @@ def default_choice(f, include_possible: bool = True, redact_companies: bool = Fa
     if f.category in NOT_REDACTED:
         return None
     if f.category in REDACT_ON_REQUEST and not redact_companies:
+        return False
+    if f.category in SHOW_ONLY:
         return False
     return include_possible or f.level == "sure"
 

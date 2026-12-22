@@ -25,6 +25,7 @@ from xlent_scanner_light import APP_NAME, risk
 from xlent_scanner_light.address import detect_addresses
 from xlent_scanner_light.business import CATEGORIES as BUSINESS_CATEGORIES
 from xlent_scanner_light.business import detect_business
+from xlent_scanner_light.conduct import detect_conduct
 from xlent_scanner_light.extract import (
     SUPPORTED_SUFFIXES,
     Document,
@@ -33,6 +34,7 @@ from xlent_scanner_light.extract import (
     unsupported,
 )
 from xlent_scanner_light.i18n import join, msg, text_of
+from xlent_scanner_light.itinfo import detect_it
 from xlent_scanner_light.medical import detect_medical
 from xlent_scanner_light.names import detect_names
 from xlent_scanner_light.patterns import CATEGORIES, detect_patterns
@@ -47,7 +49,7 @@ ZIP_MAX_FILES = 2_000
 ZIP_MAX_TOTAL_BYTES = 1024 * 1024 * 1024
 ZIP_MAX_RATIO = 200  # utpakket/pakket per fil; høyere tyder på en «ZIP-bombe»
 
-LABELS = {"person_name": "Navn", "blacklist": "Svarteliste", "address": "Adresse", "medical": "Helseopplysning", "birth_date": "Fødselsdato", "ethnicity": "Etnisitet", "religion": "Religion/livssyn", "political_opinion": "Politisk oppfatning", "trade_union": "Fagforening", "sexual_orientation": "Seksuell orientering", **CATEGORIES, **BUSINESS_CATEGORIES}
+LABELS = {"person_name": "Navn", "blacklist": "Svarteliste", "address": "Adresse", "medical": "Helseopplysning", "birth_date": "Fødselsdato", "ethnicity": "Etnisitet", "religion": "Religion/livssyn", "political_opinion": "Politisk oppfatning", "trade_union": "Fagforening", "sexual_orientation": "Seksuell orientering", "education": "Utdanning", "criminal": "Straffbart forhold", "personnel": "Personalsak", "username": "Brukernavn", "server_name": "Servernavn", "file_path": "Filsti", **CATEGORIES, **BUSINESS_CATEGORIES}
 
 
 @dataclass
@@ -139,6 +141,30 @@ def find_all(doc: Document, settings: Settings | None = None) -> list[Finding]:
             if f.category == "person_name":
                 name_spans.setdefault(f.block_index, []).append((f.start, f.end))
         for h in detect_special(doc, name_spans, settings.enabled_groups()):
+            if free(h.block_index, h.start, h.end):
+                taken.setdefault(h.block_index, []).append((h.start, h.end))
+                out.append(Finding(h.category, h.text, h.level, doc.blocks[h.block_index].location, h.block_index,
+                                   h.start, h.end, reason=h.reason))
+    groups = settings.enabled_groups()
+    if groups & {"education", "criminal", "hr"}:
+        name_spans = {}
+        for f in out:
+            if f.category == "person_name":
+                name_spans.setdefault(f.block_index, []).append((f.start, f.end))
+        for h in detect_conduct(doc, name_spans, groups):
+            if h.category == "salary":
+                # «Kari tjener 720 000 kr» er allerede et beløp; nå vet vi at det er lønnen til en person.
+                same = next((f for f in out if f.block_index == h.block_index and f.category == "amount"
+                             and f.start < h.end and h.start < f.end), None)
+                if same is not None:
+                    same.category, same.level, same.reason = "salary", h.level, h.reason
+                    continue
+            if free(h.block_index, h.start, h.end):
+                taken.setdefault(h.block_index, []).append((h.start, h.end))
+                out.append(Finding(h.category, h.text, h.level, doc.blocks[h.block_index].location, h.block_index,
+                                   h.start, h.end, reason=h.reason))
+    if "it" in groups:
+        for h in detect_it(doc):
             if free(h.block_index, h.start, h.end):
                 taken.setdefault(h.block_index, []).append((h.start, h.end))
                 out.append(Finding(h.category, h.text, h.level, doc.blocks[h.block_index].location, h.block_index,

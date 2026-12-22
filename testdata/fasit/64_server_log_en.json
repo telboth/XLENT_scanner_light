@@ -1,0 +1,100 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/64_server_log_en.txt",
+  "format": "txt",
+  "language": "en",
+  "split": "tune",
+  "complete": [
+    "education",
+    "criminal",
+    "personnel",
+    "username",
+    "server_name",
+    "bank_account_no"
+  ],
+  "description": "Engelsk serverlogg med brukernavn, IP, servernavn og stier, og feller.",
+  "findings": [
+    {
+      "category": "username",
+      "text": "jhansen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "username",
+      "text": "kari.nordmann",
+      "count": 1,
+      "required": true,
+      "note": "Brukernavn i sti"
+    },
+    {
+      "category": "username",
+      "text": "svc_backup",
+      "count": 1,
+      "required": true,
+      "note": "DOMENE\\bruker"
+    },
+    {
+      "category": "ip_address",
+      "text": "10.20.4.17",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "server_name",
+      "text": "filesrv02.corp.local",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "server_name",
+      "text": "filesrv02",
+      "count": 2,
+      "required": false
+    },
+    {
+      "category": "file_path",
+      "text": "\\\\filesrv02\\hr\\lonn",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "file_path",
+      "text": "C:\\Program Files\\Redaction Scanner\\config.json",
+      "count": 1,
+      "required": false
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "127.0.0.1",
+      "must_not_be": "ip_address",
+      "reason": "Loopback"
+    },
+    {
+      "text": "255.255.255.0",
+      "must_not_be": "ip_address",
+      "reason": "Nettmaske"
+    },
+    {
+      "text": "4.2.10.1",
+      "must_not_be": "ip_address",
+      "reason": "Versjonsnummer"
+    },
+    {
+      "text": "192.0.2.10",
+      "must_not_be": "ip_address",
+      "reason": "Dokumentasjonsadresse"
+    },
+    {
+      "text": "<your username>",
+      "must_not_be": "username",
+      "reason": "Plassholder"
+    },
+    {
+      "text": "Program Files",
+      "must_not_be": "username",
+      "reason": "Systemmappe"
+    }
+  ]
+}

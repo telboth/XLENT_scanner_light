@@ -20,6 +20,7 @@ from xlent_scanner_light.settings import Settings
 
 ROOT = Path(__file__).resolve().parents[1]
 CATS = ("company", "address", "medical", "birth_date", "ethnicity", "religion", "political_opinion", "trade_union",
+        "education", "criminal", "personnel", "username", "server_name", "file_path",
         "sexual_orientation")
 
 

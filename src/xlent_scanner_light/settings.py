@@ -41,6 +41,10 @@ OPTIONAL_GROUPS = {
     "medical": "Helseopplysninger (diagnose, legemiddel, sykmelding …)",
     "birth_date": "Fødselsdato (med «født», «born», «DOB» foran)",
     "special": "Særlige personopplysninger (etnisitet, religion, politikk, fagforening, legning)",
+    "criminal": "Straffbare forhold (dom, siktelse, anmeldelse knyttet til person)",
+    "hr": "Lønn og personalsaker (advarsel, oppsigelse, lønn knyttet til person)",
+    "education": "Utdanning (studiested og grad knyttet til person, vises uten kryss)",
+    "it": "IT-opplysninger (brukernavn, servernavn og filstier)",
     "financial": "Priser, beløp og lønn",
     "url": "Nettadresser og IP-adresser",
 }
@@ -159,8 +163,8 @@ class Settings:
         return self.patterns
 
     def enabled_groups(self) -> set[str]:
-        groups = {"confidential", "company", "address", "medical", "birth_date", "special", "financial", "url",
-                  "clients", "custom"} - set(self.disabled)
+        groups = {"confidential", "company", "address", "medical", "birth_date", "special", "criminal", "hr",
+                  "education", "it", "financial", "url", "clients", "custom"} - set(self.disabled)
         if "special" in groups:
             groups |= {"ethnicity", "religion", "political_opinion", "trade_union", "sexual_orientation"}
         return groups

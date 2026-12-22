@@ -16,7 +16,7 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-from xlent_scanner_light.extract import Document
+from xlent_scanner_light.extract import LINE, Document
 from xlent_scanner_light.i18n import msg
 
 # Kategorier, i prioritet ved overlapp (først vinner).
@@ -123,6 +123,8 @@ def valid_fnr(s: str) -> bool:
 _KONTO_RE = re.compile(
     r"(?<![\d.,])(?:(\d{4})[. ](\d{2})[. ](\d{5})|(\d{11}))(?!\d|[.,]\d)"
 )
+# Annen gruppering som noen banker og skjemaer bruker: 1234.5678.903 eller 1234 5678 903.
+_KONTO_443_RE = re.compile(r"(?<![\d.,])\d{4}([. ])\d{4}\1\d{3}(?!\d|[.,]\d)")
 _KONTO_W = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
 
 
@@ -234,6 +236,11 @@ _KONTO_CONTEXT = re.compile(r"(?i)(?:konto|account|bank|kontonr|kontonummer|IBAN
 _PHONE_CONTEXT = re.compile(
     r"(?i)\b(?:tlf|tel|telefon|phone|mobil|mobile|mob|fax|ring|call|sms|direkte|direct)\b\.?:?\s*$"
 )
+# Tall som er noe annet enn en konto: artikkel-, vare-, serie- og ordrenummer.
+_NUMBER_CONTEXT = re.compile(
+    r"(?i)\b(?:art(?:ikkel|ikel)?|vare|varu|item|part|serie|serial|lot|ordre|order|faktura|invoice|sak|case|ref|"
+    r"kunde|customer|avtale|produkt|product)\w*\s*(?:nr|no|nummer|number)?\.?\s*[:#-]?\s*$"
+)
 _INVOICE_CONTEXT = re.compile(
     r"(?i)(?:faktura|invoice|ordre|order|sak|case|ref|kundenr|kunde-nr|avtalenr)\w*\s*(?:nr|no|nummer|number)?\.?\s*[:#-]?\s*$"
 )
@@ -340,8 +347,9 @@ def _url_path_id(text: str, start: int, end: int) -> bool:
 
 
 # ------------------------------------------------------------------ hovedfunksjon
-def _scan_block(text: str) -> list[tuple[str, int, int, str, str]]:
-    """Returnerer (kategori, start, slutt, nivå, begrunnelse) for én tekstblokk."""
+def _scan_block(text: str, before: str = "") -> list[tuple[str, int, int, str, str]]:
+    """Returnerer (kategori, start, slutt, nivå, begrunnelse) for én tekstblokk. ``before`` er
+    linjen foran når teksten er brutt over flere linjer (PDF), og brukes bare som ledetekst."""
     out: list[tuple[str, int, int, str, str]] = []
 
     for label, rx in _SECRET_PATTERNS:
@@ -401,7 +409,23 @@ def _scan_block(text: str) -> list[tuple[str, int, int, str, str]]:
         d = _digits(m.group(0))
         if valid_konto(d) and not valid_fnr(d):
             out.append(("bank_account_no", m.start(), m.end(), "sure", msg("gyldig kontrollsiffer (mod 11)")))
-        elif _KONTO_CONTEXT.search(text[max(0, m.start() - 160):m.start()]) and not _looks_like_date(d[:8]):
+        elif _KONTO_CONTEXT.search((before + " " + text[:m.start()])[-160:]) and not _looks_like_date(d[:8]):
+            out.append(("bank_account_no", m.start(), m.end(), "possible",
+                        msg("kontonummerformat etter «konto/account», men feil kontrollsiffer")))
+
+    for m in _KONTO_443_RE.finditer(text):
+        d = _digits(m.group(0))
+        if valid_fnr(d) or _NUMBER_CONTEXT.search(text[max(0, m.start() - 30):m.start()]):
+            continue
+        context = _KONTO_CONTEXT.search((before + " " + text[:m.start()])[-160:])
+        if not context and (re.search(r"\d[ ,;]+$", text[:m.start()]) or re.match(r"[ ,;]+\d", text[m.end():])
+                            or 1900 <= int(d[:4]) <= 2099):
+            continue  # del av en tabellrad eller tallrekke, eller starter med et årstall
+        if valid_konto(d):
+            out.append(("bank_account_no", m.start(), m.end(), "sure" if context else "possible",
+                        msg("gyldig kontrollsiffer (mod 11), gruppert 4-4-3") if context
+                        else msg("gyldig kontrollsiffer (mod 11), men uvanlig gruppering og ingen «konto» foran")))
+        elif context and not _looks_like_date(d[:8]):
             out.append(("bank_account_no", m.start(), m.end(), "possible",
                         msg("kontonummerformat etter «konto/account», men feil kontrollsiffer")))
 
@@ -443,7 +467,9 @@ def _scan_block(text: str) -> list[tuple[str, int, int, str, str]]:
 def detect_patterns(doc: Document) -> list[PatternFinding]:
     findings: list[PatternFinding] = []
     for i, block in enumerate(doc.blocks):
-        raw = _scan_block(block.text)
+        prev = doc.blocks[i - 1] if i else None
+        before = prev.text if prev is not None and prev.kind == LINE and block.kind == LINE else ""
+        raw = _scan_block(block.text, before)
         # Mest spesifikke kategori vinner ved overlapp; ved lik kategori vinner lengste.
         raw.sort(key=lambda r: (_PRIORITY[r[0]], r[3] != "sure", -(r[2] - r[1])))
         taken: list[tuple[int, int]] = []

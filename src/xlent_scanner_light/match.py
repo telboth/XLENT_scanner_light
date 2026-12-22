@@ -43,6 +43,12 @@ LABELS = {
     "margin": "SATS",
     "url": "NETTADRESSE",
     "ip_address": "IP-ADRESSE",
+    "education": "UTDANNING",
+    "criminal": "STRAFFESAK",
+    "personnel": "PERSONALSAK",
+    "username": "BRUKERNAVN",
+    "server_name": "SERVER",
+    "file_path": "FILSTI",
 }
 
 

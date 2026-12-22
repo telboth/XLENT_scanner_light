@@ -59,15 +59,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "ISCC feilet" }
       - name: Størrelsesgrense
         run: uv run python tools/check_size.py --dir "dist/Redaction Scanner" --installer "dist/installer/*.exe"
-      # Den siste installeren brukerne har fått (0.6.0). Bytt run-id når en ny versjon er delt.
+      # Den siste installeren brukerne har fått (0.7.0, publisert som release). Bytt run-id når en ny versjon er delt.
       # Artefakter utløper etter en tid; da hoppes prøven over med en advarsel.
       - name: Hent forrige installer
         id: old
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: xlent-scanner-light-windows
-          run-id: 51034778358
+          name: redaction-scanner-windows
+          run-id: 51054810424
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: old-installer
       - name: Oppgradering fra forrige versjon med innstillinger

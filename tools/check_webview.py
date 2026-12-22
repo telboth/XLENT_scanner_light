@@ -23,7 +23,8 @@ def main() -> int:
         if not window.events.loaded.wait(TIMEOUT):
             errors.append("siden ble ikke lastet")
         else:
-            from webview.platforms.winforms import BrowserView  # laster .NET, så den må stå først
+            # Laster .NET, så den må stå før importen fra System.
+            from webview.platforms.winforms import BrowserView
 
             from System import Func, Object  # isort: skip
 

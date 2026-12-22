@@ -54,7 +54,7 @@ class Instance:
         tmp = self._info.with_suffix(".tmp")
         fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump({"port": port, "token": token}, fh)
+            json.dump({"port": port, "token": token, "pid": os.getpid()}, fh)
         tmp.replace(self._info)
 
     def close(self) -> None:
@@ -89,9 +89,25 @@ class Instance:
                 return "failed"
             time.sleep(0.2)
 
-    def wait_until_free(self, timeout: float = 15.0) -> bool:
-        """Venter til programmet som kjører, er avsluttet (brukes av installasjonsprogrammet)."""
+    def running_pid(self) -> int:
+        try:
+            return int(json.loads(self._info.read_text(encoding="utf-8"))["pid"])
+        except (OSError, ValueError, KeyError, TypeError):
+            return 0
+
+    def wait_until_free(self, pid: int = 0, timeout: float = 15.0) -> bool:
+        """Venter til programmet som kjører, er avsluttet (brukes av installasjonsprogrammet).
+        Låsen slippes litt før prosessen er borte, og til da holder Windows programfilene låst."""
         deadline = time.monotonic() + timeout
+        if pid and sys.platform == "win32":
+            import ctypes
+
+            kernel = ctypes.WinDLL("kernel32")
+            kernel.OpenProcess.restype = ctypes.c_void_p
+            handle = kernel.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+            if handle:
+                kernel.WaitForSingleObject(ctypes.c_void_p(handle), int(timeout * 1000))
+                kernel.CloseHandle(ctypes.c_void_p(handle))
         while time.monotonic() < deadline:
             if self.acquire():
                 self.close()

@@ -72,20 +72,32 @@ Root: HKCU; Subkey: "{#Classes}{#Kinds[I]}{#Verb}\command"; ValueType: string; V
 ; Programmet setter denne selv når brukeren velger «Start med Windows»; her ryddes den bare bort.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "XLENT scanner light"; Flags: dontcreatekey uninsdeletevalue
 
-[UninstallRun]
-Filename: "{app}\XLENT scanner light.exe"; Parameters: "--avslutt"; Flags: runhidden; RunOnceId: "Avslutt"
-
 [Code]
-// Programmet kan ligge skjult ved klokken med mappevakten på. Be det avslutte før filene byttes ut.
-// kjorer.json finnes bare mens en versjon som forstår --avslutt, kjører.
-function PrepareToInstall(var NeedsRestart: Boolean): String;
+// Programmet kan ligge skjult ved klokken med mappevakten på. Be det avslutte før filene byttes ut
+// eller fjernes. kjorer.json finnes bare mens en versjon som forstår --avslutt, kjører.
+procedure QuitRunningApp;
 var
   Code: Integer;
+  Exe: String;
+begin
+  Exe := ExpandConstant('{app}\XLENT scanner light.exe');
+  if FileExists(ExpandConstant('{userappdata}\xlent-scanner-light\kjorer.json')) and FileExists(Exe) then
+  begin
+    Exec(Exe, '--avslutt', '', SW_HIDE, ewWaitUntilTerminated, Code);
+    Sleep(1000); // Windows slipper programfilene et øyeblikk etter at prosessen er borte
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
-  if FileExists(ExpandConstant('{userappdata}\xlent-scanner-light\kjorer.json')) and
-     FileExists(ExpandConstant('{app}\XLENT scanner light.exe')) then
-    Exec(ExpandConstant('{app}\XLENT scanner light.exe'), '--avslutt', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  QuitRunningApp;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then
+    QuitRunningApp;
 end;
 
 [Run]

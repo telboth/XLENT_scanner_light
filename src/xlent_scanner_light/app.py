@@ -97,10 +97,11 @@ def main(argv: list[str] | None = None) -> int:
     instance = Instance()
     if "--avslutt" in args:
         # Brukes av installasjonsprogrammet, så filene ikke er i bruk når de byttes ut eller fjernes.
+        pid = instance.running_pid()
         if instance.acquire_or_send({"quit": True}, timeout=5) == "primary":
             instance.close()
             return 0
-        return 0 if instance.wait_until_free() else 1
+        return 0 if instance.wait_until_free(pid) else 1
     outcome = instance.acquire_or_send({"paths": paths, "minimized": minimized})
     if outcome == "sent":
         return 0

@@ -19,7 +19,7 @@ from xlent_scanner_light.scan import find_all
 from xlent_scanner_light.settings import Settings
 
 ROOT = Path(__file__).resolve().parents[1]
-CATS = ("company", "address", "medical")
+CATS = ("company", "address", "medical", "birth_date", "ethnicity")
 
 
 def _norm(s: str) -> str:

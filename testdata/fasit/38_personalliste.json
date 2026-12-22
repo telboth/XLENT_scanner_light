@@ -1,0 +1,39 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/38_personalliste.xlsx",
+  "format": "xlsx",
+  "language": "nb",
+  "split": "tune",
+  "complete": [
+    "birth_date",
+    "ethnicity"
+  ],
+  "description": "Regneark med kolonnene Fødselsdato og Startdato.",
+  "findings": [
+    {
+      "category": "birth_date",
+      "text": "03.09.1984",
+      "count": 1,
+      "required": true,
+      "note": "Kolonne «Fødselsdato»"
+    },
+    {
+      "category": "birth_date",
+      "text": "17.12.1991",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "01.02.2020",
+      "must_not_be": "birth_date",
+      "reason": "Startdato-kolonne"
+    },
+    {
+      "text": "15.08.2022",
+      "must_not_be": "birth_date",
+      "reason": "Startdato-kolonne"
+    }
+  ]
+}

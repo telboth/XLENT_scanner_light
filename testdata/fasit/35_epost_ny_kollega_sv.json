@@ -1,0 +1,51 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/35_epost_ny_kollega_sv.eml",
+  "format": "eml",
+  "language": "sv",
+  "split": "tune",
+  "complete": [
+    "birth_date",
+    "ethnicity"
+  ],
+  "description": "Svensk e-post: «född» + dato, bakgrunn knyttet til person, datoer og språk som skal være rene.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Amira Holm",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "birth_date",
+      "text": "1992-04-18",
+      "count": 1,
+      "required": true,
+      "note": "«född»"
+    },
+    {
+      "category": "ethnicity",
+      "text": "romsk bakgrund",
+      "count": 1,
+      "required": true,
+      "note": "Pronomen «Hon»"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "2026-04-20",
+      "must_not_be": "birth_date",
+      "reason": "Startdato"
+    },
+    {
+      "text": "finska kunder",
+      "must_not_be": "ethnicity",
+      "reason": "Kunder"
+    },
+    {
+      "text": "svensk och finsk version",
+      "must_not_be": "ethnicity",
+      "reason": "Språkversjon"
+    }
+  ]
+}

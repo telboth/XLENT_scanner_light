@@ -1,0 +1,55 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/33_cv_fodt_nb.docx",
+  "format": "docx",
+  "language": "nb",
+  "split": "tune",
+  "complete": [
+    "birth_date",
+    "ethnicity"
+  ],
+  "description": "Norsk CV: «f.» + dato, opprinnelse knyttet til person, datoer og nasjonalitet som skal være rene.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Ola Nordli",
+      "count": 2,
+      "required": false
+    },
+    {
+      "category": "birth_date",
+      "text": "12.07.1979",
+      "count": 1,
+      "required": true,
+      "note": "«f.» foran dato"
+    },
+    {
+      "category": "ethnicity",
+      "text": "somalisk opprinnelse",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "14.03.2024",
+      "must_not_be": "birth_date",
+      "reason": "Prosjektdato"
+    },
+    {
+      "text": "norsk selskap",
+      "must_not_be": "ethnicity",
+      "reason": "Selskapets nasjonalitet"
+    },
+    {
+      "text": "innvandrerbakgrunn",
+      "must_not_be": "ethnicity",
+      "reason": "Statistikk, ingen person"
+    },
+    {
+      "text": "somali, norsk og engelsk",
+      "must_not_be": "ethnicity",
+      "reason": "Språk"
+    }
+  ]
+}

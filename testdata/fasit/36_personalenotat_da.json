@@ -1,0 +1,44 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/36_personalenotat_da.txt",
+  "format": "txt",
+  "language": "da",
+  "split": "holdout",
+  "complete": [
+    "birth_date",
+    "ethnicity"
+  ],
+  "description": "Holdout: dansk notat med fødselsdato og herkomst.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Jens Mølgaard",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "birth_date",
+      "text": "5. august 1981",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "ethnicity",
+      "text": "tyrkisk herkomst",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "05.08.2026",
+      "must_not_be": "birth_date",
+      "reason": "Leveringsdato"
+    },
+    {
+      "text": "danske og norske kunder",
+      "must_not_be": "ethnicity",
+      "reason": "Kunder"
+    }
+  ]
+}

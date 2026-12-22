@@ -4,14 +4,19 @@ Starter den lokale serveren (bare 127.0.0.1, tilfeldig port, token per oppstart)
 viser siden i et eget vindu med PyWebView. På Windows brukes Edge WebView2, som
 følger med Windows 10 og 11. Ingenting sendes ut av maskinen.
 
+Er programmet allerede åpent, brukes det vinduet (se instance.py). Er mappevakten på, skjuler
+krysset vinduet på Windows, og programmet ligger ved klokken (se desktop.py).
+
 Krever tillegget ``app``: ``uv sync --extra app``.
 """
 from __future__ import annotations
 
 import sys
 import threading
+from pathlib import Path
 
-from xlent_scanner_light import __version__
+from xlent_scanner_light import __version__, desktop
+from xlent_scanner_light.instance import Instance
 from xlent_scanner_light.testpage import serve
 
 TITLE = "XLENT scanner light"
@@ -44,7 +49,6 @@ def _folder_dialog_for(window):
 def selftest() -> int:
     """Røyktest uten vindu, brukt i bygg-pipelinen: analyse og sladding av syntetisk tekst."""
     import tempfile
-    from pathlib import Path
 
     from xlent_scanner_light.extract import extract_text
     from xlent_scanner_light.names import detect_names
@@ -83,9 +87,34 @@ def selftest() -> int:
     return 0
 
 
-def main() -> int:
-    if "--selftest" in sys.argv:
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if "--selftest" in args:
         return selftest()
+    # Høyreklikk i Utforsker gir stien som argument. Alt som ikke er et valg, er en sti.
+    paths = [str(Path(a.strip('"')).absolute()) for a in args if a and not a.startswith("--")]
+    minimized = desktop.MINIMIZED in args
+    instance = Instance()
+    if "--avslutt" in args:
+        # Brukes av installasjonsprogrammet, så filene ikke er i bruk når de byttes ut eller fjernes.
+        pid = instance.running_pid()
+        if instance.acquire_or_send({"quit": True}, timeout=5) == "primary":
+            instance.close()
+            return 0
+        return 0 if instance.wait_until_free(pid) else 1
+    outcome = instance.acquire_or_send({"paths": paths, "minimized": minimized})
+    if outcome == "sent":
+        return 0
+    if outcome == "failed":
+        desktop.message_box("Programmet kjører allerede, men svarer ikke. Avslutt det i Oppgavebehandling og prøv igjen.")
+        return 1
+    try:
+        return _run_window(instance, [Path(p) for p in paths], minimized)
+    finally:
+        instance.close()
+
+
+def _run_window(instance: Instance, paths: list[Path], minimized: bool) -> int:
     try:
         import webview
     except ImportError:
@@ -95,16 +124,52 @@ def main() -> int:
     holder: dict = {}
     server = serve(0, open_browser=False, save_dialog=lambda name: holder["ask"](name),
                    folder_dialog=lambda: holder["folder"]())
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{server.server_address[1]}/"
-    window = webview.create_window(f"{TITLE} {__version__}", url, width=1320, height=900, min_size=(900, 600))
-    holder["ask"] = _save_dialog_for(window)
-    holder["folder"] = _folder_dialog_for(window)
+    handler = server.RequestHandlerClass
+    opener, watch = handler.opener, handler.watch
+    tray: desktop.Tray | None = None
     try:
+        watch.resume()
+        if minimized and not watch.enabled:
+            return 0  # startet med Windows, men mappevakten er slått av: ingenting å gjøre
+        if paths:
+            opener.add(paths)
+        url = f"http://127.0.0.1:{server.server_address[1]}/"
+        window = webview.create_window(f"{TITLE} {__version__}", url, width=1320, height=900, min_size=(900, 600),
+                                       hidden=minimized)
+        holder["ask"] = _save_dialog_for(window)
+        holder["folder"] = _folder_dialog_for(window)
+
+        def show_window() -> None:
+            if tray is not None:
+                tray.show_window()
+            else:
+                window.show()
+                window.restore()
+            # Et skjult vindu kan ha satt tidsstyringen på pause; be siden sjekke med en gang.
+            window.run_js("window.xlentPulse && xlentPulse()")
+
+        def show_watch() -> None:
+            opener.show_watch()
+            show_window()
+
+        def ready() -> None:
+            nonlocal tray
+            window.events.before_show.wait(60)  # vinduet må finnes før ikonet kan knyttes til det
+            if sys.platform == "win32":
+                tray = desktop.Tray(window, show_window, show_watch)
+                tray.set_active(watch.enabled)
+                watch.notifier, watch.on_change = tray.notify, tray.set_active
+            handler.show_window = staticmethod(lambda: threading.Thread(target=show_window, daemon=True).start())
+            handler.quit_app = staticmethod(tray.quit if tray is not None else window.destroy)
+            instance.publish(server.server_address[1], handler.token)
+
+        threading.Thread(target=server.serve_forever, daemon=True).start()
         # private_mode: ingen informasjonskapsler eller hurtigbuffer lagres mellom oppstarter.
-        webview.start(private_mode=True)
-    finally:
+        webview.start(ready, private_mode=True)
         server.shutdown()
+    finally:
+        if tray is not None:
+            tray.dispose()
         server.server_close()
     return 0
 

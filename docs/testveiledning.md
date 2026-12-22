@@ -1,4 +1,4 @@
-# XLENT scanner light 0.4 – veiledning for testere
+# XLENT scanner light 0.5 – veiledning for testere
 
 Takk for at du tester! XLENT scanner light finner sensitiv informasjon i dokumenter før
 du deler dem med en AI-tjeneste, og kan lage en sladdet kopi. Denne testrunden handler
@@ -11,12 +11,14 @@ ting det overser.
   lagrer ikke dokumentene dine.
 - Innstillinger og registrerte feiltreff ligger i `%APPDATA%\xlent-scanner-light\`.
 - Originalfilene endres aldri. Sladding lager alltid en ny kopi.
+- Bruker du mappevakten, lagres stien til mappen og navnene på filer som venter eller har fått
+  en sladdet kopi, i samme mappe som innstillingene. Innhold og funn lagres ikke.
 
 ## Installere
 
-1. Kjør `XLENT-scanner-light-0.4.0-setup.exe` (du får filen av den som har gitt deg
+1. Kjør `XLENT-scanner-light-0.5.0-setup.exe` (du får filen av den som har gitt deg
    programmet). Den installerer bare for din bruker og krever ikke administratorrettigheter.
-   Har du 0.2 fra før, installerer du bare over: innstillinger og lister beholdes.
+   Har du en eldre versjon fra før, installerer du bare over: innstillinger og lister beholdes.
 2. **Windows SmartScreen** viser trolig «Windows beskyttet PC-en din». Det skjer fordi
    testversjonen ikke er kodesignert ennå, ikke fordi noe er galt med filen. Velg
    **Mer informasjon** og så **Kjør likevel**. Får du ikke det valget (noen maskiner er
@@ -31,11 +33,36 @@ Programmet bruker Microsoft Edge WebView2, som følger med Windows 10 og 11.
   begrunnelse, og teksten vises med markeringer. «Sladd og lagre kopi» lager en sladdet kopi.
 - **Mappe:** trykk «Velg mappe ...», og deretter «Skann mappe». Undermapper og ZIP-filer
   tas med. Hver fil får et risikonivå (grønn, gul, rød, svart). Du kan lagre en rapport
-  (HTML, CSV eller JSON, med maskerte verdier) og sladde alle filene til en ny mappe.
+  (HTML, CSV eller JSON, med maskerte verdier) og sladde alle filene. Kopiene legges som
+  standard i undermappen **«redacted»** i mappen du skannet (for en ZIP-fil: en mappe ved siden
+  av den). Du kan velge en annen mappe. Mappen lages først når kopiene lagres, eksisterende
+  kopier overskrives aldri (nye får «(2)» i navnet), og en ny skanning av samme mappe hopper
+  over «redacted».
+- **Høyreklikk i Utforsker:** høyreklikk en fil eller mappe og velg **«Skann med XLENT»**. I
+  Windows 11 ligger valget under **«Vis flere alternativer»** (eller Shift + F10). Én fil åpnes med
+  forhåndsvisning; en mappe eller flere filer samtidig skannes sammen. For mer enn 15 filer: velg
+  mappen i stedet.
+- **Til AI og tilbake:** lim inn tekst, og navn og andre funn byttes ut med koder som
+  «Person 1». Lim resultatet inn i AI-tjenesten, og lim svaret tilbake: de ekte verdiene settes
+  inn igjen på din maskin. Koblingen finnes bare mens programmet er åpent.
+- **Mappevakt:** velg en mappe, så skannes nye og endrede dokumenter der automatisk. Se under.
 - **Innstillinger:** hviteliste, svarteliste, kundeliste, egne mønstre og hvilke typer
   funn som er slått på.
 
 Filtyper: Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PDF, e-post (.eml), .txt, .md og .csv.
+
+## Mappevakten
+
+- Den er av til du velger en mappe og slår den på. Dokumenter som allerede ligger i mappen, røres
+  ikke før de endres; knappen «Skann også filene som ligger der fra før» tar dem med.
+- Når vakten er på, skjuler krysset vinduet, og programmet ligger ved klokken. Høyreklikk ikonet
+  for å avslutte. «Start programmet med Windows» er et eget valg.
+- Varselet sier bare hvor mange dokumenter det gjelder og høyeste nivå, ikke filnavn eller funn.
+  Som standard varsles det ved rødt og svart nivå. Alle resultater står i listen.
+- **Sladdet kopi av hver fil** er av som standard. Kopiene havner i undermappen «redacted» eller en
+  mappe du velger. Endres originalen, erstattes kopien. Filer som ikke kan leses eller sladdes, får
+  ingen kopi. Har du rettet i en kopi selv, beholdes den, og en ny lages ved siden av.
+- Filer som bare ligger i skyen (OneDrive), lastes ikke ned av vakten. De skannes når du åpner dem.
 
 ## Hva programmet finner
 
@@ -72,8 +99,12 @@ sensitivt. Slike ord legger du i svartelisten:
 
 1. Skann noen vanlige arbeidsdokumenter og en mappe du bruker til daglig.
 2. Se over funnene. Mangler noe åpenbart? Er noe markert som ikke burde vært det?
-3. Lag en sladdet kopi av et par dokumenter og åpne kopien. Ser den riktig ut?
-4. Prøv både Word, Excel, PowerPoint og PDF hvis du har dem.
+3. Lag en sladdet kopi av et par dokumenter og åpne kopien. Ser den riktig ut? Sjekk også
+   lenker, beløp som «100kr» og navn i genitiv («Karis»).
+4. Skann en mappe og trykk «Sladd alle». Havner kopiene i «redacted»? Skann mappen igjen og se
+   at kopiene ikke tas med.
+5. Prøv «Til AI og tilbake» med en tekst og et svar du lager selv.
+6. Prøv både Word, Excel, PowerPoint og PDF hvis du har dem.
 
 ## Melde fra om feiltreff (uten å sende dokumenter)
 

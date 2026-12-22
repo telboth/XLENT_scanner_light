@@ -227,6 +227,17 @@ def default_redact_dir(batch: BatchResult) -> Path | None:
     return root.parent / f"{root.stem}_{REDACTED_DIR}"
 
 
+def mark_redacted_dir(path: Path) -> None:
+    """Merker mappen med sladdede kopier, slik at en ny skanning hopper over den."""
+    marker = path / REDACTED_MARKER
+    if not marker.exists():
+        try:
+            marker.write_text("Sladdede kopier laget av XLENT scanner light. Hoppes over ved skanning.\n",
+                              encoding="utf-8")
+        except OSError:
+            pass
+
+
 def _free_path(path: Path) -> Path:
     """Overskriver aldri en eksisterende kopi: «a_sladdet.docx» blir «a_sladdet (2).docx»."""
     if not path.exists():
@@ -372,19 +383,39 @@ class Scanner:
                 raise ValueError(f"Mappen har mer enn {MAX_FILES} støttede filer. Velg en mindre mappe.")
         return out
 
+    def _many_targets(self, sources: list[Path], recursive: bool, skipped: list[Skipped]) -> list[tuple[Path, str]]:
+        """Flere filer og mapper skannet sammen. Filer i en mappe vises med mappenavnet foran,
+        og like navn fra ulike steder får et nummer, så de sladdede kopiene ikke kolliderer."""
+        out: list[tuple[Path, str]] = []
+        used: set[str] = set()
+        for n, src in enumerate(sources, 1):
+            prefix = "" if src.name.casefold() not in used else f"{n}/"
+            used.add(src.name.casefold())
+            if src.is_dir():
+                prefix += src.name + "/"
+            mine: list[Skipped] = []
+            out += [(path, prefix + rel) for path, rel in self._targets(src, recursive, mine)]
+            skipped += [Skipped(prefix + s.rel, s.reason) for s in mine]
+        return out
+
     def scan(
         self,
-        source: str | Path,
+        source: str | Path | list[Path],
         recursive: bool = True,
         progress: Progress | None = None,
         cancel: Callable[[], bool] | None = None,
     ) -> BatchResult:
-        src = Path(source).expanduser()
-        if not src.exists():
-            raise FileNotFoundError(f"Finner ikke {src}.")
-        batch = BatchResult(src.name or str(src), root=str(src.resolve()))
+        sources = [Path(s).expanduser() for s in (source if isinstance(source, list) else [source])]
+        for src in sources:
+            if not src.exists():
+                raise FileNotFoundError(f"Finner ikke {src}.")
+        batch = BatchResult((sources[0].name or str(sources[0])) if len(sources) == 1 else f"{len(sources)} valgte",
+                            root=str(sources[0].resolve()) if len(sources) == 1 else "")
         started = time.monotonic()
-        targets = self._targets(src, recursive, batch.skipped)
+        if len(sources) == 1:
+            targets = self._targets(sources[0], recursive, batch.skipped)
+        else:
+            targets = self._many_targets(sources, recursive, batch.skipped)
         for i, (path, rel) in enumerate(targets):
             if cancel and cancel():
                 batch.cancelled = True
@@ -422,13 +453,7 @@ def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool
 
     out_root = Path(out_dir).expanduser()
     out_root.mkdir(parents=True, exist_ok=True)
-    marker = out_root / REDACTED_MARKER
-    if not marker.exists():
-        try:
-            marker.write_text("Sladdede kopier laget av XLENT scanner light. Hoppes over ved skanning.\n",
-                              encoding="utf-8")
-        except OSError:
-            pass
+    mark_redacted_dir(out_root)
     results: list[RedactOutcome] = []
     for i, f in enumerate(batch.files):
         if progress:
@@ -437,6 +462,10 @@ def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool
         results.append(o)
         if f.status == "error":
             o.message = f.error or "Filen kunne ikke leses."
+            continue
+        if f.status == "not_checked":
+            # En «sladdet» kopi av noe som aldri er lest, ville sett trygg ut uten å være det.
+            o.message = "Ikke kontrollert (ingen tekst funnet), så det er ikke laget noen kopi."
             continue
         rel = PurePosixPath(f.rel)
         # «arkiv.zip/a.docx» blir «arkiv_zip/a_sladdet.docx»: en mappe, ikke noe som ser ut som en ZIP-fil.

@@ -29,6 +29,10 @@ nav { display:flex; gap:4px; padding:0 24px; background:var(--panel); border-bot
 nav button, nav button:hover { background:none; color:var(--muted); border:0; border-bottom:3px solid transparent; border-radius:0; padding:10px 14px 8px; }
 nav button:hover, nav button.on { color:var(--ink); }
 nav button.on { border-bottom-color:var(--gold); }
+#w-badge { margin-left:7px; background:var(--red); color:#fff; border-radius:9px; padding:1px 7px; font-size:12px; }
+#w-badge.quiet { background:var(--green); padding:0; width:9px; height:9px; display:inline-block; }
+.opts { display:grid; gap:10px; margin:16px 0; } .opts .row { margin:0 0 0 22px; }
+select { font:14px var(--font); color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:5px 8px; }
 .tab { display:none; } .tab.on { display:grid; }
 main.tab, div.tab { padding:20px 24px 32px; gap:20px; align-items:start; }
 main.tab { grid-template-columns:minmax(300px, 5fr) minmax(0, 9fr); }
@@ -118,7 +122,7 @@ td.detail { background:var(--panel2); padding:12px; text-align:left; } td.detail
   <div class="name"><h1>__HEADING__</h1><div class="sub">Finner og sladder sensitiv informasjon i dokumenter</div></div>
   <div class="meta"><b>v__VERSION__</b><br>Alt kjøres lokalt på denne maskinen</div>
 </header>
-<nav><button data-tab="t-doc" class="on">Dokument</button><button data-tab="t-folder">Mappe</button><button data-tab="t-ai">Til AI og tilbake</button><button data-tab="t-settings">Innstillinger</button></nav>
+<nav><button data-tab="t-doc" class="on">Dokument</button><button data-tab="t-folder">Mappe</button><button data-tab="t-watch">Mappevakt<span id="w-badge" hidden></span></button><button data-tab="t-ai">Til AI og tilbake</button><button data-tab="t-settings">Innstillinger</button></nav>
 </div>
 
 <main class="tab on" id="t-doc">
@@ -178,6 +182,31 @@ td.detail { background:var(--panel2); padding:12px; text-align:left; } td.detail
   <h3>Koblingen</h3>
   <p class="note"><span id="ai-total">Ingen koder i bruk.</span> Koblingen mellom kode og verdi finnes bare i minnet. Den forsvinner når du lukker programmet, så hent svaret før det. Samme person får samme kode til du tømmer den.</p>
   <button class="ghost" id="btn-ai-clear">Tøm og start på nytt</button>
+<div class="tab" id="t-watch">
+<section>
+  <h2>Mappevakt</h2>
+  <p class="note">Skanner nye og endrede dokumenter i mappen automatisk så lenge programmet kjører, og sier fra når noe bør sjekkes. Originalene flyttes eller endres aldri.</p>
+  <div class="row">
+    <input type="text" id="w-folder" aria-label="Mappe som overvåkes" placeholder="Sti til mappen som skal overvåkes">
+    <button class="ghost" id="w-pick">Velg mappe ...</button>
+  </div>
+  <div class="note" id="w-pick-note"></div>
+  <div class="opts">
+    <label><input type="checkbox" id="w-recursive" checked> Ta med undermapper</label>
+    <label>Varsle ved <select id="w-notify"><option value="rød">rødt og svart nivå</option><option value="gul">gult nivå og høyere</option><option value="svart">bare svart nivå</option></select></label>
+    <label><input type="checkbox" id="w-redact"> Lag en sladdet kopi av hver fil automatisk</label>
+    <div id="w-copy" hidden>
+      <div class="row"><input type="text" id="w-copyfolder" aria-label="Mappe for sladdede kopier"><button class="ghost" id="w-pick-copy">Velg mappe ...</button></div>
+      <p class="note" style="margin:6px 0 0 22px">Når originalen endres, erstattes kopien. Filer som ikke kan kontrolleres eller sladdes, får ingen kopi og meldes i listen under. Les gjennom kopien før du deler den.</p>
+    </div>
+    <label id="w-auto-row" hidden><input type="checkbox" id="w-autostart"> Start programmet med Windows, skjult ved klokken</label>
+  </div>
+  <div class="row"><button id="w-on">Slå på</button><button class="ghost" id="w-off" hidden>Slå av</button><button class="ghost" id="w-existing" hidden>Skann også filene som ligger der fra før</button></div>
+  <div id="w-note" style="margin-top:12px"></div>
+</section>
+<section>
+  <h2>Siste dokumenter</h2>
+  <div id="w-list"><p class="empty">Mappevakten er av.</p></div>
 </section>
 </div>
 
@@ -652,5 +681,114 @@ document.getElementById("btn-fb-clear").onclick = async () => {
   await api("/feedback-clear"); loadSettings(); document.getElementById("fb-note").textContent = "Tømt.";
 };
 loadSettings();
+
+// ---------------------------------------------------------------- mappevakt og filer åpnet utenfra
+const $w = id => document.getElementById("w-" + id);
+const showTab = id => document.querySelector(`nav button[data-tab="${id}"]`).click();
+let watchVersion = -1, watchCfg = null;
+const watchTabOpen = () => document.getElementById("t-watch").classList.contains("on") && !document.hidden;
+function watchNote(text, cls) { $w("note").innerHTML = text ? `<div class="${cls || "ok"}">${esc(text)}</div>` : ""; }
+function fillWatchForm(d) {
+  $w("folder").value = d.folder; $w("recursive").checked = d.recursive; $w("notify").value = d.notify;
+  $w("redact").checked = d.redact; $w("copyfolder").value = d.copy_folder;
+  $w("copyfolder").placeholder = `Undermappen «${d.default_copy_dir}» hvis feltet er tomt`;
+  $w("auto-row").hidden = !d.autostart_available; $w("autostart").checked = d.autostart;
+  $w("copy").hidden = !d.redact;
+  $w("on").textContent = d.enabled ? "Lagre endringer" : "Slå på";
+  $w("off").hidden = $w("existing").hidden = !d.enabled;
+}
+function watchCopyText(c) {
+  if (!c) return "";
+  return `<div class="${c.ok ? "sig" : "neg"}">${c.ok ? "Sladdet kopi: " + esc(c.path) + (c.message ? " · " : "") : ""}${esc(c.message)}</div>`;
+}
+function renderWatch(d) {
+  let h = "";
+  if (d.error) h += `<div class="warn err">${esc(d.error)}</div>`;
+  if (!d.enabled) h += `<p class="empty">Mappevakten er av.</p>`;
+  else {
+    h += `<p class="note">${d.current ? "Skanner " + esc(d.current) + " ..." : d.ready ? "Følger med på " + esc(d.folder) : d.error ? "" : "Leser mappen ..."}${d.tray ? ". Lukker du vinduet, fortsetter programmet ved klokken." : ". Lukker du programmet, stopper vakten til neste gang det åpnes."}</p>`;
+    if (d.waiting.length) h += `<details style="margin-bottom:12px"><summary class="note">${d.waiting.length} venter</summary><table>` + d.waiting.slice(0, 200).map(w => `<tr><td>${esc(w.file)}</td><td class="sig">${esc(w.reason)}</td></tr>`).join("") + `</table></details>`;
+    if (!d.results.length) h += `<p class="empty">Ingen nye dokumenter ennå.</p>`;
+    else h += `<table><thead><tr><th>Tid</th><th>Fil</th><th>Risiko</th><th>Funn</th><th></th></tr></thead><tbody>` + d.results.map(r => {
+      const counts = Object.entries(r.counts).map(([k, v]) => `${esc(k)}: ${v}`).join(", ");
+      const badge = r.status === "ok" ? riskBadge(r.risk) : `<span class="pill">ikke kontrollert</span>`;
+      return `<tr><td class="level">${new Date(r.time * 1000).toLocaleTimeString("no", { hour: "2-digit", minute: "2-digit" })}</td><td>${esc(r.file)}${watchCopyText(r.copy)}</td><td>${badge}</td><td>${[counts, esc(r.error)].filter(Boolean).join(" · ") || "Ingen funn"}</td><td><button class="link w-open" data-id="${r.id}">Vis</button></td></tr>`;
+    }).join("") + `</tbody></table><p class="note" style="margin-top:10px">Listen tømmes når programmet avsluttes.</p>`;
+  }
+  const open = !!$w("list").querySelector("details[open]");
+  $w("list").innerHTML = h;
+  if (open && $w("list").querySelector("details")) $w("list").querySelector("details").open = true;
+}
+async function loadWatch(fillForm) {
+  const d = await api("/watch-get", { seen: watchTabOpen() }).catch(() => null);
+  if (!d || d.results === undefined) return;
+  watchVersion = d.version;
+  if (fillForm || !watchCfg) fillWatchForm(d);
+  watchCfg = d;
+  renderWatch(d);
+}
+async function setWatch(enabled) {
+  const wasOn = watchCfg && watchCfg.enabled;
+  const d = await api("/watch-set", {
+    enabled, folder: $w("folder").value, recursive: $w("recursive").checked, notify: $w("notify").value,
+    redact: $w("redact").checked, copy_folder: $w("copyfolder").value,
+  }).catch(e => ({ error: offline(e) }));
+  if (d.results === undefined) { watchNote(d.error, "warn err"); return; }
+  watchCfg = d; watchVersion = d.version;
+  fillWatchForm(d); renderWatch(d);
+  watchNote(!enabled ? "Mappevakten er slått av." : wasOn ? "Endringene er lagret." : "Mappevakten er på. Dokumenter som allerede ligger i mappen, skannes ikke før de endres.");
+}
+$w("on").onclick = () => setWatch(true);
+$w("off").onclick = () => setWatch(false);
+$w("redact").onchange = () => { $w("copy").hidden = !$w("redact").checked; };
+$w("pick").onclick = () => pickFolder("w-folder", $w("pick-note"));
+$w("pick-copy").onclick = () => pickFolder("w-copyfolder", $w("pick-note"));
+$w("existing").onclick = async () => {
+  const d = await api("/watch-existing").catch(e => ({ error: offline(e) }));
+  watchNote(d.error || `${d.files} dokumenter er lagt i kø.`, d.error ? "warn err" : "ok");
+};
+$w("autostart").onchange = async e => {
+  const d = await api("/autostart-set", { on: e.target.checked }).catch(err => ({ error: offline(err) }));
+  if (d.results === undefined) { e.target.checked = !e.target.checked; watchNote(d.error, "warn err"); }
+};
+$w("list").addEventListener("click", async e => {
+  const b = e.target.closest("button.w-open");
+  if (!b) return;
+  const d = await api("/watch-open", { id: +b.dataset.id }).catch(err => ({ error: offline(err) }));
+  if (d.error) watchNote(d.error, "warn err"); else xlentPulse();
+});
+document.querySelector('nav button[data-tab="t-watch"]').addEventListener("click", () => loadWatch(false));
+
+async function openFromOutside(o) {
+  if (o.kind === "watch") return showTab("t-watch");
+  if (o.kind === "scan") { showTab("t-folder"); return startJob(api("/job-status")); }
+  showTab("t-doc");
+  if (o.kind === "error") return render({ error: o.error }, "");
+  result.innerHTML = `<p class="empty">Åpner ${esc(o.name)} ...</p>`;
+  try {
+    const r = await fetch("/open-file", { method: "POST", body: "{}", headers: { "X-Token": TOKEN, "Content-Type": "application/json" } });
+    if (!r.ok) return render({ error: (await r.json()).error }, o.name);
+    sendFile(new File([await r.blob()], o.name));
+  } catch (e) { render({ error: offline(e) }, o.name); }
+}
+let pulsing = false;
+async function xlentPulse() {
+  if (pulsing) return;
+  pulsing = true;
+  try {
+    const d = await api("/pulse");
+    if (d.error) return;
+    if (d.open) openFromOutside(d.open);
+    const badge = $w("badge");
+    badge.hidden = !d.watch.enabled;
+    badge.className = d.watch.unseen ? "" : "quiet";
+    badge.textContent = d.watch.unseen || "";
+    badge.title = d.watch.unseen ? "Nye dokumenter bør sjekkes" : "Mappevakten er på";
+    if (d.watch.version !== watchVersion || (d.watch.unseen && watchTabOpen())) await loadWatch(false);
+  } catch (e) { /* neste runde prøver igjen */ } finally { pulsing = false; }
+}
+setInterval(xlentPulse, 1500);
+document.addEventListener("visibilitychange", () => document.hidden || xlentPulse());
+xlentPulse();
 </script>
 </body></html>

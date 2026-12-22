@@ -232,11 +232,11 @@ def _xlsx(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> 
                     if k:
                         cell.value = new
                         rep.replaced += k
-            for row_cells in ws.iter_rows():
-                for cell in row_cells:
-                    if cell.comment is not None:
-                        rep.warnings.append(f"Celle {ws.title}!{cell.coordinate} har en merknad. Den er fjernet.")
-                        cell.comment = None
+        for row_cells in ws.iter_rows():
+            for cell in row_cells:
+                if cell.comment is not None:
+                    rep.warnings.append(f"Celle {ws.title}!{cell.coordinate} har en merknad. Den er fjernet.")
+                    cell.comment = None
     wb.properties.creator = ""
     wb.properties.lastModifiedBy = ""
     wb.properties.title = ""

@@ -24,7 +24,7 @@ from importlib import resources
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-from xlent_scanner_light import __version__, dialogs, feedback, risk
+from xlent_scanner_light import __version__, desktop, dialogs, feedback, risk
 from xlent_scanner_light.dialogs import NoDialog
 from xlent_scanner_light.extract import (
     SUPPORTED_SUFFIXES,
@@ -32,6 +32,7 @@ from xlent_scanner_light.extract import (
     extract,
     extract_text,
 )
+from xlent_scanner_light.instance import OpenQueue
 from xlent_scanner_light.patterns import CATEGORIES
 from xlent_scanner_light.pseudonym import Mapping, document_text
 from xlent_scanner_light.redact import redact
@@ -56,6 +57,7 @@ from xlent_scanner_light.settings import (
     save_settings,
     settings_path,
 )
+from xlent_scanner_light.watch import FolderWatch, WatchConfig
 
 MAX_UPLOAD = 250 * 1024 * 1024
 # Så mange tekstblokker vises i dokumentvisningen; alle analyseres uansett.
@@ -154,6 +156,14 @@ JSON_ROUTES = {
     "/ai-encode": "r_ai_encode",
     "/ai-restore": "r_ai_restore",
     "/ai-clear": "r_ai_clear",
+    "/instance": "r_instance",
+    "/pulse": "r_pulse",
+    "/open-file": "r_open_file",
+    "/watch-get": "r_watch_get",
+    "/watch-set": "r_watch_set",
+    "/watch-open": "r_watch_open",
+    "/watch-existing": "r_watch_existing",
+    "/autostart-set": "r_autostart_set",
 }
 TIMED_ROUTES = {"/analyze-text", "/analyze-file", "/redact-file", "/scan-upload", "/ai-encode", "/ai-encode-file", "/ai-restore"}
 
@@ -226,7 +236,7 @@ class BatchState:
     def _progress(self, done: int, total: int, current: str) -> None:
         self.job.update(done=done, total=total, current=current)
 
-    def start_scan(self, source: Path, recursive: bool, extra_tmp: Path | None = None) -> dict:
+    def start_scan(self, source: Path | list[Path], recursive: bool, extra_tmp: Path | None = None) -> dict:
         with self.lock:
             if self._busy():
                 if extra_tmp:
@@ -235,11 +245,14 @@ class BatchState:
             self._reset()
             if extra_tmp:
                 self.extra_tmp.append(extra_tmp)
-            if not source.exists():
-                raise FileNotFoundError(str(source))
+            sources = source if isinstance(source, list) else [source]
+            for s in sources:
+                if not s.exists():
+                    raise FileNotFoundError(str(s))
             self.scanner = Scanner(load_settings())
             self._cancel = threading.Event()
-            self.job = {"kind": "scan", "state": "running", "done": 0, "total": 0, "current": "", "source": source.name}
+            self.job = {"kind": "scan", "state": "running", "done": 0, "total": 0, "current": "",
+                        "source": sources[0].name if len(sources) == 1 else f"{len(sources)} valgte"}
             scanner, cancel = self.scanner, self._cancel
 
         def run():
@@ -318,6 +331,11 @@ class Handler(BaseHTTPRequestHandler):
     state: BatchState
     # Koblingen mellom koder og ekte verdier («Person 1»). Bare i minnet; logges og lagres aldri.
     mapping: Mapping
+    opener: OpenQueue
+    watch: FolderWatch
+    # I programvinduet: hent vinduet frem, og avslutt programmet.
+    show_window = None
+    quit_app = None
 
     def log_message(self, fmt, *args):  # ingen logging av innhold
         pass
@@ -584,6 +602,84 @@ class Handler(BaseHTTPRequestHandler):
         feedback.clear()
         return self._json(HTTPStatus.OK, {"feedback": 0})
 
+    # ------------------------------------------------------------ høyreklikk og mappevakt
+    def r_instance(self, body: dict):
+        """Fra en ny prosess av programmet (se instance.py): åpne filer, vis vinduet eller avslutt."""
+        if body.get("quit"):
+            self._json(HTTPStatus.OK, {})
+            if self.quit_app is not None:
+                self.quit_app()
+            return None
+        self.opener.add([Path(str(p)) for p in body.get("paths") or []])
+        if self.show_window is not None and not body.get("minimized"):
+            self.show_window()
+        return self._json(HTTPStatus.OK, {})
+
+    def r_pulse(self, body: dict):
+        """Siden spør jevnlig: skal noe åpnes, og er det noe nytt fra mappevakten?"""
+        action = {"kind": "watch"} if self.opener.take_show_watch() else None
+        if self.state.status().get("state") != "running" and (paths := self.opener.take()):
+            action = self._open(paths)
+        w = self.watch.status()
+        return self._json(HTTPStatus.OK, {
+            "open": action, "watch": {k: w[k] for k in ("enabled", "unseen", "version")}})
+
+    def _open(self, paths: list[Path]) -> dict:
+        try:
+            if len(paths) == 1 and paths[0].is_file() and paths[0].suffix.lower() != ZIP_SUFFIX:
+                # Én fil vises som når den slippes i vinduet: med forhåndsvisning og sladding.
+                self.opener.file = paths[0]
+                return {"kind": "file", "name": paths[0].name}
+            self.state.start_scan(paths, True)
+            return {"kind": "scan"}
+        except (OSError, UnsupportedFormat) as exc:
+            return {"kind": "error", "error": _friendly(exc)}
+
+    def r_open_file(self, body: dict):
+        """Innholdet i filen som nettopp ble åpnet utenfra. Siden kan ikke velge sti selv."""
+        path, self.opener.file = self.opener.file, None
+        if path is None:
+            raise UnsupportedFormat("Ingen fil å åpne.")
+        if path.suffix.lower() not in SUPPORTED_SUFFIXES:
+            raise UnsupportedFormat(f"Filtypen {path.suffix.lower() or '(ingen)'} støttes ikke.")
+        if path.stat().st_size > MAX_UPLOAD:
+            raise UnsupportedFormat(f"Filen er større enn {MAX_UPLOAD // 2**20} MB.")
+        try:
+            content = path.read_bytes()
+        except PermissionError as exc:
+            raise UnsupportedFormat("Får ikke lest filen. Er den åpen i Word eller Excel, lukk den først.") from exc
+        return self._send(HTTPStatus.OK, content, "application/octet-stream")
+
+    def _watch_json(self) -> dict:
+        return {**self.watch.status(), "tray": self.show_window is not None and sys.platform == "win32",
+                "autostart": desktop.autostart_enabled(), "autostart_available": desktop.autostart_available()}
+
+    def r_watch_get(self, body: dict):
+        if body.get("seen"):
+            self.watch.unseen = 0
+        return self._json(HTTPStatus.OK, self._watch_json())
+
+    def r_watch_set(self, body: dict):
+        self.watch.configure(WatchConfig.from_dict(body))
+        _log("Mappevakten er " + ("på." if self.watch.enabled else "av."))
+        return self._json(HTTPStatus.OK, self._watch_json())
+
+    def r_watch_open(self, body: dict):
+        path = self.watch.run.path_of(int(body.get("id", -1))) if self.watch.run else None
+        if path is None:
+            raise UnsupportedFormat("Filen er ikke i listen lenger.")
+        if not path.exists():
+            raise FileNotFoundError(str(path))
+        self.opener.add([path], gather=False)
+        return self._json(HTTPStatus.OK, {})
+
+    def r_watch_existing(self, body: dict):
+        return self._json(HTTPStatus.OK, {"files": self.watch.include_existing()})
+
+    def r_autostart_set(self, body: dict):
+        desktop.set_autostart(bool(body.get("on")))
+        return self._json(HTTPStatus.OK, self._watch_json())
+
     def _drain(self, length: int) -> None:
         remaining = length
         while remaining > 0:
@@ -662,6 +758,7 @@ class Server(ThreadingHTTPServer):
 
     def server_close(self) -> None:
         super().server_close()
+        self.RequestHandlerClass.watch.close()
         self.RequestHandlerClass.state.close()  # slett midlertidige filer fra ZIP-skanning
         self.RequestHandlerClass.mapping.clear()
 
@@ -670,7 +767,10 @@ def serve(port: int = 0, open_browser: bool = True, save_dialog=None, folder_dia
     """Starter den lokale serveren. Med ``save_dialog`` kjører siden som programvindu:
     tilfeldig port, og filer lagres via dialoger i stedet for nedlasting."""
     attrs = {"token": secrets.token_urlsafe(24), "app_mode": save_dialog is not None, "state": BatchState(),
-             "mapping": Mapping()}
+             "mapping": Mapping(),
+             "opener": OpenQueue(),
+             # Testsiden i nettleseren skal ikke overta oppsettet til det installerte programmet.
+             "watch": FolderWatch(persist=save_dialog is not None)}
     if save_dialog is not None:
         attrs["save_dialog"] = staticmethod(save_dialog)
     # I nettleseren åpner serveren systemets mappevelger (nettsiden kan ikke få vite stien selv).

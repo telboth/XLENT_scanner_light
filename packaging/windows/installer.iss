@@ -109,6 +109,8 @@ Root: HKCU; Subkey: "{#Classes}{#Kinds[I]}{#Verb}\command"; ValueType: string; V
 #for {I = 0; I < 10; I++} MenuEntry
 ; Programmet setter denne selv når brukeren velger «Start med Windows»; her ryddes den bare bort.
 Root: HKCU; Subkey: "{#RunKey}"; ValueType: none; ValueName: "{#AppName}"; Flags: dontcreatekey uninsdeletevalue
+; Programmet holder seg selv utenfor feilrapportering til Microsoft (privacy.py). Ryddes ved avinstallering.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\Windows Error Reporting\ExcludedApplications"; ValueType: none; ValueName: "{#AppName}.exe"; Flags: dontcreatekey uninsdeletevalue
 
 [Code]
 // Programmet kan ligge skjult ved klokken med mappevakten på. Be det avslutte før filene byttes ut

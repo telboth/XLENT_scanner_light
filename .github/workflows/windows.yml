@@ -29,6 +29,12 @@ jobs:
         run: uv sync --locked --extra app --group build
       - name: Tester
         run: uv run pytest -q
+      - name: Vinduet sender ikke krasjrapporter
+        shell: pwsh
+        run: |
+          uv run python tools/check_webview.py --standard
+          uv run python tools/check_webview.py
+          if ($LASTEXITCODE -ne 0) { throw "Vinduet er ikke satt opp som privacy.py skal gjøre" }
       - name: PyInstaller
         working-directory: packaging
         run: uv run pyinstaller xlent_scanner_light.spec --noconfirm --distpath ..\dist --workpath ..\build

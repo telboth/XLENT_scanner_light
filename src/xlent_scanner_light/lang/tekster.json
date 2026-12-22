@@ -2914,10 +2914,15 @@
   "da": "Version",
   "en": "Version"
  },
- "Vinduet vises med Microsoft Edge WebView2, som følger med Windows. Microsoft kan samle inn teknisk informasjon fra den komponenten, for eksempel diagnostikk og krasjrapporter. En krasjrapport kan inneholde biter av det som var i minnet. Dette styres av Microsoft og Windows-innstillingene, ikke av programmet.": {
-  "sv": "Fönstret visas med Microsoft Edge WebView2, som följer med Windows. Microsoft kan samla in teknisk information från den komponenten, till exempel diagnostik och kraschrapporter. En kraschrapport kan innehålla delar av det som fanns i minnet. Detta styrs av Microsoft och Windows-inställningarna, inte av programmet.",
-  "da": "Vinduet vises med Microsoft Edge WebView2, som følger med Windows. Microsoft kan indsamle tekniske oplysninger fra den komponent, for eksempel diagnosticering og nedbrudsrapporter. En nedbrudsrapport kan indeholde dele af det, der var i hukommelsen. Dette styres af Microsoft og Windows-indstillingerne, ikke af programmet.",
-  "en": "The window is displayed with Microsoft Edge WebView2, which comes with Windows. Microsoft may collect technical information from that component, such as diagnostics and crash reports. A crash report can contain fragments of what was in memory. This is controlled by Microsoft and the Windows settings, not by the program."
+ "Vinduet kunne ikke åpnes ({error}).": {
+  "sv": "Fönstret kunde inte öppnas ({error}).",
+  "da": "Vinduet kunne ikke åbnes ({error}).",
+  "en": "The window could not be opened ({error})."
+ },
+ "Vinduet vises med Microsoft Edge WebView2, som følger med Windows. Programmet slår av krasjrapporter til Microsoft og nettstedskontrollen SmartScreen. Microsoft samler likevel inn noe diagnostikk om komponenten, og mer hvis du har slått på valgfrie diagnostikkdata i Windows. Det kan ikke programmet slå av.": {
+  "sv": "Fönstret visas med Microsoft Edge WebView2, som följer med Windows. Programmet stänger av kraschrapporter till Microsoft och webbplatskontrollen SmartScreen. Microsoft samlar ändå in viss diagnostik om komponenten, och mer om du har slagit på valfria diagnostikdata i Windows. Det kan programmet inte stänga av.",
+  "da": "Vinduet vises med Microsoft Edge WebView2, som følger med Windows. Programmet slår nedbrudsrapporter til Microsoft og webstedskontrollen SmartScreen fra. Microsoft indsamler alligevel visse diagnosticeringsdata om komponenten, og flere, hvis du har slået valgfrie diagnosticeringsdata til i Windows. Det kan programmet ikke slå fra.",
+  "en": "The window is displayed with Microsoft Edge WebView2, which comes with Windows. The program turns off crash reports to Microsoft and the SmartScreen website check. Microsoft still collects some diagnostics about the component, and more if you have turned on optional diagnostic data in Windows. The program cannot turn that off."
  },
  "Virksomhet": {
   "sv": "Verksamhet",

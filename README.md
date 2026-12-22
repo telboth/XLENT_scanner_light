@@ -106,6 +106,22 @@ I tillegg til personopplysninger finner programmet (`business.py`):
   Firmanavn er som regel offentlige: de vises som funn (grønt nivå), men sladdes bare når
   «Sladd firmanavn» er slått på.
 
+## Til AI og tilbake
+
+Fanen «Til AI og tilbake» (`pseudonym.py`) bytter ut funnene med koder før teksten limes inn i en
+AI-tjeneste: «Kari Hansen» blir «Person 1», også når hun omtales som «Kari» eller «K. Hansen».
+Når svaret limes inn, settes de ekte verdiene tilbake lokalt.
+
+- Dette er **pseudonymisering, ikke anonymisering**. Sammenhengen kan fortsatt peke ut en person,
+  og det programmet ikke finner, blir ikke byttet ut. Teksten er fortsatt personopplysninger.
+- Koblingen mellom kode og verdi ligger bare i minnet. Den logges ikke, lagres ikke og er ikke med
+  i rapporter eller eksport, og den forsvinner når programmet lukkes.
+- Et fornavn eller etternavn alene knyttes til en person bare når nøyaktig én passer. Ellers får det sin egen kode.
+- Kodene tåler genitiv («Person 1s»), uthevet skrift, store og små bokstaver og oversettelse til
+  norsk, svensk, dansk eller engelsk («E-post 1» og «Email 1»). Ukjente og tvetydige koder vises, og settes ikke inn.
+- Mulige funn byttes ut hvis de også sladdes, og firmanavn bare når «Sladd firmanavn» er på.
+  Typer du vil beholde i teksten, for eksempel beløp, kan velges bort.
+
 ## Adresser og helseopplysninger
 
 - Postadresser (`address.py`): gatenavn med husnummer er et mulig funn; med postnummer og sted

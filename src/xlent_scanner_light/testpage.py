@@ -33,6 +33,7 @@ from xlent_scanner_light.extract import (
     extract_text,
 )
 from xlent_scanner_light.patterns import CATEGORIES
+from xlent_scanner_light.pseudonym import Mapping, document_text
 from xlent_scanner_light.redact import redact
 from xlent_scanner_light.report import render as render_report
 from xlent_scanner_light.scan import (
@@ -149,8 +150,11 @@ JSON_ROUTES = {
     "/settings-export": "r_settings_export",
     "/feedback-export": "r_feedback_export",
     "/feedback-clear": "r_feedback_clear",
+    "/ai-encode": "r_ai_encode",
+    "/ai-restore": "r_ai_restore",
+    "/ai-clear": "r_ai_clear",
 }
-TIMED_ROUTES = {"/analyze-text", "/analyze-file", "/redact-file", "/scan-upload"}
+TIMED_ROUTES = {"/analyze-text", "/analyze-file", "/redact-file", "/scan-upload", "/ai-encode", "/ai-encode-file", "/ai-restore"}
 
 
 def _friendly(exc: Exception) -> str:
@@ -307,6 +311,8 @@ class Handler(BaseHTTPRequestHandler):
     folder_dialog = None
     app_mode: bool = False
     state: BatchState
+    # Koblingen mellom koder og ekte verdier («Person 1»). Bare i minnet; logges og lagres aldri.
+    mapping: Mapping
 
     def log_message(self, fmt, *args):  # ingen logging av innhold
         pass
@@ -368,13 +374,21 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(body, dict):
                     raise UnsupportedFormat("Forventet et JSON-objekt.")
                 return getattr(self, JSON_ROUTES[self.path])(body)
-            if self.path in {"/analyze-file", "/redact-file"}:
+            if self.path in {"/analyze-file", "/redact-file", "/ai-encode-file"}:
                 # Filen strømmes rett til en midlertidig mappe og slettes når svaret er sendt.
                 with tempfile.TemporaryDirectory(prefix="xlent-light-", ignore_cleanup_errors=True) as tmp:
                     name, src = self._receive_file(Path(tmp), length)
                     if self.path == "/redact-file":
                         return self._send_redacted(name, src, Path(tmp))
-                    result = analyze_document(extract(src), load_settings())
+                    if self.path == "/ai-encode-file":
+                        doc = extract(src)
+                        if doc.status == "not_checked":
+                            raise UnsupportedFormat("Filen har ingen tekst som kan leses, så den kan ikke gjøres klar.")
+                        skip = set(unquote(self.headers.get("X-Skip") or "").split(","))
+                        result = self._ai_encode(document_text(doc), doc, skip)
+                        result["warnings"] = doc.warnings
+                    else:
+                        result = analyze_document(extract(src), load_settings())
                     result["file_name"] = name
                 # Svaret sendes først når den midlertidige mappen er slettet.
                 return self._json(HTTPStatus.OK, result)
@@ -413,6 +427,34 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(text, str):
             raise UnsupportedFormat("Forventet tekst.")
         return self._json(HTTPStatus.OK, analyze_document(extract_text(text), load_settings()))
+
+    # Tekst til AI og tilbake (se pseudonym.py)
+    def _ai_encode(self, text: str, doc, skip: set[str]) -> dict:
+        settings = load_settings()
+        r = self.mapping.pseudonymize(text, find_all(doc, settings), settings, skip)
+        return {"text": r.text, "replaced": r.replaced, "counts": r.counts, "remaining": r.remaining, "kept": r.kept,
+                "already": r.already, "codes": [{"code": c, "value": v} for c, v in r.codes], "total": len(self.mapping)}
+
+    def r_ai_encode(self, body: dict):
+        text, skip = body.get("text", ""), body.get("skip") or []
+        if not isinstance(text, str) or not isinstance(skip, list) or not text.strip():
+            raise UnsupportedFormat("Lim inn tekst først.")
+        return self._json(HTTPStatus.OK, self._ai_encode(text, extract_text(text), {str(s) for s in skip}))
+
+    def r_ai_restore(self, body: dict):
+        text = body.get("text", "")
+        if not isinstance(text, str) or not text.strip():
+            raise UnsupportedFormat("Lim inn svaret fra AI-tjenesten først.")
+        if not len(self.mapping):
+            raise UnsupportedFormat("Programmet har ingen koder å sette tilbake. Koblingen er tømt, eller "
+                                    "programmet er startet på nytt. Gjør klar den opprinnelige teksten på nytt.")
+        r = self.mapping.restore(text)
+        return self._json(HTTPStatus.OK, {"text": r.text, "html": r.html, "replaced": r.replaced, "unknown": r.unknown,
+                                          "uncertain": r.uncertain, "unused": r.unused})
+
+    def r_ai_clear(self, body: dict):
+        self.mapping.clear()
+        return self._json(HTTPStatus.OK, {"total": 0})
 
     def r_pick_folder(self, body: dict):
         if self.folder_dialog is None:
@@ -612,12 +654,14 @@ class Server(ThreadingHTTPServer):
     def server_close(self) -> None:
         super().server_close()
         self.RequestHandlerClass.state.close()  # slett midlertidige filer fra ZIP-skanning
+        self.RequestHandlerClass.mapping.clear()
 
 
 def serve(port: int = 0, open_browser: bool = True, save_dialog=None, folder_dialog=None) -> Server:
     """Starter den lokale serveren. Med ``save_dialog`` kjører siden som programvindu:
     tilfeldig port, og filer lagres via dialoger i stedet for nedlasting."""
-    attrs = {"token": secrets.token_urlsafe(24), "app_mode": save_dialog is not None, "state": BatchState()}
+    attrs = {"token": secrets.token_urlsafe(24), "app_mode": save_dialog is not None, "state": BatchState(),
+             "mapping": Mapping()}
     if save_dialog is not None:
         attrs["save_dialog"] = staticmethod(save_dialog)
     # I nettleseren åpner serveren systemets mappevelger (nettsiden kan ikke få vite stien selv).

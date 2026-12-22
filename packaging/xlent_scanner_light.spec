@@ -33,6 +33,6 @@ exe = EXE(
     console=False,
     upx=False,
     version=None,
-    icon=None,
+    icon="windows/xlent_scanner_light.ico",
 )
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="XLENT scanner light")

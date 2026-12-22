@@ -17,15 +17,16 @@ def main() -> int:
     errors, seen = [], {}
     if "--standard" not in sys.argv:  # til sammenligning: slik PyWebView gjør det alene
         privacy.quiet_webview(errors.append)
-    from System import Func, Object
-    from webview.platforms.winforms import BrowserView
-
     window = webview.create_window("Prøve", html="<p>prøve</p>")
 
     def look() -> None:
         if not window.events.loaded.wait(TIMEOUT):
             errors.append("siden ble ikke lastet")
         else:
+            from webview.platforms.winforms import BrowserView  # laster .NET, så den må stå først
+
+            from System import Func, Object  # isort: skip
+
             view = BrowserView.instances[window.uid].browser.webview
 
             def read():

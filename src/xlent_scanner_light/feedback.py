@@ -12,7 +12,7 @@ import re
 import time
 from pathlib import Path
 
-from xlent_scanner_light import __version__
+from xlent_scanner_light import APP_NAME, __version__
 from xlent_scanner_light.i18n import Msg, msg
 from xlent_scanner_light.settings import app_data_dir
 
@@ -98,7 +98,7 @@ def entries() -> list[dict]:
 def export() -> str:
     data = entries()
     return json.dumps({
-        "tool": "XLENT scanner light",
+        "tool": APP_NAME,
         "version": __version__,
         "exported": time.strftime("%Y-%m-%d %H:%M"),
         "note": "Feiltreff merket «Ikke sensitivt». Inneholder ikke dokumenttekst, bare formen på treffet.",

@@ -251,12 +251,14 @@ def text_groups(root) -> Iterator[tuple[str, list[Segment], etree._Element]]:
         box = _ancestor(el, *_CONTAINERS)
         if virtual and box is None:
             continue
-        key = (id(box) if box is not None else id(el), kind)
+        # Elementet selv, ikke id(): lxml lager det på nytt når ingen holder på det, og da kan to ulike
+        # elementer få samme id. Tekster som ikke hører sammen, ble da limt sammen til én.
+        key = (box if box is not None else el, kind)
         first.setdefault(key, el)
         groups.setdefault(key, []).append(Segment(_VIRTUAL[name]) if virtual else Segment(text, setter(el)))
-    for (_id, kind), segments in groups.items():
+    for key, segments in groups.items():
         if any(s.write for s in segments):
-            yield kind, segments, first[(_id, kind)]
+            yield key[1], segments, first[key]
 
 
 def _free_attrs(el) -> Iterator[str]:

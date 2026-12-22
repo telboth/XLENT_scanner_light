@@ -9,9 +9,9 @@ import sys
 import threading
 from collections.abc import Callable
 
+from xlent_scanner_light import APP_NAME
 from xlent_scanner_light.i18n import msg, tr
 
-APP_NAME = "XLENT scanner light"
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 MINIMIZED = "--minimert"
 
@@ -58,7 +58,7 @@ def translate_context_menu() -> None:
 
     from xlent_scanner_light.extract import SUPPORTED_SUFFIXES
 
-    text = tr(msg("Skann med XLENT"))
+    text = tr(msg("Skann med {app}", app=APP_NAME))
     for kind in [*(rf"SystemFileAssociations\{s}" for s in (*SUPPORTED_SUFFIXES, ".zip")), "Directory"]:
         try:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf"Software\Classes\{kind}\shell\XlentScannerLight", 0,

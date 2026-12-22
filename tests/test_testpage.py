@@ -174,7 +174,7 @@ def test_app_mode_saves_via_dialog(tmp_path):
         token = srv.RequestHandlerClass.token
         with urllib.request.urlopen(testpage.page_url(srv)) as r:
             page = r.read().decode()
-        assert "const APP = true" in page and "<title>XLENT scanner light</title>" in page
+        assert "const APP = true" in page and "<title>Redaction Scanner</title>" in page
         data = (ROOT / "testdata" / "dokumenter" / "03_avtale_sv_en.pdf").read_bytes()
         status, result = _post(srv, "/redact-file", data, _file_headers(token, "avtale.pdf"))
         assert status == 200 and result["saved"] == str(target)
@@ -404,7 +404,7 @@ def test_tabs_are_not_nested():
 
     Tabs().feed(testpage.PAGE)
     assert open_tags == []
-    assert len(tabs) == 5 and all(parents == ["html", "body"] for _id, parents in tabs)
+    assert len(tabs) == 6 and all(parents == ["html", "body"] for _id, parents in tabs)
 
 
 def test_list_from_file_is_previewed_then_added(server, capsys):

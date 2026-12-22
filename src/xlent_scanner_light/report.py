@@ -13,7 +13,7 @@ import json
 import time
 from pathlib import Path
 
-from xlent_scanner_light import __version__, risk
+from xlent_scanner_light import APP_NAME, __version__, risk
 from xlent_scanner_light.feedback import without_quotes
 from xlent_scanner_light.i18n import join, language, msg, tr, tr_deep
 from xlent_scanner_light.scan import BatchResult, Finding
@@ -43,7 +43,7 @@ def _reason(f: Finding, include_values: bool) -> str:
 
 def build(batch: BatchResult, include_values: bool = False) -> dict:
     return {
-        "tool": "XLENT scanner light",
+        "tool": APP_NAME,
         "version": __version__,
         "created": time.strftime("%Y-%m-%d %H:%M:%S"),
         "source": batch.source,
@@ -169,7 +169,7 @@ table.in {{ margin-top:6px; font-size:13px; }}
 .b {{ color:#fff; border-radius:999px; padding:1px 8px; font-size:12px; }}
 </style></head><body>
 <h1>{e(msg('Skannerapport'))}: {e(data['source'])}</h1>
-<p class="m">XLENT scanner light {e(data['version'])} · {e(data['created'])} · {e(files_note)} · {e(values_note)}</p>
+<p class="m">{APP_NAME} {e(data['version'])} · {e(data['created'])} · {e(files_note)} · {e(values_note)}</p>
 <p>{e(msg('Samlet'))}: {badge(data['risk'])} {e(data['risk_summary'])}</p>
 <p>{counts}</p>
 {cancelled}

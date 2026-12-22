@@ -1,7 +1,7 @@
 """Ett programvindu om gangen, og køen av filer som skal åpnes i det.
 
 Windows starter en ny prosess for hver fil som er valgt når brukeren høyreklikker og velger
-«Skann med XLENT». Den første prosessen holder en lås og viser vinduet. De andre finner den
+«Skann med Redaction Scanner». Den første prosessen holder en lås og viser vinduet. De andre finner den
 gjennom ``kjorer.json`` (port og token for den lokale serveren), leverer stien sin og avslutter.
 Låsen holdes av operativsystemet og slippes også hvis programmet krasjer.
 """

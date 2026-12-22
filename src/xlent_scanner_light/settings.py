@@ -223,7 +223,7 @@ class Settings:
         for flag in ("redact_possible", "redact_companies"):
             if flag in data:
                 if not isinstance(data[flag], bool):
-                    raise ValueError(f"«{flag}» må være true eller false.")
+                    raise ValueError(msg("«{name}» må være true eller false.", name=flag))
                 kwargs[flag] = data[flag]
         return cls(**kwargs)
 

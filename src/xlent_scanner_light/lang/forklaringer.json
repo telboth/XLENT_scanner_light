@@ -1,0 +1,372 @@
+{
+ "Bruk den for filer det er bortkastet å skanne, som arkiver og maler. Filer som hoppes over, er ikke kontrollert. De står i listen over hoppede filer etter skanningen.": {
+  "sv": "Använd den för filer som inte är värda att skanna, som arkiv och mallar. Filer som hoppas över har inte kontrollerats. De visas i listan över överhoppade filer efter skanningen.",
+  "da": "Brug den til filer, det er spild at scanne, som arkiver og skabeloner. Filer, der springes over, er ikke kontrolleret. De vises på listen over oversprungne filer efter scanningen.",
+  "en": "Use it for files not worth scanning, such as archives and templates. Skipped files have not been checked. They appear in the list of skipped files after the scan."
+ },
+ "Bruk den for kundenavn som skrives uten AS eller lignende, for dem finner ikke programmet selv. Gir gult nivå, mot rødt for svartelisten.": {
+  "sv": "Använd den för kundnamn som skrivs utan AB eller liknande, eftersom programmet inte hittar dem på egen hand. Ger gul nivå, mot röd för svartlistan.",
+  "da": "Brug den til kundenavne, der skrives uden A/S eller lignende, for dem finder programmet ikke selv. Giver gult niveau, mod rødt for sortlisten.",
+  "en": "Use it for client names written without Ltd or similar, since the program does not find those by itself. Gives yellow level, compared with red for the blocklist."
+ },
+ "Bruk den for ord bare dere vet er sensitive, som kodenavn på prosjekter. Gir rødt nivå og sladdes alltid. Unngå korte og vanlige ord, for de gir treff overalt.": {
+  "sv": "Använd den för ord som bara ni vet är känsliga, som kodnamn på projekt. Ger röd nivå och maskeras alltid. Undvik korta och vanliga ord, för de ger träff överallt.",
+  "da": "Brug den til ord, som kun I ved er følsomme, f.eks. kodenavne på projekter. Giver rødt niveau og maskeres altid. Undgå korte og almindelige ord, for de giver træf overalt.",
+  "en": "Use it for words only you know are sensitive, such as project code names. Gives red level and is always redacted. Avoid short and ordinary words, since they match everywhere."
+ },
+ "Bruk den når funnet er feil eller uproblematisk. Teksten legges i hvitelisten og gir ikke funn igjen, i noe dokument. Du kan angre ved å fjerne den fra hvitelisten under Innstillinger.": {
+  "sv": "Använd den när fyndet är fel eller oproblematiskt. Texten läggs i vitlistan och ger inte fynd igen, i något dokument. Du kan ångra genom att ta bort den från vitlistan under Inställningar.",
+  "da": "Brug den, når fundet er forkert eller uproblematisk. Teksten føjes til hvidlisten og giver ikke fund igen i noget dokument. Du kan fortryde ved at fjerne den fra hvidlisten under Indstillinger.",
+  "en": "Use it when the finding is wrong or harmless. The text is added to the allowlist and will not be reported again in any document. You can undo this by removing it from the allowlist under Settings."
+ },
+ "Bruk den når programmet har oversett noe. Ordet blir funnet og sladdet i alle dokumenter fra nå av.": {
+  "sv": "Använd den när programmet har missat något. Ordet hittas och maskeras i alla dokument från och med nu.",
+  "da": "Brug den, når programmet har overset noget. Ordet bliver fundet og maskeret i alle dokumenter fra nu af.",
+  "en": "Use it when the program has missed something. From now on the word is found and redacted in every document."
+ },
+ "Bruk den når programmet stadig tar feil av det samme, for eksempel et produktnavn som ligner et personnavn. Teksten må være lik hele funnet. Den slår også av ekte funn med samme tekst.": {
+  "sv": "Använd den när programmet gång på gång tar fel på samma sak, till exempel ett produktnamn som liknar ett personnamn. Texten måste vara identisk med hela fyndet. Den stänger också av riktiga fynd med samma text.",
+  "da": "Brug den, når programmet bliver ved med at tage fejl af det samme, f.eks. et produktnavn, der ligner et personnavn. Teksten skal være lig med hele fundet. Den slår også ægte fund med samme tekst fra.",
+  "en": "Use it when the program keeps getting the same thing wrong, such as a product name that looks like a person's name. The text must match the whole finding. It also turns off genuine findings with the same text."
+ },
+ "Bytter funnene ut med koder som «Person 1» i stedet for å fjerne dem. Passer når du vil ha hjelp av AI med teksten og få de ekte navnene tilbake i svaret.": {
+  "sv": "Byter ut fynden mot koder som ”Person 1” i stället för att ta bort dem. Passar när du vill ha hjälp av AI med texten och få tillbaka de riktiga namnen i svaret.",
+  "da": "Skifter fundene ud med koder som ”Person 1” i stedet for at fjerne dem. Passer, når du vil have hjælp af AI med teksten og få de rigtige navne tilbage i svaret.",
+  "en": "Replaces the findings with codes such as “Person 1” instead of removing them. Useful when you want AI help with the text and need the real names back in the answer."
+ },
+ "Da ligger det alltid en sladdet utgave klar. Den er laget uten at noen har sett på den, så les gjennom før du deler.": {
+  "sv": "Då finns det alltid en maskerad version redo. Den har skapats utan att någon har tittat på den, så läs igenom innan du delar.",
+  "da": "Så ligger der altid en maskeret udgave klar. Den er lavet, uden at nogen har set på den, så læs den igennem, før du deler.",
+  "en": "A redacted version is then always ready. It is made without anyone looking at it, so read it through before sharing."
+ },
+ "Dansk virksomhetsnummer. Det er offentlig, men røper hvilken virksomhet dokumentet gjelder.": {
+  "sv": "Danskt företagsnummer. Det är offentligt men avslöjar vilken verksamhet dokumentet gäller.",
+  "da": "Dansk virksomhedsnummer. Det er offentligt, men afslører, hvilken virksomhed dokumentet drejer sig om.",
+  "en": "Danish company number. It is public, but reveals which organisation the document is about."
+ },
+ "Diagnose, legemiddel, sykmelding og lignende knyttet til en person. Slike opplysninger har særskilt vern i personvernreglene.": {
+  "sv": "Diagnos, läkemedel, sjukskrivning och liknande kopplat till en person. Sådana uppgifter har särskilt skydd i dataskyddsreglerna.",
+  "da": "Diagnose, lægemiddel, sygemelding og lignende knyttet til en person. Sådanne oplysninger har særlig beskyttelse i databeskyttelsesreglerne.",
+  "en": "Diagnosis, medication, sick leave and the like, linked to a person. Such data has special protection under data protection law."
+ },
+ "Dokumentet er merket som fortrolig eller internt. Merket sladdes ikke, for det er innholdet som er problemet. Sjekk om det kan deles i det hele tatt.": {
+  "sv": "Dokumentet är märkt som konfidentiellt eller internt. Märkningen maskeras inte, för det är innehållet som är problemet. Kontrollera om det över huvud taget får delas.",
+  "da": "Dokumentet er mærket som fortroligt eller internt. Mærket maskeres ikke, for det er indholdet, der er problemet. Tjek, om det overhovedet må deles.",
+  "en": "The document is marked as confidential or internal. The marking is not redacted, because the content is the problem. Check whether it may be shared at all."
+ },
+ "E-postadresser peker ofte rett på en person og arbeidsgiveren.": {
+  "sv": "E-postadresser pekar ofta direkt på en person och dess arbetsgivare.",
+  "da": "E-mailadresser peger ofte direkte på en person og arbejdsgiveren.",
+  "en": "Email addresses often point directly to a person and their employer."
+ },
+ "En adresse i et datanettverk. Interne adresser sier noe om hvordan systemene er satt opp.": {
+  "sv": "En adress i ett datornätverk. Interna adresser säger något om hur systemen är uppbyggda.",
+  "da": "En adresse i et computernetværk. Interne adresser siger noget om, hvordan systemerne er sat op.",
+  "en": "An address in a computer network. Internal addresses reveal something about how systems are set up."
+ },
+ "En dato som er merket som fødselsdato. Sammen med navn peker den ofte ut én person. Andre datoer blir ikke funn.": {
+  "sv": "Ett datum som är märkt som födelsedatum. Tillsammans med namn pekar det ofta ut en enda person. Andra datum ger inte fynd.",
+  "da": "En dato, der er mærket som fødselsdato. Sammen med navn udpeger den ofte én person. Andre datoer giver ikke fund.",
+  "en": "A date labelled as a date of birth. Together with a name it often identifies one person. Other dates are not reported."
+ },
+ "Et beløp knyttet til et prosjekt eller budsjett. Vurder om tallet røper noe som ikke er offentlig.": {
+  "sv": "Ett belopp kopplat till ett projekt eller en budget. Bedöm om siffran avslöjar något som inte är offentligt.",
+  "da": "Et beløb knyttet til et projekt eller budget. Vurder, om tallet afslører noget, der ikke er offentligt.",
+  "en": "An amount linked to a project or budget. Consider whether the figure reveals something that is not public."
+ },
+ "Et mønster beskriver formen på noe, for eksempel «PRJ- og fire siffer», og finner alle slike uten at du lister dem opp. Har du en ferdig liste med ord, er svartelisten enklere.": {
+  "sv": "Ett mönster beskriver formen på något, till exempel ”PRJ- och fyra siffror”, och hittar alla sådana utan att du behöver räkna upp dem. Har du en färdig lista med ord är svartlistan enklare.",
+  "da": "Et mønster beskriver formen på noget, f.eks. ”PRJ- og fire cifre”, og finder alle af den slags, uden at du skal liste dem op. Har du en færdig liste med ord, er sortlisten nemmere.",
+  "en": "A pattern describes the shape of something, such as “PRJ- and four digits”, and finds all of them without you listing each one. If you already have a list of words, the blocklist is easier."
+ },
+ "Etnisk opprinnelse knyttet til en person. Slike opplysninger har særskilt vern i personvernreglene.": {
+  "sv": "Etniskt ursprung kopplat till en person. Sådana uppgifter har särskilt skydd i dataskyddsreglerna.",
+  "da": "Etnisk oprindelse knyttet til en person. Sådanne oplysninger har særlig beskyttelse i databeskyttelsesreglerne.",
+  "en": "Ethnic origin linked to a person. Such data has special protection under data protection law."
+ },
+ "Fagforeningsmedlemskap knyttet til en person, som «medlem av Fagforbundet» eller «er fagorganisert». Særlig kategori i personvernreglene. Fagforeningen som tema gir ikke funn.": {
+  "sv": "Fackligt medlemskap kopplat till en person, som ”medlem av Fagforbundet” eller ”er fagorganisert”. Särskild kategori i dataskyddsreglerna. Fackföreningar som ämne ger inte fynd.",
+  "da": "Fagforeningsmedlemskab knyttet til en person, som ”medlem av Fagforbundet” eller ”er fagorganisert”. Særlig kategori i databeskyttelsesreglerne. Fagforeninger som emne giver ikke fund.",
+  "en": "Trade union membership linked to a person, such as “medlem av Fagforbundet” or “er fagorganisert”. Special category under data protection law. Trade unions as a topic are not reported."
+ },
+ "Filen inneholder alle listene dine, også kundelisten. Del den bare med noen som kan se kundene.": {
+  "sv": "Filen innehåller alla dina listor, även kundlistan. Dela den bara med någon som får se kunderna.",
+  "da": "Filen indeholder alle dine lister, også kundelisten. Del den kun med nogen, der må se kunderne.",
+  "en": "The file contains all your lists, including the client list. Only share it with someone who may see the clients."
+ },
+ "Filene pakkes ut midlertidig på denne maskinen mens de skannes, og slettes ved neste skanning eller når programmet lukkes.": {
+  "sv": "Filerna packas upp tillfälligt på den här datorn medan de skannas och raderas vid nästa skanning eller när programmet stängs.",
+  "da": "Filerne pakkes midlertidigt ud på denne computer, mens de scannes, og slettes ved næste scanning, eller når programmet lukkes.",
+  "en": "The files are unpacked temporarily on this computer while they are scanned, and deleted at the next scan or when the program is closed."
+ },
+ "Finner bare datoer som er merket som fødselsdato, og gir derfor få falske treff.": {
+  "sv": "Hittar bara datum som är märkta som födelsedatum och ger därför få falska träffar.",
+  "da": "Finder kun datoer, der er mærket som fødselsdato, og giver derfor få falske positiver.",
+  "en": "Only finds dates labelled as a date of birth, and so gives few false positives."
+ },
+ "Finner helseord bare når de er knyttet til en person. Fagtekst om helse skal normalt ikke gi funn, så den kan som regel stå på.": {
+  "sv": "Hittar hälsoord bara när de är kopplade till en person. Facktext om hälsa ska normalt inte ge fynd, så den kan oftast vara på.",
+  "da": "Finder kun helbredsord, når de er knyttet til en person. Fagtekst om helbred bør normalt ikke give fund, så den kan som regel være slået til.",
+  "en": "Only finds health terms when they are linked to a person. Professional texts about health should not normally give findings, so it can usually stay on."
+ },
+ "Finner merker som «Konfidensielt» og «Internal use only». La den stå på: et slikt merke betyr ofte at dokumentet ikke skal deles, uansett sladding.": {
+  "sv": "Hittar märkningar som ”Konfidentiellt” och ”Internal use only”. Låt den vara på: en sådan märkning betyder ofta att dokumentet inte får delas, oavsett maskering.",
+  "da": "Finder mærker som ”Fortroligt” og ”Internal use only”. Lad den være slået til: Et sådant mærke betyder ofte, at dokumentet ikke må deles, uanset maskering.",
+  "en": "Finds markings such as “Confidential” and “Internal use only”. Leave it on: such a marking often means that the document should not be shared, redacted or not."
+ },
+ "Finner priser, budsjetter, marginer og lønn. Slå av for dokumenter der tallene er offentlige, for eksempel årsrapporter.": {
+  "sv": "Hittar priser, budgetar, marginaler och löner. Stäng av för dokument där siffrorna är offentliga, till exempel årsredovisningar.",
+  "da": "Finder priser, budgetter, marginer og løn. Slå fra for dokumenter, hvor tallene er offentlige, for eksempel årsrapporter.",
+  "en": "Finds prices, budgets, margins and salaries. Turn off for documents where the figures are public, such as annual reports."
+ },
+ "Fødselsnummer, kontonummer, passord, helseopplysninger eller lignende. Del ikke dokumentet slik det er.": {
+  "sv": "Personnummer, kontonummer, lösenord, hälsouppgifter eller liknande. Dela inte dokumentet som det är.",
+  "da": "Personnummer, kontonummer, adgangskode, helbredsoplysninger eller lignende. Del ikke dokumentet, som det er.",
+  "en": "National ID number, account number, password, health data or similar. Do not share the document as it is."
+ },
+ "Gateadresse eller postboks. Uten postnummer og sted er funnet «mulig».": {
+  "sv": "Gatuadress eller box. Utan postnummer och ort är fyndet ”möjligt”.",
+  "da": "Gadeadresse eller postboks. Uden postnummer og by er fundet ”muligt”.",
+  "en": "Street address or PO box. Without a postcode and town the finding is “possible”."
+ },
+ "Gjør at reglene kan bli bedre uten at noen ser dokumentene dine. Ingenting sendes av seg selv.": {
+  "sv": "Gör att reglerna kan bli bättre utan att någon ser dina dokument. Inget skickas automatiskt.",
+  "da": "Gør, at reglerne kan blive bedre, uden at nogen ser dine dokumenter. Intet sendes af sig selv.",
+  "en": "Helps improve the rules without anyone seeing your documents. Nothing is sent automatically."
+ },
+ "HTML er lettest å lese. CSV åpnes i Excel. JSON er for andre programmer.": {
+  "sv": "HTML är lättast att läsa. CSV öppnas i Excel. JSON är för andra program.",
+  "da": "HTML er nemmest at læse. CSV åbnes i Excel. JSON er til andre programmer.",
+  "en": "HTML is easiest to read. CSV opens in Excel. JSON is for other programs."
+ },
+ "Hver fil får nivået til det mest alvorlige funnet: grønn, gul, rød eller svart. Nivået er en grov veiledning, ikke en juridisk vurdering.": {
+  "sv": "Varje fil får samma nivå som det allvarligaste fyndet: grön, gul, röd eller svart. Nivån är en grov vägledning, inte en juridisk bedömning.",
+  "da": "Hver fil får niveauet for det mest alvorlige fund: grøn, gul, rød eller sort. Niveauet er en grov vejledning, ikke en juridisk vurdering.",
+  "en": "Each file gets the level of its most serious finding: green, yellow, red or black. The level is rough guidance, not a legal assessment."
+ },
+ "Identifiserer én person entydig. Kontrollsifferet er sjekket.": {
+  "sv": "Identifierar en enda person entydigt. Kontrollsiffran har kontrollerats.",
+  "da": "Identificerer én person entydigt. Kontrolcifferet er tjekket.",
+  "en": "Uniquely identifies one person. The check digit has been verified."
+ },
+ "Identifiserer én person entydig. Nyere CPR-numre har ikke alltid et gyldig kontrollsiffer, og blir da «mulig».": {
+  "sv": "Identifierar en enda person entydigt. Nyare CPR-nummer har inte alltid en giltig kontrollsiffra och blir då ”möjligt”.",
+  "da": "Identificerer én person entydigt. Nyere CPR-numre har ikke altid et gyldigt kontrolciffer og bliver så ”muligt”.",
+  "en": "Uniquely identifies one person. Newer CPR numbers do not always have a valid check digit, and are then “possible”."
+ },
+ "Identifiserer én person entydig. «Mulig» betyr at formen stemmer, men ikke kontrollsifrene. Det kan være en skrivefeil.": {
+  "sv": "Identifierar en enda person entydigt. ”Möjligt” betyder att formen stämmer men inte kontrollsiffrorna. Det kan vara ett skrivfel.",
+  "da": "Identificerer én person entydigt. ”Muligt” betyder, at formen passer, men ikke kontrolcifrene. Det kan være en tastefejl.",
+  "en": "Uniquely identifies one person. “Possible” means that the format is right but the check digits are not. It may be a typo."
+ },
+ "Internasjonalt kontonummer. Kontrollsifrene er sjekket.": {
+  "sv": "Internationellt kontonummer. Kontrollsiffrorna har kontrollerats.",
+  "da": "Internationalt kontonummer. Kontrolcifrene er tjekket.",
+  "en": "International account number. The check digits have been verified."
+ },
+ "Kodene kjennes igjen også om AI-tjenesten har oversatt eller bøyd dem. Koder programmet ikke kjenner, blir stående og markert, så du ser hva som må rettes.": {
+  "sv": "Koderna känns igen även om AI-tjänsten har översatt eller böjt dem. Koder som programmet inte känner till står kvar och markeras, så att du ser vad som måste rättas.",
+  "da": "Koderne genkendes, også selv om AI-tjenesten har oversat eller bøjet dem. Koder, programmet ikke kender, bliver stående og markeres, så du ser, hvad der skal rettes.",
+  "en": "The codes are recognised even if the AI service has translated or inflected them. Codes the program does not know are left in place and highlighted, so you can see what needs correcting."
+ },
+ "Kortnummer der kortserien og kontrollsifferet stemmer. Skal aldri deles.": {
+  "sv": "Kortnummer där kortserien och kontrollsiffran stämmer. Ska aldrig delas.",
+  "da": "Kortnummer, hvor kortserien og kontrolcifferet passer. Må aldrig deles.",
+  "en": "Card number where the card range and check digit are correct. Must never be shared."
+ },
+ "La den stå på hvis det er verst at noe slipper gjennom. Slå den av hvis det sladdes for mye. Da bør du lese ekstra nøye gjennom kopien.": {
+  "sv": "Låt den vara på om det är värst att något slinker igenom. Stäng av den om det maskeras för mycket. Då bör du läsa igenom kopian extra noga.",
+  "da": "Lad den være slået til, hvis det er værst, at noget slipper igennem. Slå den fra, hvis der maskeres for meget. Så bør du læse kopien ekstra grundigt igennem.",
+  "en": "Leave it on if letting something through is the bigger problem. Turn it off if too much is redacted. You should then read the copy extra carefully."
+ },
+ "Lager en ny fil i samme format der funnene er byttet ut med merker som [NAVN]. Originalen er urørt. Passer når andre skal ha dokumentet, og du ikke trenger de ekte verdiene tilbake.": {
+  "sv": "Skapar en ny fil i samma format där fynden har bytts ut mot etiketter som [NAMN]. Originalet är orört. Passar när andra ska ha dokumentet och du inte behöver få tillbaka de riktiga värdena.",
+  "da": "Laver en ny fil i samme format, hvor fundene er skiftet ud med mærker som [NAVN]. Originalen er urørt. Passer, når andre skal have dokumentet, og du ikke skal bruge de rigtige værdier igen.",
+  "en": "Makes a new file in the same format, with the findings replaced by labels such as [NAME]. The original is untouched. Useful when others need the document and you do not need the real values back."
+ },
+ "Lager en sladdet kopi av hver fil i resultatet, i mappen til venstre. Mappen lages ved behov, og hverken originaler eller tidligere kopier overskrives. Filer som ikke kan sladdes helt, får ingen kopi og blir listet opp.": {
+  "sv": "Skapar en maskerad kopia av varje fil i resultatet, i mappen till vänster. Mappen skapas vid behov, och varken original eller tidigare kopior skrivs över. Filer som inte kan maskeras helt får ingen kopia och listas.",
+  "da": "Laver en maskeret kopi af hver fil i resultatet i mappen til venstre. Mappen oprettes efter behov, og hverken originaler eller tidligere kopier overskrives. Filer, der ikke kan maskeres helt, får ingen kopi og vises på en liste.",
+  "en": "Makes a redacted copy of every file in the result, in the folder on the left. The folder is created if needed, and neither originals nor earlier copies are overwritten. Files that cannot be fully redacted get no copy and are listed."
+ },
+ "Lenker kan røpe interne systemer, og noen gir direkte tilgang til et dokument. Slike lenker er «sikre» funn.": {
+  "sv": "Länkar kan avslöja interna system, och vissa ger direkt åtkomst till ett dokument. Sådana länkar är ”säkra” fynd.",
+  "da": "Links kan afsløre interne systemer, og nogle giver direkte adgang til et dokument. Den slags links er ”sikre” fund.",
+  "en": "Links can reveal internal systems, and some give direct access to a document. Such links are “certain” findings."
+ },
+ "Ligner på et funn, men noe mangler for å være sikker. Se på disse selv. Mulige funn sladdes også, hvis du ikke har slått det av. Et tall i parentes er poengene bak vurderingen.": {
+  "sv": "Liknar ett fynd, men något saknas för att vara säker. Granska dem själv. Möjliga fynd maskeras också, om du inte har stängt av det. En siffra inom parentes är poängen bakom bedömningen.",
+  "da": "Ligner et fund, men der mangler noget for at være sikker. Se selv på dem. Mulige fund maskeres også, medmindre du har slået det fra. Et tal i parentes er pointene bag vurderingen.",
+  "en": "Looks like a finding, but there is not enough to be sure. Look at these yourself. Possible findings are redacted too, unless you have turned that off. A number in brackets is the score behind the assessment."
+ },
+ "Lønn. Er den knyttet til en person, er det en personopplysning.": {
+  "sv": "Lön. Är den kopplad till en person är den en personuppgift.",
+  "da": "Løn. Er den knyttet til en person, er den en personoplysning.",
+  "en": "Salary. If it is linked to a person, it is personal data."
+ },
+ "Margin eller rabatt. Røper som regel interne vilkår.": {
+  "sv": "Marginal eller rabatt. Avslöjar oftast interna villkor.",
+  "da": "Margin eller rabat. Afslører som regel interne vilkår.",
+  "en": "Margin or discount. Usually reveals internal terms."
+ },
+ "Navn med selskapsform, som AS eller Ltd. Firmanavn er som regel offentlige, så de vises uten å heve risikoen.": {
+  "sv": "Namn med bolagsform, som AB eller Ltd. Företagsnamn är oftast offentliga, så de visas utan att höja risken.",
+  "da": "Navn med selskabsform, som A/S eller Ltd. Firmanavne er som regel offentlige, så de vises uden at hæve risikoen.",
+  "en": "Name with a company suffix, such as AS or Ltd. Company names are usually public, so they are shown without raising the risk."
+ },
+ "Navn på en person. Programmet vurderer ordlister og ordene rundt, så uvanlige navn kan glippe og vanlige ord kan bli tatt med.": {
+  "sv": "Namn på en person. Programmet väger in ordlistor och orden runt omkring, så ovanliga namn kan missas och vanliga ord kan komma med.",
+  "da": "Navn på en person. Programmet vurderer ordlister og ordene omkring, så usædvanlige navne kan blive overset, og almindelige ord kan komme med.",
+  "en": "A person's name. The program weighs up word lists and the surrounding words, so unusual names can be missed and ordinary words can be included."
+ },
+ "Navn, kontaktinformasjon, priser og lignende. Ofte greit å dele når det er sladdet. Vurder også om sammenhengen røper hvem det gjelder.": {
+  "sv": "Namn, kontaktuppgifter, priser och liknande. Går ofta bra att dela när det är maskerat. Bedöm också om sammanhanget avslöjar vem det gäller.",
+  "da": "Navne, kontaktoplysninger, priser og lignende. Ofte i orden at dele, når det er maskeret. Vurder også, om sammenhængen afslører, hvem det drejer sig om.",
+  "en": "Names, contact details, prices and the like. Often fine to share once redacted. Also consider whether the context reveals who it is about."
+ },
+ "Noe som er merket fortrolig, står på svartelisten eller kan misbrukes. Sladd før du deler.": {
+  "sv": "Något som är märkt konfidentiellt, finns på svartlistan eller kan missbrukas. Maskera innan du delar.",
+  "da": "Noget, der er mærket fortroligt, står på sortlisten eller kan misbruges. Maskér, før du deler.",
+  "en": "Something marked confidential, on the blocklist or open to misuse. Redact before sharing."
+ },
+ "Nordiske numre, og utenlandske med landkode. Numre fra andre land uten landkode kan legges inn som eget mønster.": {
+  "sv": "Nordiska nummer, och utländska med landskod. Nummer från andra länder utan landskod kan läggas in som eget mönster.",
+  "da": "Nordiske numre og udenlandske med landekode. Numre fra andre lande uden landekode kan tilføjes som eget mønster.",
+  "en": "Nordic numbers, and foreign ones with a country code. Numbers from other countries without a country code can be added as a custom pattern."
+ },
+ "Norsk kontonummer. Elleve siffer med gyldig kontrollsiffer kan i sjeldne tilfeller være et annet nummer.": {
+  "sv": "Norskt kontonummer. Elva siffror med giltig kontrollsiffra kan i sällsynta fall vara ett annat nummer.",
+  "da": "Norsk kontonummer. Elleve cifre med gyldigt kontrolciffer kan i sjældne tilfælde være et andet nummer.",
+  "en": "Norwegian account number. Eleven digits with a valid check digit can in rare cases be some other number."
+ },
+ "Norsk organisasjonsnummer. Det er offentlig, men røper hvilken virksomhet dokumentet gjelder.": {
+  "sv": "Norskt organisationsnummer. Det är offentligt men avslöjar vilken verksamhet dokumentet gäller.",
+  "da": "Norsk organisationsnummer. Det er offentligt, men afslører, hvilken virksomhed dokumentet drejer sig om.",
+  "en": "Norwegian company registration number. It is public, but reveals which organisation the document is about."
+ },
+ "Nyttig for en mappe der det stadig kommer nye dokumenter, for eksempel nedlastinger eller en prosjektmappe. For en engangssjekk er fanen Mappe enklere.": {
+  "sv": "Användbart för en mapp där det ofta kommer nya dokument, till exempel nedladdningar eller en projektmapp. För en engångskontroll är fliken Mapp enklare.",
+  "da": "Nyttigt til en mappe, hvor der hele tiden kommer nye dokumenter, for eksempel overførsler eller en projektmappe. Til et enkelt tjek er fanen Mappe nemmere.",
+  "en": "Useful for a folder that keeps receiving new documents, such as downloads or a project folder. For a one-off check, the Folder tab is simpler."
+ },
+ "Partimedlemskap eller stemmegivning knyttet til en person, som «stemte på Senterpartiet». Særlig kategori i personvernreglene. Partier i nyhetsstoff gir ikke funn.": {
+  "sv": "Partimedlemskap eller hur en person har röstat, som ”stemte på Senterpartiet”. Särskild kategori i dataskyddsreglerna. Partier i nyhetstext ger inte fynd.",
+  "da": "Partimedlemskab eller stemmeafgivning knyttet til en person, som ”stemte på Senterpartiet”. Særlig kategori i databeskyttelsesreglerne. Partier i nyhedsstof giver ikke fund.",
+  "en": "Party membership or voting linked to a person, such as “stemte på Senterpartiet”. Special category under data protection law. Parties in news text are not reported."
+ },
+ "Passord, nøkler og andre tilgangskoder. Er en ekte nøkkel allerede delt, må den byttes ut. Sladding hjelper ikke da.": {
+  "sv": "Lösenord, nycklar och andra åtkomstkoder. Har en riktig nyckel redan delats måste den bytas ut. Då hjälper det inte att maskera.",
+  "da": "Adgangskoder, nøgler og andre adgangsoplysninger. Er en rigtig nøgle allerede delt, skal den skiftes ud. Så hjælper maskering ikke.",
+  "en": "Passwords, keys and other access codes. If a real key has already been shared, it must be replaced. Redaction does not help then."
+ },
+ "Pris per enhet. Avtalte priser er ofte forretningshemmeligheter.": {
+  "sv": "Pris per enhet. Avtalade priser är ofta företagshemligheter.",
+  "da": "Pris pr. enhed. Aftalte priser er ofte forretningshemmeligheder.",
+  "en": "Price per unit. Agreed prices are often trade secrets."
+ },
+ "Programmet fant ingenting som må sladdes. Det finner ikke alt, så les gjennom selv før du deler.": {
+  "sv": "Programmet hittade inget som måste maskeras. Det hittar inte allt, så läs igenom själv innan du delar.",
+  "da": "Programmet fandt intet, der skal maskeres. Det finder ikke alt, så læs selv igennem, før du deler.",
+  "en": "The program found nothing that needs redacting. It does not find everything, so read through it yourself before sharing."
+ },
+ "Programmet har god grunn til å tro at dette er riktig, for eksempel et gyldig kontrollsiffer eller et navn i tydelig sammenheng. Et tall i parentes er poengene bak vurderingen.": {
+  "sv": "Programmet har goda skäl att tro att detta stämmer, till exempel en giltig kontrollsiffra eller ett namn i tydligt sammanhang. En siffra inom parentes är poängen bakom bedömningen.",
+  "da": "Programmet har god grund til at tro, at dette er rigtigt, for eksempel et gyldigt kontrolciffer eller et navn i en tydelig sammenhæng. Et tal i parentes er pointene bag vurderingen.",
+  "en": "The program has good reason to believe this is correct, such as a valid check digit or a name in a clear context. A number in brackets is the score behind the assessment."
+ },
+ "Religion eller livssyn knyttet til en person, som «er muslim» eller «konverterte til katolisismen». Særlig kategori i personvernreglene. Religion som tema, som «kirken i sentrum», gir ikke funn.": {
+  "sv": "Religion eller livsåskådning kopplad till en person, som ”er muslim” eller ”konverterte til katolisismen”. Särskild kategori i dataskyddsreglerna. Religion som ämne, som ”kyrkan i centrum”, ger inte fynd.",
+  "da": "Religion eller livssyn knyttet til en person, som ”er muslim” eller ”konverterte til katolisismen”. Særlig kategori i databeskyttelsesreglerne. Religion som emne, som ”kirken i centrum”, giver ikke fund.",
+  "en": "Religion or belief linked to a person, such as “er muslim” or “konverterte til katolisismen”. Special category under data protection law. Religion as a topic, such as “the church in the town centre”, is not reported."
+ },
+ "Samme person får samme kode gjennom hele teksten, så AI-tjenesten kan følge sammenhengen. Dette skjuler navn, men gjør ikke teksten anonym.": {
+  "sv": "Samma person får samma kod genom hela texten, så att AI-tjänsten kan följa sammanhanget. Detta döljer namn men gör inte texten anonym.",
+  "da": "Samme person får samme kode gennem hele teksten, så AI-tjenesten kan følge sammenhængen. Det skjuler navne, men gør ikke teksten anonym.",
+  "en": "The same person gets the same code throughout the text, so the AI service can follow the context. This hides names, but does not make the text anonymous."
+ },
+ "Seksuell orientering knyttet til en person, som «er lesbisk» eller «came out as gay». Særlig kategori i personvernreglene. Pride og LHBT som tema gir ikke funn.": {
+  "sv": "Sexuell läggning kopplad till en person, som ”er lesbisk” eller ”came out as gay”. Särskild kategori i dataskyddsreglerna. Pride och hbtqi som ämne ger inte fynd.",
+  "da": "Seksuel orientering knyttet til en person, som ”er lesbisk” eller ”came out as gay”. Særlig kategori i databeskyttelsesreglerne. Pride og LGBT som emne giver ikke fund.",
+  "en": "Sexual orientation linked to a person, such as “er lesbisk” or “came out as gay”. Special category under data protection law. Pride and LGBT as topics are not reported."
+ },
+ "Slå av hvis dokumentene er fulle av firmanavn og de er uten betydning. Kunder du vil passe på, finnes fortsatt hvis de står i kundelisten.": {
+  "sv": "Stäng av om dokumenten är fulla av företagsnamn som saknar betydelse. Kunder du vill bevaka hittas ändå om de finns i kundlistan.",
+  "da": "Slå fra, hvis dokumenterne er fulde af firmanavne, der er uden betydning. Kunder, du vil holde øje med, findes stadig, hvis de står på kundelisten.",
+  "en": "Turn off if the documents are full of company names that do not matter. Clients you want to protect are still found if they are in the client list."
+ },
+ "Slå av hvis dokumentene har mange vanlige nettlenker, for eksempel kildelister.": {
+  "sv": "Stäng av om dokumenten har många vanliga webblänkar, till exempel källförteckningar.",
+  "da": "Slå fra, hvis dokumenterne har mange almindelige weblinks, for eksempel kildelister.",
+  "en": "Turn off if the documents have many ordinary web links, such as reference lists."
+ },
+ "Slå av hvis du mest jobber med offentlige adresser, for eksempel butikker eller bygg.": {
+  "sv": "Stäng av om du mest arbetar med offentliga adresser, till exempel butiker eller byggnader.",
+  "da": "Slå fra, hvis du mest arbejder med offentlige adresser, for eksempel butikker eller bygninger.",
+  "en": "Turn off if you mostly work with public addresses, such as shops or buildings."
+ },
+ "Slå på når det er hemmelig hvem dere jobber med. Kunder i kundelisten og ord på svartelisten sladdes uansett.": {
+  "sv": "Slå på när det är hemligt vilka ni arbetar med. Kunder i kundlistan och ord på svartlistan maskeras oavsett.",
+  "da": "Slå til, når det er hemmeligt, hvem I arbejder med. Kunder på kundelisten og ord på sortlisten maskeres uanset hvad.",
+  "en": "Turn on when it is secret who you work with. Clients in the client list and words on the blocklist are redacted regardless."
+ },
+ "Står i kundelisten din. Fjern navnet der hvis det ikke lenger skal gi funn.": {
+  "sv": "Finns i din kundlista. Ta bort namnet där om det inte längre ska ge fynd.",
+  "da": "Står på din kundeliste. Fjern navnet der, hvis det ikke længere skal give fund.",
+  "en": "In your client list. Remove the name there if it should no longer be reported."
+ },
+ "Står på svartelisten din. Fjern ordet der hvis det ikke lenger skal gi funn.": {
+  "sv": "Finns på din svartlista. Ta bort ordet där om det inte längre ska ge fynd.",
+  "da": "Står på din sortliste. Fjern ordet der, hvis det ikke længere skal give fund.",
+  "en": "On your blocklist. Remove the word there if it should no longer be reported."
+ },
+ "Svensk organisasjonsnummer. Det er offentlig, men røper hvilken virksomhet dokumentet gjelder.": {
+  "sv": "Svenskt organisationsnummer. Det är offentligt men avslöjar vilken verksamhet dokumentet gäller.",
+  "da": "Svensk organisationsnummer. Det er offentligt, men afslører, hvilken virksomhed dokumentet drejer sig om.",
+  "en": "Swedish company registration number. It is public, but reveals which organisation the document is about."
+ },
+ "Særlige personopplysninger (GDPR art. 9): etnisitet, religion, politisk syn, fagforening og legning. Krever særskilt grunnlag og bør nesten aldri deles med AI. Gir bare funn knyttet til en person eller i felt som «Religion:», ikke som tema.": {
+  "sv": "Känsliga personuppgifter (GDPR art. 9): etnicitet, religion, politisk åsikt, fackförening och sexuell läggning. Kräver särskilt stöd och bör nästan aldrig delas med AI. Ger bara fynd när de är kopplade till en person eller står i fält som ”Religion:”, inte som ämne.",
+  "da": "Følsomme personoplysninger (GDPR art. 9): etnicitet, religion, politik, fagforening og seksuel orientering. Kræver særligt grundlag og bør næsten aldrig deles med AI. Giver kun fund knyttet til en person eller i felter som ”Religion:”, ikke som emne.",
+  "en": "Special category data (GDPR art. 9): ethnicity, religion, politics, trade union and sexual orientation. Needs a specific legal basis and should almost never be shared with AI. Only reported when linked to a person or in fields such as “Religion:”, not as a topic."
+ },
+ "Ta med både tekst som skal gi treff, og vanlige tall og ord som ikke skal det. Da ser du om mønsteret er for vidt før det gir falske treff i dokumentene dine.": {
+  "sv": "Ta med både text som ska ge träff och vanliga siffror och ord som inte ska det. Då ser du om mönstret är för brett innan det ger falska träffar i dina dokument.",
+  "da": "Medtag både tekst, der skal give træf, og almindelige tal og ord, der ikke skal. Så ser du, om mønsteret er for bredt, før det giver falske positiver i dine dokumenter.",
+  "en": "Include both text that should match and ordinary numbers and words that should not. That shows whether the pattern is too broad before it causes false positives in your documents."
+ },
+ "Time- og dagspriser er ofte forretningshemmeligheter, både for oss og for kunden.": {
+  "sv": "Tim- och dagspriser är ofta företagshemligheter, både för oss och för kunden.",
+  "da": "Time- og dagspriser er ofte forretningshemmeligheder, både for os og for kunden.",
+  "en": "Hourly and daily rates are often trade secrets, both for us and for the client."
+ },
+ "Treff på et av dine egne mønstre. Du endrer dem under Innstillinger.": {
+  "sv": "Träff på ett av dina egna mönster. Du ändrar dem under Inställningar.",
+  "da": "Træf på et af dine egne mønstre. Du ændrer dem under Indstillinger.",
+  "en": "Matches one of your custom patterns. You can change them under Settings."
+ },
+ "Tøm når du går over til en ny sak, så personer fra ulike saker ikke blandes. Etterpå kan ikke gamle svar settes tilbake.": {
+  "sv": "Töm när du går över till ett nytt ärende, så att personer från olika ärenden inte blandas ihop. Efteråt kan gamla svar inte sättas tillbaka.",
+  "da": "Tøm, når du går over til en ny sag, så personer fra forskellige sager ikke blandes sammen. Bagefter kan gamle svar ikke sættes tilbage.",
+  "en": "Clear when you move on to a new case, so that people from different cases are not mixed up. After that, old answers cannot be restored."
+ },
+ "Uten dette er funnene maskert, som «K*** No******», og rapporten kan deles med flere. Med dette inneholder rapporten selv de sensitive opplysningene.": {
+  "sv": "Utan detta är fynden delvis dolda, som ”K*** No******”, och rapporten kan delas med fler. Med detta innehåller själva rapporten de känsliga uppgifterna.",
+  "da": "Uden dette er fundene delvist skjult, som ”K*** No******”, og rapporten kan deles med flere. Med dette indeholder selve rapporten de følsomme oplysninger.",
+  "en": "Without this, the values are partly hidden, like “K*** No******”, and the report can be shared more widely. With this, the report itself contains the sensitive information."
+ },
+ "Uten dette følger vakten bare med etter at du selv har åpnet programmet.": {
+  "sv": "Utan detta börjar bevakningen först när du själv har öppnat programmet.",
+  "da": "Uden dette holder overvågningen først øje, når du selv har åbnet programmet.",
+  "en": "Without this, the folder watch only runs once you have opened the program yourself."
+ },
+ "Velg det laveste nivået du vil bli forstyrret for. Alle dokumenter vises i listen uansett. Varselet viser aldri filnavnet.": {
+  "sv": "Välj den lägsta nivå du vill bli störd för. Alla dokument visas i listan oavsett. Meddelandet visar aldrig filnamnet.",
+  "da": "Vælg det laveste niveau, du vil forstyrres for. Alle dokumenter vises på listen uanset hvad. Beskeden viser aldrig filnavnet.",
+  "en": "Choose the lowest level you want to be interrupted for. All documents appear in the list anyway. The notification never shows the file name."
+ },
+ "«Legg til» beholder listene du har. «Erstatt alt» sletter dem, så eksporter først hvis du er i tvil.": {
+  "sv": "”Lägg till” behåller listorna du har. ”Ersätt allt” raderar dem, så exportera först om du är osäker.",
+  "da": "”Tilføj” beholder de lister, du har. ”Erstat alt” sletter dem, så eksportér først, hvis du er i tvivl.",
+  "en": "“Add” keeps the lists you have. “Replace all” deletes them, so export first if you are unsure."
+ }
+}

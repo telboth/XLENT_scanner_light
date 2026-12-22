@@ -1,6 +1,6 @@
-# XLENT scanner light 0.6 – veiledning for testere
+# Redaction Scanner 0.6 – veiledning for testere
 
-Takk for at du tester! XLENT scanner light finner sensitiv informasjon i dokumenter før
+Takk for at du tester! Redaction Scanner finner sensitiv informasjon i dokumenter før
 du deler dem med en AI-tjeneste, og kan lage en sladdet kopi. Denne testrunden handler
 mest om **feiltreff**: ting programmet markerer som sensitive, men som ikke er det, og
 ting det overser.
@@ -16,14 +16,14 @@ ting det overser.
 
 ## Installere
 
-1. Kjør `XLENT-scanner-light-0.6.0-setup.exe` (du får filen av den som har gitt deg
+1. Kjør `Redaction-Scanner-0.6.0-setup.exe` (du får filen av den som har gitt deg
    programmet). Den installerer bare for din bruker og krever ikke administratorrettigheter.
    Har du en eldre versjon fra før, installerer du bare over: innstillinger og lister beholdes.
 2. **Windows SmartScreen** viser trolig «Windows beskyttet PC-en din». Det skjer fordi
    testversjonen ikke er kodesignert ennå, ikke fordi noe er galt med filen. Velg
    **Mer informasjon** og så **Kjør likevel**. Får du ikke det valget (noen maskiner er
    låst), si fra.
-3. Start **XLENT scanner light** fra Start-menyen.
+3. Start **Redaction Scanner** fra Start-menyen.
 
 Programmet bruker Microsoft Edge WebView2, som følger med Windows 10 og 11.
 
@@ -38,7 +38,7 @@ Programmet bruker Microsoft Edge WebView2, som følger med Windows 10 og 11.
   av den). Du kan velge en annen mappe. Mappen lages først når kopiene lagres, eksisterende
   kopier overskrives aldri (nye får «(2)» i navnet), og en ny skanning av samme mappe hopper
   over «redacted».
-- **Høyreklikk i Utforsker:** høyreklikk en fil eller mappe og velg **«Skann med XLENT»**. I
+- **Høyreklikk i Utforsker:** høyreklikk en fil eller mappe og velg **«Skann med Redaction Scanner»**. I
   Windows 11 ligger valget under **«Vis flere alternativer»** (eller Shift + F10). Én fil åpnes med
   forhåndsvisning; en mappe eller flere filer samtidig skannes sammen. For mer enn 15 filer: velg
   mappen i stedet.
@@ -152,5 +152,5 @@ Skriv hva du gjorde og hva som skjedde. Ikke legg ved dokumentinnhold.
 
 ## Avinstallere
 
-**Innstillinger → Apper → Installerte apper → XLENT scanner light → Avinstaller.**
+**Innstillinger → Apper → Installerte apper → Redaction Scanner → Avinstaller.**
 Vil du også fjerne innstillinger og feiltreff, slett mappen `%APPDATA%\xlent-scanner-light`.

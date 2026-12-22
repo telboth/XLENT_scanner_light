@@ -1,6 +1,7 @@
-# XLENT scanner light
+# Redaction Scanner
 
-Lett, lokal variant av XLENT Scanner. Finner sensitiv informasjon (navn, fødselsnummer,
+Lett, lokal variant av XLENT Scanner, tidligere kalt XLENT scanner light. Pakken, kommandoene og
+datamappen heter fortsatt `xlent-scanner-light`. Finner sensitiv informasjon (navn, fødselsnummer,
 telefon, e-post, kontonummer, IBAN, hemmeligheter m.m.) i dokumenter før innhold deles
 med nettbaserte AI-tjenester, og kan anonymisere dem.
 
@@ -37,7 +38,7 @@ står i [data/SOURCES.md](src/xlent_scanner_light/data/SOURCES.md). Håndkurater
 
 Installeren bygges av GitHub Actions (`.github/workflows/windows.yml`) på hver pull request og
 lastes opp til en release når en versjonstag (`v*`) pushes. Den installerer per bruker uten
-administratorrettigheter, under `%LOCALAPPDATA%\Programs\XLENT scanner light`. Programmet bruker
+administratorrettigheter, under `%LOCALAPPDATA%\Programs\Redaction Scanner`. Programmet bruker
 Edge WebView2, som følger med Windows 10 og 11.
 
 For testere: se [docs/testveiledning.md](docs/testveiledning.md) (installasjon, SmartScreen,
@@ -103,9 +104,19 @@ samme stedene, og kontrollen etterpå går gjennom selve filen i tillegg til den
 Følsomhetsetiketter fra Microsoft Purview beholdes, men ikke hvem som satte dem. Mål med
 `uv run python tools/measure_hidden.py`, som åpner kopiene uten å bruke programmets egen lesing.
 
+## Språk
+
+Grensesnittet finnes på norsk (standard), svensk, dansk og engelsk, og velges øverst til høyre. Norsk
+tekst er nøkkelen: skriv `msg("Fant {n} filer", n=3)` i Python og `T()`, `H()` eller `plural()` i
+`web/index.html`, og legg oversettelsene i `src/xlent_scanner_light/lang/`. `uv run python
+tools/i18n_tekster.py` viser hva som mangler, og `--regneark tekster.xlsx` lager en fil for
+korrekturlesing. Språket endrer aldri hva som blir funnet. Merker i sladdede kopier og kodeord følger
+språket; innstillinger, JSON-rapporter, logg og kommandolinje er like på alle språk. Navnet
+Redaction Scanner oversettes ikke (`APP_NAME`).
+
 ## Høyreklikk og mappevakt
 
-- Installeren legger «Skann med XLENT» i høyreklikkmenyen for støttede filtyper, ZIP og mapper
+- Installeren legger «Skann med Redaction Scanner» i høyreklikkmenyen for støttede filtyper, ZIP og mapper
   (per bruker, kan velges bort, fjernes ved avinstallering). I Windows 11 ligger valget under «Vis
   flere alternativer»; den nye menyen krever en signert pakke. Er programmet åpent, brukes det
   vinduet (`instance.py`).

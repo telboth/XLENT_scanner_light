@@ -34,7 +34,7 @@ jobs:
       - name: Selvtest av bygget program
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath "dist\XLENT scanner light\XLENT scanner light.exe" -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath "dist\Redaction Scanner\Redaction Scanner.exe" -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
           if ($p.ExitCode -ne 0) { throw "Selvtest feilet med kode $($p.ExitCode)" }
       - name: Inno Setup
         shell: pwsh
@@ -45,14 +45,14 @@ jobs:
           & $iscc "/DAppVersion=$version" packaging\windows\installer.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC feilet" }
       - name: Størrelsesgrense
-        run: uv run python tools/check_size.py --dir "dist/XLENT scanner light" --installer "dist/installer/*.exe"
+        run: uv run python tools/check_size.py --dir "dist/Redaction Scanner" --installer "dist/installer/*.exe"
       - name: Stille installasjon og selvtest av installert program
         shell: pwsh
         run: |
           $setup = Get-ChildItem dist\installer\*.exe | Select-Object -First 1
           $p = Start-Process -FilePath $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Installasjon feilet med kode $($p.ExitCode)" }
-          $exe = Join-Path $env:LOCALAPPDATA "Programs\XLENT scanner light\XLENT scanner light.exe"
+          $exe = Join-Path $env:LOCALAPPDATA "Programs\Redaction Scanner\Redaction Scanner.exe"
           $t = Start-Process -FilePath $exe -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
           if ($t.ExitCode -ne 0) { throw "Selvtest av installert program feilet" }
       - name: Høyreklikk, ett vindu og avinstallering
@@ -60,7 +60,7 @@ jobs:
         run: packaging/windows/test_installed.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: xlent-scanner-light-windows
+          name: redaction-scanner-windows
           path: dist/installer/*.exe
           retention-days: 14
 
@@ -73,7 +73,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: xlent-scanner-light-windows
+          name: redaction-scanner-windows
       - name: Last opp til release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

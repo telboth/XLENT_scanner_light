@@ -321,7 +321,7 @@ def _docx(path: Path, out: ListFile) -> None:
         d = Docx(str(path))
         check_spans(d)
     except PackageNotFoundError as exc:
-        raise ValueError("ikke en Word-fil") from exc
+        raise ValueError from exc  # vises som «Filen kunne ikke leses.»
     lines = []
     for para in d.paragraphs:
         style = (para.style.name or "").lower() if para.style is not None else ""

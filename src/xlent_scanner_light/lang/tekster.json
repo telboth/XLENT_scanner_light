@@ -1,0 +1,4007 @@
+{
+ "(ingen)": {
+  "sv": "(inga)",
+  "da": "(ingen)",
+  "en": "(none)"
+ },
+ "(tidligere versjon av dokumentet)": {
+  "sv": "(tidigare version av dokumentet)",
+  "da": "(tidligere version af dokumentet)",
+  "en": "(earlier version of the document)"
+ },
+ ", der alvorlighet er gul, rød eller svart.": {
+  "sv": ", där allvarlighetsgraden är gul, röd eller svart.",
+  "da": ", hvor alvorligheden er gul, rød eller sort.",
+  "en": ", where severity is yellow, red or black."
+ },
+ "1. Gjør teksten klar": {
+  "sv": "1. Förbered texten",
+  "da": "1. Gør teksten klar",
+  "en": "1. Prepare the text"
+ },
+ "2. Sett svaret tilbake": {
+  "sv": "2. Sätt tillbaka svaret",
+  "da": "2. Sæt svaret tilbage",
+  "en": "2. Restore the answer"
+ },
+ ": feiltreff du har merket, uten selve teksten": {
+  "sv": ": falska träffar som du har markerat, utan själva texten",
+  "da": ": falske positiver, du har markeret, uden selve teksten",
+  "en": ": false positives you have marked, without the text itself"
+ },
+ ": innstillingene, med hviteliste, svarteliste, kundeliste og egne mønstre": {
+  "sv": ": inställningarna, med vitlista, svartlista, kundlista och egna mönster",
+  "da": ": indstillingerne med hvidliste, sortliste, kundeliste og egne mønstre",
+  "en": ": the settings, with the allowlist, blocklist, client list and custom patterns"
+ },
+ ": oppsettet for mappevakten, med mappe- og filnavn": {
+  "sv": ": inställningarna för mappbevakningen, med mapp- och filnamn",
+  "da": ": opsætningen af mappeovervågningen med mappe- og filnavne",
+  "en": ": the folder watch setup, with folder and file names"
+ },
+ ": valgt språk": {
+  "sv": ": valt språk",
+  "da": ": valgt sprog",
+  "en": ": selected language"
+ },
+ "ADRESSE": {
+  "sv": "ADRESS",
+  "da": "ADRESSE",
+  "en": "ADDRESS"
+ },
+ "AWS-nøkkel": {
+  "sv": "AWS-nyckel",
+  "da": "AWS-nøgle",
+  "en": "AWS key"
+ },
+ "Adresse": {
+  "sv": "Adress",
+  "da": "Adresse",
+  "en": "Address"
+ },
+ "Alle filer": {
+  "sv": "Alla filer",
+  "da": "Alle filer",
+  "en": "All files"
+ },
+ "Alt bygger på faste regler og ordlister, ikke på en AI-modell. Språket du velger øverst, endrer bare teksten i programmet. Dokumenter blir skannet likt uansett.": {
+  "sv": "Allt bygger på fasta regler och ordlistor, inte på en AI-modell. Språket du väljer överst ändrar bara texten i programmet. Dokumenten skannas likadant oavsett språk.",
+  "da": "Alt bygger på faste regler og ordlister, ikke på en AI-model. Det sprog, du vælger øverst, ændrer kun teksten i programmet. Dokumenter bliver scannet ens uanset sprog.",
+  "en": "Everything is based on fixed rules and word lists, not on an AI model. The language you choose at the top only changes the text in the program. Documents are scanned the same way in every language."
+ },
+ "Alt kjøres lokalt på denne maskinen": {
+  "sv": "Allt körs lokalt på den här datorn",
+  "da": "Alt kører lokalt på denne computer",
+  "en": "Everything runs locally on this computer"
+ },
+ "Alternativ tekst": {
+  "sv": "Alternativtext",
+  "da": "Alternativ tekst",
+  "en": "Alt text"
+ },
+ "Alvorlighet": {
+  "sv": "Allvarlighetsgrad",
+  "da": "Alvorlighed",
+  "en": "Severity"
+ },
+ "Amerikansk personnummer (SSN)": {
+  "sv": "Amerikanskt personnummer (SSN)",
+  "da": "Amerikansk personnummer (SSN)",
+  "en": "US Social Security number (SSN)"
+ },
+ "Analyser tekst": {
+  "sv": "Analysera text",
+  "da": "Analysér tekst",
+  "en": "Analyse text"
+ },
+ "Analyserer ...": {
+  "sv": "Analyserar ...",
+  "da": "Analyserer ...",
+  "en": "Analysing ..."
+ },
+ "Annen tekst": {
+  "sv": "Annan text",
+  "da": "Anden tekst",
+  "en": "Other text"
+ },
+ "Anthropic-nøkkel": {
+  "sv": "Anthropic-nyckel",
+  "da": "Anthropic-nøgle",
+  "en": "Anthropic key"
+ },
+ "Arbeidsbok": {
+  "sv": "Arbetsbok",
+  "da": "Projektmappe",
+  "en": "Workbook"
+ },
+ "Ark {n}, annen tekst": {
+  "sv": "Blad {n}, annan text",
+  "da": "Ark {n}, anden tekst",
+  "en": "Sheet {n}, other text"
+ },
+ "Ark {sheet}": {
+  "sv": "Blad {sheet}",
+  "da": "Ark {sheet}",
+  "en": "Sheet {sheet}"
+ },
+ "Ark {sheet}!{cell}": {
+  "sv": "Blad {sheet}!{cell}",
+  "da": "Ark {sheet}!{cell}",
+  "en": "Sheet {sheet}!{cell}"
+ },
+ "Arket «{sheet}» er langt. Bare de første {max} radene er lest.": {
+  "sv": "Bladet ”{sheet}” är långt. Bara de första {max} raderna har lästs.",
+  "da": "Arket ”{sheet}” er langt. Kun de første {max} rækker er læst.",
+  "en": "The sheet “{sheet}” is long. Only the first {max} rows have been read."
+ },
+ "Arkfane": {
+  "sv": "Bladflik",
+  "da": "Arkfane",
+  "en": "Sheet tab"
+ },
+ "Automatisk sladdet kopi": {
+  "sv": "Automatisk maskerad kopia",
+  "da": "Automatisk maskeret kopi",
+  "en": "Automatic redacted copy"
+ },
+ "Avbrutt etter {n} av {total} filer. Kopiene som ble laget, er komplette; resten av filene har ingen kopi.": {
+  "sv": "Avbrutet efter {n} av {total} filer. Kopiorna som hann skapas är kompletta. Resten av filerna har ingen kopia.",
+  "da": "Afbrudt efter {n} af {total} filer. De kopier, der blev lavet, er komplette. Resten af filerne har ingen kopi.",
+  "en": "Cancelled after {n} of {total} files. The copies that were made are complete; the remaining files have no copy."
+ },
+ "Avbrutt.": {
+  "sv": "Avbrutet.",
+  "da": "Afbrudt.",
+  "en": "Cancelled."
+ },
+ "Avbrutt. Ingen fil er lagret.": {
+  "sv": "Avbrutet. Ingen fil har sparats.",
+  "da": "Afbrudt. Ingen fil er gemt.",
+  "en": "Cancelled. No file was saved."
+ },
+ "Avbryt": {
+  "sv": "Avbryt",
+  "da": "Afbryd",
+  "en": "Cancel"
+ },
+ "Avbryter ...": {
+  "sv": "Avbryter ...",
+  "da": "Afbryder ...",
+  "en": "Cancelling ..."
+ },
+ "Avslutt": {
+  "sv": "Avsluta",
+  "da": "Afslut",
+  "en": "Quit"
+ },
+ "Avsnitt og punktlister": {
+  "sv": "Stycken och punktlistor",
+  "da": "Afsnit og punktlister",
+  "en": "Paragraphs and bullet lists"
+ },
+ "Avsnitt {n}": {
+  "sv": "Stycke {n}",
+  "da": "Afsnit {n}",
+  "en": "Paragraph {n}"
+ },
+ "Avsnitt {n}, linje {line}": {
+  "sv": "Stycke {n}, rad {line}",
+  "da": "Afsnit {n}, linje {line}",
+  "en": "Paragraph {n}, line {line}"
+ },
+ "Azure Storage-nøkkel": {
+  "sv": "Azure Storage-nyckel",
+  "da": "Azure Storage-nøgle",
+  "en": "Azure Storage key"
+ },
+ "BELØP": {
+  "sv": "BELOPP",
+  "da": "BELØB",
+  "en": "AMOUNT"
+ },
+ "Bare sikre funn sladdes.": {
+  "sv": "Bara säkra fynd maskeras.",
+  "da": "Kun sikre fund maskeres.",
+  "en": "Only certain findings are redacted."
+ },
+ "Bearer-token": {
+  "sv": "Bearer-token",
+  "da": "Bearer-token",
+  "en": "Bearer token"
+ },
+ "Begrunnelse": {
+  "sv": "Motivering",
+  "da": "Begrundelse",
+  "en": "Reason"
+ },
+ "Beløp": {
+  "sv": "Belopp",
+  "da": "Beløb",
+  "en": "Amount"
+ },
+ "Betalingskort": {
+  "sv": "Betalkort",
+  "da": "Betalingskort",
+  "en": "Payment card"
+ },
+ "Bokmerke": {
+  "sv": "Bokmärke",
+  "da": "Bogmærke",
+  "en": "Bookmark"
+ },
+ "Britisk telefonnummer": {
+  "sv": "Brittiskt telefonnummer",
+  "da": "Britisk telefonnummer",
+  "en": "UK phone number"
+ },
+ "Britisk trygdenummer (NI number)": {
+  "sv": "Brittiskt socialförsäkringsnummer (NI number)",
+  "da": "Britisk socialsikringsnummer (NI number)",
+  "en": "UK National Insurance number"
+ },
+ "Bruk teksten med AI ...": {
+  "sv": "Använd texten med AI ...",
+  "da": "Brug teksten med AI ...",
+  "en": "Use the text with AI ..."
+ },
+ "Brødtekst, linje {n}": {
+  "sv": "Brödtext, rad {n}",
+  "da": "Brødtekst, linje {n}",
+  "en": "Body text, line {n}"
+ },
+ "Bunntekst": {
+  "sv": "Sidfot",
+  "da": "Sidefod",
+  "en": "Footer"
+ },
+ "Bunntekst, seksjon {n}": {
+  "sv": "Sidfot, avsnitt {n}",
+  "da": "Sidefod, sektion {n}",
+  "en": "Footer, section {n}"
+ },
+ "Byggekloss": {
+  "sv": "Byggblock",
+  "da": "Byggeklods",
+  "en": "Building block"
+ },
+ "Bytt ut PRJ med bokstavene dere bruker, og 4 med antall siffer.": {
+  "sv": "Byt ut PRJ mot bokstäverna ni använder och 4 mot antalet siffror.",
+  "da": "Skift PRJ ud med de bogstaver, I bruger, og 4 med antallet af cifre.",
+  "en": "Replace PRJ with the letters you use, and 4 with the number of digits."
+ },
+ "Bytt ut med koder": {
+  "sv": "Byt ut mot koder",
+  "da": "Skift ud med koder",
+  "en": "Replace with codes"
+ },
+ "Bytt ut:": {
+  "sv": "Byt ut:",
+  "da": "Skift ud:",
+  "en": "Replace:"
+ },
+ "CPR": {
+  "sv": "CPR",
+  "da": "CPR",
+  "en": "CPR"
+ },
+ "CPR, gyldig mod 11": {
+  "sv": "CPR, giltigt enligt mod 11",
+  "da": "CPR, gyldigt mod 11",
+  "en": "CPR, valid mod 11"
+ },
+ "CPR-nummer (DK)": {
+  "sv": "CPR-nummer (DK)",
+  "da": "CPR-nummer (DK)",
+  "en": "CPR number (DK)"
+ },
+ "CVR-ledetekst, men feil kontrollsiffer": {
+  "sv": "CVR-ledtext, men fel kontrollsiffra",
+  "da": "CVR-ledetekst, men forkert kontrolciffer",
+  "en": "CVR label, but wrong check digit"
+ },
+ "CVR-nr. (DK)": {
+  "sv": "CVR-nr (DK)",
+  "da": "CVR-nr. (DK)",
+  "en": "CVR no. (DK)"
+ },
+ "D-nummer, gyldige kontrollsifre": {
+  "sv": "D-nummer, giltiga kontrollsiffror",
+  "da": "D-nummer, gyldige kontrolcifre",
+  "en": "D number, valid check digits"
+ },
+ "De gir trolig mange falske treff. Kryss av de du vil ha med.": {
+  "sv": "De ger troligen många falska träffar. Kryssa för dem du vill ha med.",
+  "da": "De giver sandsynligvis mange falske positiver. Sæt kryds ved dem, du vil have med.",
+  "en": "They will probably give many false positives. Tick the ones you want to include."
+ },
+ "Del innstillingene med kolleger, eller ta dem med til en annen maskin. Filen er vanlig JSON.": {
+  "sv": "Dela inställningarna med kollegor eller ta med dem till en annan dator. Filen är vanlig JSON.",
+  "da": "Del indstillingerne med kolleger, eller tag dem med til en anden computer. Filen er almindelig JSON.",
+  "en": "Share the settings with colleagues, or take them to another computer. The file is plain JSON."
+ },
+ "Den forrige kopien er beholdt fordi den var endret, men er utdatert.": {
+  "sv": "Den tidigare kopian har behållits eftersom den var ändrad, men den är inaktuell.",
+  "da": "Den forrige kopi er beholdt, fordi den var ændret, men den er forældet.",
+  "en": "The previous copy was kept because it had been edited, but it is out of date."
+ },
+ "Den sladdede kopien kan ikke skrives ennå. Den er trolig åpen i et annet program": {
+  "sv": "Den maskerade kopian kan inte skrivas ännu. Den är troligen öppen i ett annat program",
+  "da": "Den maskerede kopi kan ikke skrives endnu. Den er sandsynligvis åben i et andet program",
+  "en": "The redacted copy cannot be written yet. It is probably open in another program"
+ },
+ "Det du selv limer inn i en AI-tjeneste eller sender til andre.": {
+  "sv": "Det du själv klistrar in i en AI-tjänst eller skickar till andra.",
+  "da": "Det, du selv indsætter i en AI-tjeneste eller sender til andre.",
+  "en": "Whatever you paste into an AI service or send to others yourself."
+ },
+ "Det finner ikke alt. Uvanlige navn, skrivefeil og opplysninger uten tydelig sammenheng kan glippe. Les alltid gjennom før du deler.": {
+  "sv": "Det hittar inte allt. Ovanliga namn, stavfel och uppgifter utan tydligt sammanhang kan missas. Läs alltid igenom innan du delar.",
+  "da": "Det finder ikke alt. Usædvanlige navne, stavefejl og oplysninger uden tydelig sammenhæng kan blive overset. Læs altid igennem, før du deler.",
+  "en": "It does not find everything. Unusual names, typos and details without clear context can be missed. Always read through before sharing."
+ },
+ "Det leser ikke tekst i bilder, og heller ikke skannede PDF-er uten tekstlag.": {
+  "sv": "Det läser inte text i bilder och inte heller skannade PDF-filer utan textlager.",
+  "da": "Det læser ikke tekst i billeder og heller ikke scannede PDF-filer uden tekstlag.",
+  "en": "It does not read text in images, nor scanned PDFs without a text layer."
+ },
+ "Det nærmeste Tyskland har et personnummer. 11 siffer uten særpreg, så ordet foran må være med. Ellers ville norske kontonumre også gitt treff.": {
+  "sv": "Det närmaste Tyskland har ett personnummer. 11 siffror utan särdrag, så ordet framför måste vara med. Annars skulle även norska kontonummer ge träff.",
+  "da": "Det nærmeste, Tyskland kommer på et personnummer. 11 cifre uden særpræg, så ordet foran skal være med. Ellers ville norske kontonumre også give fund.",
+  "en": "The closest Germany has to a national ID number. 11 digits with no distinguishing features, so the word in front is required. Otherwise Norwegian account numbers would match too."
+ },
+ "Dette kan likevel forlate maskinen": {
+  "sv": "Detta kan ändå lämna datorn",
+  "da": "Dette kan alligevel forlade computeren",
+  "en": "What can still leave the computer"
+ },
+ "Dette klarer det ikke": {
+  "sv": "Detta klarar det inte",
+  "da": "Dette kan det ikke",
+  "en": "What it cannot do"
+ },
+ "Diagram": {
+  "sv": "Diagram",
+  "da": "Diagram",
+  "en": "Chart"
+ },
+ "Dine egne lister og mønstre under Innstillinger gjelder i tillegg.": {
+  "sv": "Dina egna listor och mönster under Inställningar gäller dessutom.",
+  "da": "Dine egne lister og mønstre under Indstillinger gælder også.",
+  "en": "Your own lists and patterns under Settings also apply."
+ },
+ "Disse er vanlige ord uten selskapsformen, så bare det fulle navnet er med: {items}.": {
+  "sv": "De här är vanliga ord utan bolagsformen, så bara det fullständiga namnet är med: {items}.",
+  "da": "Disse er almindelige ord uden selskabsformen, så kun det fulde navn er med: {items}.",
+  "en": "These are ordinary words without the company suffix, so only the full name is included: {items}."
+ },
+ "Disse filene ligger i": {
+  "sv": "De här filerna ligger i",
+  "da": "Disse filer ligger i",
+  "en": "These files are stored in"
+ },
+ "Dokument": {
+  "sv": "Dokument",
+  "da": "Dokument",
+  "en": "Document"
+ },
+ "Dokumentene leses, analyseres og sladdes på denne maskinen. Programmet kobler seg ikke til internett. Det har ingen innlogging, ingen bruksstatistikk og ingen automatisk oppdatering.": {
+  "sv": "Dokumenten läses, analyseras och maskeras på den här datorn. Programmet ansluter inte till internet. Det har ingen inloggning, ingen användningsstatistik och ingen automatisk uppdatering.",
+  "da": "Dokumenterne læses, analyseres og maskeres på denne computer. Programmet opretter ikke forbindelse til internettet. Det har intet login, ingen brugsstatistik og ingen automatisk opdatering.",
+  "en": "Documents are read, analysed and redacted on this computer. The program does not connect to the internet. It has no sign-in, no usage statistics and no automatic updates."
+ },
+ "Dokumentet har {n} tekstblokker. Alle er analysert, men bare de første {max} vises.": {
+  "sv": "Dokumentet har {n} textblock. Alla har analyserats, men bara de första {max} visas.",
+  "da": "Dokumentet har {n} tekstblokke. Alle er analyseret, men kun de første {max} vises.",
+  "en": "The document has {n} text blocks. All of them have been analysed, but only the first {max} are shown."
+ },
+ "Dokumentvariabel": {
+  "sv": "Dokumentvariabel",
+  "da": "Dokumentvariabel",
+  "en": "Document variable"
+ },
+ "E-POST": {
+  "sv": "E-POST",
+  "da": "E-MAIL",
+  "en": "EMAIL"
+ },
+ "E-post": {
+  "sv": "E-post",
+  "da": "E-mail",
+  "en": "Email"
+ },
+ "E-posthode {field}": {
+  "sv": "E-posthuvud {field}",
+  "da": "E-mailheader {field}",
+  "en": "Email header {field}"
+ },
+ "ETNISITET": {
+  "sv": "ETNICITET",
+  "da": "ETNICITET",
+  "en": "ETHNICITY"
+ },
+ "Egendefinert: {name}": {
+  "sv": "Eget: {name}",
+  "da": "Brugerdefineret: {name}",
+  "en": "Custom: {name}"
+ },
+ "Egne mønstre": {
+  "sv": "Egna mönster",
+  "da": "Egne mønstre",
+  "en": "Custom patterns"
+ },
+ "Eksempel": {
+  "sv": "Exempel",
+  "da": "Eksempel",
+  "en": "Example"
+ },
+ "Eksporter": {
+  "sv": "Exportera",
+  "da": "Eksportér",
+  "en": "Export"
+ },
+ "Eksporter ...": {
+  "sv": "Exportera ...",
+  "da": "Eksportér ...",
+  "en": "Export ..."
+ },
+ "Eksporter feiltreff ...": {
+  "sv": "Exportera falska träffar ...",
+  "da": "Eksportér falske positiver ...",
+  "en": "Export false positives ..."
+ },
+ "Eksporter og importer": {
+  "sv": "Exportera och importera",
+  "da": "Eksportér og importér",
+  "en": "Export and import"
+ },
+ "Eksportert til {path}": {
+  "sv": "Exporterat till {path}",
+  "da": "Eksporteret til {path}",
+  "en": "Exported to {path}"
+ },
+ "Ekstern kobling": {
+  "sv": "Extern länk",
+  "da": "Ekstern kæde",
+  "en": "External link"
+ },
+ "Eller lim inn tekst": {
+  "sv": "Eller klistra in text",
+  "da": "Eller indsæt tekst",
+  "en": "Or paste text"
+ },
+ "Eller slipp en ZIP-fil her, eller": {
+  "sv": "Eller släpp en ZIP-fil här, eller",
+  "da": "Eller slip en ZIP-fil her, eller",
+  "en": "Or drop a ZIP file here, or"
+ },
+ "En del av filen kan ikke leses, så kopien kan ikke kontrolleres.": {
+  "sv": "En del av filen kan inte läsas, så kopian kan inte kontrolleras.",
+  "da": "En del af filen kan ikke læses, så kopien kan ikke kontrolleres.",
+  "en": "Part of the file cannot be read, so the copy cannot be checked."
+ },
+ "En eldre kopi ligger igjen og er utdatert.": {
+  "sv": "En äldre kopia ligger kvar och är inaktuell.",
+  "da": "En ældre kopi ligger stadig der og er forældet.",
+  "en": "An older copy is still there and is out of date."
+ },
+ "En jobb kjører allerede. Vent eller avbryt den først.": {
+  "sv": "Ett jobb körs redan. Vänta eller avbryt det först.",
+  "da": "Et job kører allerede. Vent, eller afbryd det først.",
+  "en": "A job is already running. Wait, or cancel it first."
+ },
+ "Endringene er lagret.": {
+  "sv": "Ändringarna har sparats.",
+  "da": "Ændringerne er gemt.",
+  "en": "The changes have been saved."
+ },
+ "Enhetspris": {
+  "sv": "Styckpris",
+  "da": "Enhedspris",
+  "en": "Unit price"
+ },
+ "Erstatt alt": {
+  "sv": "Ersätt allt",
+  "da": "Erstat alt",
+  "en": "Replace all"
+ },
+ "Et mønster mangler navn.": {
+  "sv": "Ett mönster saknar namn.",
+  "da": "Et mønster mangler et navn.",
+  "en": "A pattern has no name."
+ },
+ "Et punktum. Uten skråstreken betyr punktum «hvilket som helst tegn».": {
+  "sv": "En punkt. Utan snedstrecket betyder punkt ”vilket tecken som helst”.",
+  "da": "Et punktum. Uden skråstregen betyder punktum ”et hvilket som helst tegn”.",
+  "en": "A full stop. Without the backslash, a full stop means “any character”."
+ },
+ "Etnisitet": {
+  "sv": "Etnicitet",
+  "da": "Etnicitet",
+  "en": "Ethnicity"
+ },
+ "Ett eller flere egne mønstre kunne ikke brukes og er tatt ut. Listene dine er beholdt. Den gamle filen er lagret som {path}.": {
+  "sv": "Ett eller flera egna mönster kunde inte användas och har tagits bort. Dina listor finns kvar. Den gamla filen har sparats som {path}.",
+  "da": "Et eller flere egne mønstre kunne ikke bruges og er taget ud. Dine lister er beholdt. Den gamle fil er gemt som {path}.",
+  "en": "One or more custom patterns could not be used and have been removed. Your lists have been kept. The old file has been saved as {path}."
+ },
+ "Ett siffer.": {
+  "sv": "En siffra.",
+  "da": "Ét ciffer.",
+  "en": "One digit."
+ },
+ "FAGFORENING": {
+  "sv": "FACKFÖRENING",
+  "da": "FAGFORENING",
+  "en": "TRADE UNION"
+ },
+ "Fagforening": {
+  "sv": "Fackförening",
+  "da": "Fagforening",
+  "en": "Trade union"
+ },
+ "Fant ingen filer som kan skannes.": {
+  "sv": "Hittade inga filer som kan skannas.",
+  "da": "Fandt ingen filer, der kan scannes.",
+  "en": "Found no files that can be scanned."
+ },
+ "Fant ingen koder å sette tilbake i svaret.": {
+  "sv": "Hittade inga koder att sätta tillbaka i svaret.",
+  "da": "Fandt ingen koder at sætte tilbage i svaret.",
+  "en": "Found no codes to restore in the answer."
+ },
+ "Fant ingen mappevelger på denne maskinen. Skriv inn stien i stedet.": {
+  "sv": "Hittade ingen mappväljare på den här datorn. Skriv in sökvägen i stället.",
+  "da": "Fandt ingen mappevælger på denne computer. Skriv stien i stedet.",
+  "en": "Found no folder picker on this computer. Type the path instead."
+ },
+ "Fant ingen tekst å hente i filen.": {
+  "sv": "Hittade ingen text att hämta i filen.",
+  "da": "Fandt ingen tekst at hente i filen.",
+  "en": "Found no text to read in the file."
+ },
+ "Fant {n} filer": {
+  "sv": "Hittade {n} filer",
+  "da": "Fandt {n} filer",
+  "en": "Found {n} files"
+ },
+ "Fargene grønn, gul, rød og svart viser hvor alvorlig det mest alvorlige funnet er. De er en veiledning, ikke en juridisk vurdering.": {
+  "sv": "Färgerna grön, gul, röd och svart visar hur allvarligt det allvarligaste fyndet är. De är vägledande och ingen juridisk bedömning.",
+  "da": "Farverne grøn, gul, rød og sort viser, hvor alvorligt det mest alvorlige fund er. De er vejledende og ikke en juridisk vurdering.",
+  "en": "The colours green, yellow, red and black show how serious the most serious finding is. They are guidance, not a legal assessment."
+ },
+ "Feiltreff": {
+  "sv": "Falsk träff",
+  "da": "Falsk positiv",
+  "en": "False positive"
+ },
+ "Feiltreff til utviklerne": {
+  "sv": "Falska träffar till utvecklarna",
+  "da": "Falske positiver til udviklerne",
+  "en": "False positives for the developers"
+ },
+ "Ferdig: {n} erstatninger, kontrollert uten rester.": {
+  "sv": "Klart: {n} ersättningar, kontrollerat utan rester.",
+  "da": "Færdig: {n} erstatninger, kontrolleret uden rester.",
+  "en": "Done: {n} replacements, checked, nothing left behind."
+ },
+ "Fikk ikke kontakt med programmets motor ({error}). Start programmet på nytt.": {
+  "sv": "Fick inte kontakt med programmets motor ({error}). Starta om programmet.",
+  "da": "Fik ikke kontakt med programmets motor ({error}). Start programmet igen.",
+  "en": "Could not reach the program's engine ({error}). Restart the program."
+ },
+ "Fikk ikke kontakt med testsiden ({error}). Kjører vinduet med testsiden fortsatt? Er den startet på nytt, bruk fanen som åpnet seg sist, eller last inn siden på nytt.": {
+  "sv": "Fick inte kontakt med testsidan ({error}). Körs fönstret med testsidan fortfarande? Har den startats om, använd fliken som öppnades senast eller ladda om sidan.",
+  "da": "Fik ikke kontakt med testsiden ({error}). Kører vinduet med testsiden stadig? Hvis den er startet igen, så brug den fane, der åbnede sidst, eller genindlæs siden.",
+  "en": "Could not reach the test page ({error}). Is the window running the test page still open? If it has been restarted, use the most recently opened tab, or reload the page."
+ },
+ "Fikk ikke kopiert": {
+  "sv": "Kunde inte kopiera",
+  "da": "Kunne ikke kopiere",
+  "en": "Could not copy"
+ },
+ "Fikk ikke lest filen ({error}). Ligger den i OneDrive eller SharePoint uten å være lastet ned? Høyreklikk filen og velg «Behold alltid på denne enheten», eller kopier den til en lokal mappe. Er den åpen i Word eller Excel, lukk den først.": {
+  "sv": "Kunde inte läsa filen ({error}). Ligger den i OneDrive eller SharePoint utan att vara nedladdad? Högerklicka på filen och välj ”Behåll alltid på den här enheten”, eller kopiera den till en lokal mapp. Är den öppen i Word eller Excel, stäng den först.",
+  "da": "Kunne ikke læse filen ({error}). Ligger den i OneDrive eller SharePoint uden at være hentet ned? Højreklik på filen, og vælg ”Behold altid på denne enhed”, eller kopiér den til en lokal mappe. Er den åben i Word eller Excel, så luk den først.",
+  "en": "Could not read the file ({error}). Is it in OneDrive or SharePoint without being downloaded? Right-click the file and choose “Always keep on this device”, or copy it to a local folder. If it is open in Word or Excel, close it first."
+ },
+ "Fil": {
+  "sv": "Fil",
+  "da": "Fil",
+  "en": "File"
+ },
+ "Fil- eller mappenavn som hoppes over. * passer alt, f.eks. *.tmp eller Arkiv. Med / gjelder mønsteret hele stien.": {
+  "sv": "Fil- eller mappnamn som hoppas över. * matchar allt, t.ex. *.tmp eller Arkiv. Med / gäller mönstret hela sökvägen.",
+  "da": "Fil- eller mappenavne, der springes over. * passer på alt, f.eks. *.tmp eller Arkiv. Med / gælder mønsteret hele stien.",
+  "en": "File or folder names to skip. * matches anything, e.g. *.tmp or Archive. With a / the pattern applies to the whole path."
+ },
+ "Filen er for stor til å være en innstillingsfil.": {
+  "sv": "Filen är för stor för att vara en inställningsfil.",
+  "da": "Filen er for stor til at være en indstillingsfil.",
+  "en": "The file is too large to be a settings file."
+ },
+ "Filen er for stor utpakket.": {
+  "sv": "Filen är för stor när den packas upp.",
+  "da": "Filen er for stor, når den pakkes ud.",
+  "en": "The file is too large when unpacked."
+ },
+ "Filen er for stor.": {
+  "sv": "Filen är för stor.",
+  "da": "Filen er for stor.",
+  "en": "The file is too large."
+ },
+ "Filen er ikke UTF-8; lest som Windows-1252.": {
+  "sv": "Filen är inte UTF-8; läst som Windows-1252.",
+  "da": "Filen er ikke UTF-8; læst som Windows-1252.",
+  "en": "The file is not UTF-8; read as Windows-1252."
+ },
+ "Filen er ikke en gyldig ZIP-fil.": {
+  "sv": "Filen är inte en giltig ZIP-fil.",
+  "da": "Filen er ikke en gyldig ZIP-fil.",
+  "en": "The file is not a valid ZIP file."
+ },
+ "Filen er ikke gyldig JSON.": {
+  "sv": "Filen är inte giltig JSON.",
+  "da": "Filen er ikke gyldig JSON.",
+  "en": "The file is not valid JSON."
+ },
+ "Filen er ikke i listen lenger.": {
+  "sv": "Filen finns inte längre i listan.",
+  "da": "Filen er ikke længere på listen.",
+  "en": "The file is no longer in the list."
+ },
+ "Filen er laget av en nyere versjon av programmet.": {
+  "sv": "Filen är skapad med en nyare version av programmet.",
+  "da": "Filen er lavet med en nyere version af programmet.",
+  "en": "The file was made with a newer version of the program."
+ },
+ "Filen er lang. Bare de første {max} radene er lest.": {
+  "sv": "Filen är lång. Bara de första {max} raderna har lästs.",
+  "da": "Filen er lang. Kun de første {max} rækker er læst.",
+  "en": "The file is long. Only the first {max} rows have been read."
+ },
+ "Filen er større enn {mb} MB og er ikke skannet.": {
+  "sv": "Filen är större än {mb} MB och har inte skannats.",
+  "da": "Filen er større end {mb} MB og er ikke scannet.",
+  "en": "The file is larger than {mb} MB and has not been scanned."
+ },
+ "Filen er større enn {mb} MB.": {
+  "sv": "Filen är större än {mb} MB.",
+  "da": "Filen er større end {mb} MB.",
+  "en": "The file is larger than {mb} MB."
+ },
+ "Filen er større enn {mb} MB. Lag en fil med bare listen.": {
+  "sv": "Filen är större än {mb} MB. Skapa en fil med bara listan.",
+  "da": "Filen er større end {mb} MB. Lav en fil med kun listen.",
+  "en": "The file is larger than {mb} MB. Make a file with only the list."
+ },
+ "Filen er uvanlig stor når den pakkes ut, og er ikke lest.": {
+  "sv": "Filen blir ovanligt stor när den packas upp och har inte lästs.",
+  "da": "Filen er usædvanligt stor, når den pakkes ud, og er ikke læst.",
+  "en": "The file is unusually large when unpacked, and has not been read."
+ },
+ "Filen er {size} MB. Grensen er {max} MB.": {
+  "sv": "Filen är {size} MB. Gränsen är {max} MB.",
+  "da": "Filen er {size} MB. Grænsen er {max} MB.",
+  "en": "The file is {size} MB. The limit is {max} MB."
+ },
+ "Filen har en tabell med ugyldig oppsett, og er ikke lest.": {
+  "sv": "Filen har en tabell med ogiltig struktur och har inte lästs.",
+  "da": "Filen har en tabel med ugyldig opbygning og er ikke læst.",
+  "en": "The file has a table with an invalid structure, and has not been read."
+ },
+ "Filen har ikke noe innhold som kan skannes.": {
+  "sv": "Filen har inget innehåll som kan skannas.",
+  "da": "Filen har ikke noget indhold, der kan scannes.",
+  "en": "The file has no content that can be scanned."
+ },
+ "Filen har ingen tekst som kan leses, så den kan ikke gjøres klar.": {
+  "sv": "Filen har ingen text som kan läsas, så den kan inte förberedas.",
+  "da": "Filen har ingen tekst, der kan læses, så den kan ikke gøres klar.",
+  "en": "The file has no readable text, so it cannot be prepared."
+ },
+ "Filen har {n} kolonner. Bare {max} vises.": {
+  "sv": "Filen har {n} kolumner. Bara {max} visas.",
+  "da": "Filen har {n} kolonner. Kun {max} vises.",
+  "en": "The file has {n} columns. Only {max} are shown."
+ },
+ "Filen kunne ikke leses.": {
+  "sv": "Filen kunde inte läsas.",
+  "da": "Filen kunne ikke læses.",
+  "en": "The file could not be read."
+ },
+ "Filen kunne ikke leses. Er den passordbeskyttet eller skadet? Åpne den, lagre en kopi uten passord og prøv igjen.": {
+  "sv": "Filen kunde inte läsas. Är den lösenordsskyddad eller skadad? Öppna den, spara en kopia utan lösenord och försök igen.",
+  "da": "Filen kunne ikke læses. Er den beskyttet med adgangskode eller beskadiget? Åbn den, gem en kopi uden adgangskode, og prøv igen.",
+  "en": "The file could not be read. Is it password-protected or damaged? Open it, save a copy without a password and try again."
+ },
+ "Filer i mapper som synkroniseres. Sladdede kopier og rapporter du lagrer i en OneDrive-mappe, lastes opp av OneDrive.": {
+  "sv": "Filer i mappar som synkroniseras. Maskerade kopior och rapporter som du sparar i en OneDrive-mapp laddas upp av OneDrive.",
+  "da": "Filer i mapper, der synkroniseres. Maskerede kopier og rapporter, som du gemmer i en OneDrive-mappe, uploades af OneDrive.",
+  "en": "Files in synced folders. Redacted copies and reports that you save in a OneDrive folder are uploaded by OneDrive."
+ },
+ "Filnavn": {
+  "sv": "Filnamn",
+  "da": "Filnavn",
+  "en": "File name"
+ },
+ "Filnavnet finnes flere ganger i ZIP-filen; bare den første er skannet.": {
+  "sv": "Filnamnet finns flera gånger i ZIP-filen; bara den första har skannats.",
+  "da": "Filnavnet findes flere gange i ZIP-filen; kun den første er scannet.",
+  "en": "The file name occurs more than once in the ZIP file; only the first has been scanned."
+ },
+ "Filtypen {suffix} støttes ikke.": {
+  "sv": "Filtypen {suffix} stöds inte.",
+  "da": "Filtypen {suffix} understøttes ikke.",
+  "en": "The file type {suffix} is not supported."
+ },
+ "Finn også navnene uten selskapsform, slik de ofte skrives i løpende tekst (gjelder f.eks. «{name}»)": {
+  "sv": "Hitta även namnen utan bolagsform, så som de ofta skrivs i löpande text (gäller t.ex. ”{name}”)",
+  "da": "Find også navnene uden selskabsform, sådan som de ofte skrives i løbende tekst (gælder f.eks. ”{name}”)",
+  "en": "Also find the names without the company suffix, as they are often written in running text (applies to “{name}”, for example)"
+ },
+ "Finner ikke mappen eller filen. Sjekk stien.": {
+  "sv": "Hittar inte mappen eller filen. Kontrollera sökvägen.",
+  "da": "Kan ikke finde mappen eller filen. Tjek stien.",
+  "en": "Cannot find the folder or file. Check the path."
+ },
+ "Finner ikke mappen som skal overvåkes. Sjekk stien.": {
+  "sv": "Hittar inte mappen som ska bevakas. Kontrollera sökvägen.",
+  "da": "Kan ikke finde den mappe, der skal overvåges. Tjek stien.",
+  "en": "Cannot find the folder to watch. Check the path."
+ },
+ "Finner ikke {path}.": {
+  "sv": "Hittar inte {path}.",
+  "da": "Kan ikke finde {path}.",
+  "en": "Cannot find {path}."
+ },
+ "Finner og sladder sensitiv informasjon i dokumenter": {
+  "sv": "Hittar och maskerar känslig information i dokument",
+  "da": "Finder og maskerer følsomme oplysninger i dokumenter",
+  "en": "Finds and redacts sensitive information in documents"
+ },
+ "Firma": {
+  "sv": "Företag",
+  "da": "Firma",
+  "en": "Company"
+ },
+ "Firmanavn (AS, AB, ApS, Ltd …)": {
+  "sv": "Företagsnamn (AS, AB, ApS, Ltd …)",
+  "da": "Firmanavne (AS, AB, ApS, Ltd …)",
+  "en": "Company names (AS, AB, ApS, Ltd …)"
+ },
+ "Firmanavn er ikke byttet ut: {items}. Slå på «Sladd firmanavn» under Innstillinger hvis de skal skjules.": {
+  "sv": "Företagsnamn har inte bytts ut: {items}. Slå på ”Maskera företagsnamn” under Inställningar om de ska döljas.",
+  "da": "Firmanavne er ikke skiftet ud: {items}. Slå ”Maskér firmanavne” til under Indstillinger, hvis de skal skjules.",
+  "en": "Company names have not been replaced: {items}. Turn on “Redact company names” under Settings if they should be hidden."
+ },
+ "Fjern eller rett linjer før du legger til.": {
+  "sv": "Ta bort eller rätta rader innan du lägger till.",
+  "da": "Fjern eller ret linjer, før du tilføjer.",
+  "en": "Remove or correct lines before you add them."
+ },
+ "For numre og koder som følger en fast form, for eksempel saksnumre. Start med et eksempel, og tilpass det. Ett mønster per linje:": {
+  "sv": "För nummer och koder som följer en fast form, till exempel ärendenummer. Börja med ett exempel och anpassa det. Ett mönster per rad:",
+  "da": "Til numre og koder, der følger en fast form, for eksempel sagsnumre. Start med et eksempel, og tilpas det. Ét mønster pr. linje:",
+  "en": "For numbers and codes that follow a fixed format, such as case numbers. Start with an example and adapt it. One pattern per line:"
+ },
+ "Forfatter": {
+  "sv": "Författare",
+  "da": "Forfatter",
+  "en": "Author"
+ },
+ "Forfatter {n}": {
+  "sv": "Författare {n}",
+  "da": "Forfatter {n}",
+  "en": "Author {n}"
+ },
+ "Forklaring: {about}": {
+  "sv": "Förklaring: {about}",
+  "da": "Forklaring: {about}",
+  "en": "Explanation: {about}"
+ },
+ "Formel": {
+  "sv": "Formel",
+  "da": "Formel",
+  "en": "Formula"
+ },
+ "Forventet JSON.": {
+  "sv": "Förväntade JSON.",
+  "da": "Forventede JSON.",
+  "en": "Expected JSON."
+ },
+ "Forventet et JSON-objekt.": {
+  "sv": "Förväntade ett JSON-objekt.",
+  "da": "Forventede et JSON-objekt.",
+  "en": "Expected a JSON object."
+ },
+ "Forventet tekst.": {
+  "sv": "Förväntade text.",
+  "da": "Forventede tekst.",
+  "en": "Expected text."
+ },
+ "Fotnote": {
+  "sv": "Fotnot",
+  "da": "Fodnote",
+  "en": "Footnote"
+ },
+ "Funn": {
+  "sv": "Fynd",
+  "da": "Fund",
+  "en": "Findings"
+ },
+ "Funn som bør vurderes": {
+  "sv": "Fynd som bör bedömas",
+  "da": "Fund, der bør vurderes",
+  "en": "Findings to review"
+ },
+ "Funnverdiene er maskert.": {
+  "sv": "Fyndens värden är delvis dolda.",
+  "da": "Fundenes værdier er delvist skjult.",
+  "en": "The values found are partly hidden."
+ },
+ "Funnverdiene står i klartekst. Behandle rapporten som sensitiv.": {
+  "sv": "Fyndens värden står i klartext. Hantera rapporten som känslig.",
+  "da": "Fundenes værdier står i klartekst. Behandl rapporten som følsom.",
+  "en": "The values found are shown in full. Treat the report as sensitive."
+ },
+ "FØDSELSDATO": {
+  "sv": "FÖDELSEDATUM",
+  "da": "FØDSELSDATO",
+  "en": "DATE OF BIRTH"
+ },
+ "FØDSELSNUMMER": {
+  "sv": "NORSKT PERSONNUMMER",
+  "da": "NORSK FØDSELSNUMMER",
+  "en": "NORWEGIAN ID NUMBER"
+ },
+ "Får ikke lest filen. Er den åpen i Word eller Excel, lukk den først.": {
+  "sv": "Kan inte läsa filen. Är den öppen i Word eller Excel, stäng den först.",
+  "da": "Kan ikke læse filen. Er den åben i Word eller Excel, så luk den først.",
+  "en": "Cannot read the file. If it is open in Word or Excel, close it first."
+ },
+ "Får ikke lest mappen. Er den flyttet, eller er disken koblet fra? Vakten prøver igjen.": {
+  "sv": "Kan inte läsa mappen. Har den flyttats, eller är disken bortkopplad? Bevakningen försöker igen.",
+  "da": "Kan ikke læse mappen. Er den flyttet, eller er drevet koblet fra? Overvågningen prøver igen.",
+  "en": "Cannot read the folder. Has it been moved, or is the drive disconnected? The folder watch will try again."
+ },
+ "Fødselsdato": {
+  "sv": "Födelsedatum",
+  "da": "Fødselsdato",
+  "en": "Date of birth"
+ },
+ "Fødselsdato (med «født», «born», «DOB» foran)": {
+  "sv": "Födelsedatum (med ”född”, ”born”, ”DOB” framför)",
+  "da": "Fødselsdato (med ”født”, ”born”, ”DOB” foran)",
+  "en": "Date of birth (preceded by “født”, “born”, “DOB”)"
+ },
+ "Fødselsnummer (NO)": {
+  "sv": "Norskt personnummer (NO)",
+  "da": "Fødselsnummer (NO)",
+  "en": "National ID number (NO)"
+ },
+ "Fødselsnumre, kontonumre, e-post, telefonnumre, passord og lignende kjennes igjen på formen. Kontrollsifre regnes ut der de finnes.": {
+  "sv": "Personnummer, kontonummer, e-post, telefonnummer, lösenord och liknande känns igen på formen. Kontrollsiffror räknas ut där de finns.",
+  "da": "Personnumre, kontonumre, e-mail, telefonnumre, adgangskoder og lignende genkendes på formen. Kontrolcifre regnes efter, hvor de findes.",
+  "en": "National ID numbers, account numbers, email addresses, phone numbers, passwords and the like are recognised by their format. Check digits are verified where they exist."
+ },
+ "Følger med på {path}.": {
+  "sv": "Bevakar {path}.",
+  "da": "Overvåger {path}.",
+  "en": "Watching {path}."
+ },
+ "Gamle {suffix}-filer støttes ikke. Åpne filen og lagre den som {new}.": {
+  "sv": "Gamla {suffix}-filer stöds inte. Öppna filen och spara den som {new}.",
+  "da": "Gamle {suffix}-filer understøttes ikke. Åbn filen, og gem den som {new}.",
+  "en": "Old {suffix} files are not supported. Open the file and save it as {new}."
+ },
+ "GitHub-token": {
+  "sv": "GitHub-token",
+  "da": "GitHub-token",
+  "en": "GitHub token"
+ },
+ "Gjelder fra neste analyse.": {
+  "sv": "Gäller från nästa analys.",
+  "da": "Gælder fra næste analyse.",
+  "en": "Applies from the next analysis."
+ },
+ "HELSEOPPLYSNING": {
+  "sv": "HÄLSOUPPGIFT",
+  "da": "HELBREDSOPLYSNING",
+  "en": "HEALTH DATA"
+ },
+ "HEMMELIGHET": {
+  "sv": "HEMLIGHET",
+  "da": "HEMMELIGHED",
+  "en": "SECRET"
+ },
+ "HTML-del": {
+  "sv": "HTML-del",
+  "da": "HTML-del",
+  "en": "HTML part"
+ },
+ "Har du listen i Excel, CSV eller Word? Velg «Hent fra fil», eller slipp filen på listen. Du ser hva som ble funnet før noe legges til.": {
+  "sv": "Har du listan i Excel, CSV eller Word? Välj ”Hämta från fil” eller släpp filen på listan. Du ser vad som hittades innan något läggs till.",
+  "da": "Har du listen i Excel, CSV eller Word? Vælg ”Hent fra fil”, eller slip filen på listen. Du ser, hvad der blev fundet, før noget tilføjes.",
+  "en": "Do you have the list in Excel, CSV or Word? Choose “Import from file”, or drop the file on the list. You see what was found before anything is added."
+ },
+ "Helse, religion, etnisitet og andre særlige personopplysninger gir funn når de er knyttet til en person eller står i et merket felt.": {
+  "sv": "Hälsa, religion, etnicitet och andra känsliga personuppgifter ger fynd när de är kopplade till en person eller står i ett märkt fält.",
+  "da": "Helbred, religion, etnicitet og andre følsomme personoplysninger giver fund, når de er knyttet til en person eller står i et mærket felt.",
+  "en": "Health, religion, ethnicity and other special category personal data are reported when they are linked to a person or appear in a labelled field."
+ },
+ "Helseopplysning": {
+  "sv": "Hälsouppgift",
+  "da": "Helbredsoplysning",
+  "en": "Health data"
+ },
+ "Helseopplysninger (diagnose, legemiddel, sykmelding …)": {
+  "sv": "Hälsouppgifter (diagnos, läkemedel, sjukskrivning …)",
+  "da": "Helbredsoplysninger (diagnose, lægemiddel, sygemelding …)",
+  "en": "Health data (diagnosis, medication, sick leave …)"
+ },
+ "Hemmelighet": {
+  "sv": "Hemlighet",
+  "da": "Hemmelighed",
+  "en": "Secret"
+ },
+ "Hent fra": {
+  "sv": "Hämta från",
+  "da": "Hent fra",
+  "en": "Import from"
+ },
+ "Hent fra fil ...": {
+  "sv": "Hämta från fil ...",
+  "da": "Hent fra fil ...",
+  "en": "Import from file ..."
+ },
+ "Hent hvitelisten fra fil": {
+  "sv": "Hämta vitlistan från fil",
+  "da": "Hent hvidlisten fra fil",
+  "en": "Import the allowlist from a file"
+ },
+ "Hent kundelisten fra fil": {
+  "sv": "Hämta kundlistan från fil",
+  "da": "Hent kundelisten fra fil",
+  "en": "Import the client list from a file"
+ },
+ "Hent svartelisten fra fil": {
+  "sv": "Hämta svartlistan från fil",
+  "da": "Hent sortlisten fra fil",
+  "en": "Import the blocklist from a file"
+ },
+ "Hent til {list} fra {file}": {
+  "sv": "Hämta till {list} från {file}",
+  "da": "Hent til {list} fra {file}",
+  "en": "Import to {list} from {file}"
+ },
+ "Hoppet over": {
+  "sv": "Överhoppade",
+  "da": "Sprunget over",
+  "en": "Skipped"
+ },
+ "Hva skal finnes": {
+  "sv": "Vad som ska hittas",
+  "da": "Hvad der skal findes",
+  "en": "What to look for"
+ },
+ "Hva som lagres på maskinen": {
+  "sv": "Vad som sparas på datorn",
+  "da": "Hvad der gemmes på computeren",
+  "en": "What is stored on the computer"
+ },
+ "Hver gang du trykker «Ikke sensitivt», lagres en beskrivelse av feiltreffet: type, begrunnelse og formen på teksten («Aaaa Aaaaaaaa» for et navn). Selve teksten og resten av dokumentet lagres ikke. Eksporter filen og send den til den som har gitt deg programmet.": {
+  "sv": "Varje gång du klickar på ”Inte känsligt” sparas en beskrivning av den falska träffen: typ, motivering och textens form (”Aaaa Aaaaaaaa” för ett namn). Själva texten och resten av dokumentet sparas inte. Exportera filen och skicka den till den som gav dig programmet.",
+  "da": "Hver gang du klikker på ”Ikke følsomt”, gemmes en beskrivelse af den falske positiv: type, begrundelse og tekstens form (”Aaaa Aaaaaaaa” for et navn). Selve teksten og resten af dokumentet gemmes ikke. Eksportér filen, og send den til den, der gav dig programmet.",
+  "en": "Each time you click “Not sensitive”, a description of the false positive is stored: type, reason and the shape of the text (“Aaaa Aaaaaaaa” for a name). The text itself and the rest of the document are not stored. Export the file and send it to whoever gave you the program."
+ },
+ "Hvert mønster må være et objekt med name, regex og severity.": {
+  "sv": "Varje mönster måste vara ett objekt med name, regex och severity.",
+  "da": "Hvert mønster skal være et objekt med name, regex og severity.",
+  "en": "Each pattern must be an object with name, regex and severity."
+ },
+ "Hviteliste": {
+  "sv": "Vitlista",
+  "da": "Hvidliste",
+  "en": "Allowlist"
+ },
+ "Hvitelisten": {
+  "sv": "Vitlistan",
+  "da": "Hvidlisten",
+  "en": "The allowlist"
+ },
+ "Hvor": {
+  "sv": "Var",
+  "da": "Hvor",
+  "en": "Where"
+ },
+ "Høyreklikk ikonet ved klokken for å åpne eller avslutte programmet.": {
+  "sv": "Högerklicka på ikonen vid klockan för att öppna eller avsluta programmet.",
+  "da": "Højreklik på ikonet ved uret for at åbne eller afslutte programmet.",
+  "en": "Right-click the icon next to the clock to open or quit the program."
+ },
+ "Høyst {n} egendefinerte mønstre.": {
+  "sv": "Högst {n} egna mönster.",
+  "da": "Højst {n} egne mønstre.",
+  "en": "No more than {n} custom patterns."
+ },
+ "I hvitelisten": {
+  "sv": "I vitlistan",
+  "da": "På hvidlisten",
+  "en": "On the allowlist"
+ },
+ "I tillegg {n} navn uten selskapsform.": {
+  "sv": "Dessutom {n} namn utan bolagsform.",
+  "da": "Desuden {n} navne uden selskabsform.",
+  "en": "Plus {n} names without the company suffix."
+ },
+ "IBAN": {
+  "sv": "IBAN",
+  "da": "IBAN",
+  "en": "IBAN"
+ },
+ "ID-nummer": {
+  "sv": "ID-nummer",
+  "da": "ID-nummer",
+  "en": "ID number"
+ },
+ "IP-ADRESSE": {
+  "sv": "IP-ADRESS",
+  "da": "IP-ADRESSE",
+  "en": "IP ADDRESS"
+ },
+ "IP-adresse": {
+  "sv": "IP-adress",
+  "da": "IP-adresse",
+  "en": "IP address"
+ },
+ "Ignorer i mappeskanning": {
+  "sv": "Hoppa över vid mappskanning",
+  "da": "Spring over ved mappescanning",
+  "en": "Skip when scanning folders"
+ },
+ "Ignorert i innstillingene.": {
+  "sv": "Hoppas över enligt inställningarna.",
+  "da": "Springes over ifølge indstillingerne.",
+  "en": "Skipped because of your settings."
+ },
+ "Ikke del dokumentet. Sladd det, eller bruk bare godkjente, lokale verktøy.": {
+  "sv": "Dela inte dokumentet. Maskera det, eller använd bara godkända, lokala verktyg.",
+  "da": "Del ikke dokumentet. Maskér det, eller brug kun godkendte, lokale værktøjer.",
+  "en": "Do not share the document. Redact it, or use only approved local tools."
+ },
+ "Ikke importert: {error}": {
+  "sv": "Inte importerat: {error}",
+  "da": "Ikke importeret: {error}",
+  "en": "Not imported: {error}"
+ },
+ "Ikke komplett: {n} funn fantes fortsatt ({where}). Kopien er slettet.": {
+  "sv": "Inte komplett: {n} fynd fanns kvar ({where}). Kopian har raderats.",
+  "da": "Ikke komplet: {n} fund var der stadig ({where}). Kopien er slettet.",
+  "en": "Incomplete: {n} findings remained ({where}). The copy has been deleted."
+ },
+ "Ikke kontrollert": {
+  "sv": "Inte kontrollerat",
+  "da": "Ikke kontrolleret",
+  "en": "Not checked"
+ },
+ "Ikke kontrollert (ingen tekst funnet), så det er ikke laget noen kopi.": {
+  "sv": "Inte kontrollerat (ingen text hittades), så ingen kopia har skapats.",
+  "da": "Ikke kontrolleret (ingen tekst fundet), så der er ikke lavet en kopi.",
+  "en": "Not checked (no text found), so no copy was made."
+ },
+ "Ikke kontrollert, se over selv: {what}.": {
+  "sv": "Inte kontrollerat, se över själv: {what}.",
+  "da": "Ikke kontrolleret, gennemgå selv: {what}.",
+  "en": "Not checked, please review yourself: {what}."
+ },
+ "Ikke lagret: {error}": {
+  "sv": "Inte sparat: {error}",
+  "da": "Ikke gemt: {error}",
+  "en": "Not saved: {error}"
+ },
+ "Ikke nevnt i svaret: {items}": {
+  "sv": "Nämns inte i svaret: {items}",
+  "da": "Ikke nævnt i svaret: {items}",
+  "en": "Not mentioned in the answer: {items}"
+ },
+ "Ikke sensitivt": {
+  "sv": "Inte känsligt",
+  "da": "Ikke følsomt",
+  "en": "Not sensitive"
+ },
+ "Importer ...": {
+  "sv": "Importera ...",
+  "da": "Importér ...",
+  "en": "Import ..."
+ },
+ "Importert fra {name} (erstattet).": {
+  "sv": "Importerat från {name} (ersatt).",
+  "da": "Importeret fra {name} (erstattet).",
+  "en": "Imported from {name} (replaced)."
+ },
+ "Importert fra {name} (lagt til).": {
+  "sv": "Importerat från {name} (tillagt).",
+  "da": "Importeret fra {name} (tilføjet).",
+  "en": "Imported from {name} (added)."
+ },
+ "Ingen analyse ennå.": {
+  "sv": "Ingen analys ännu.",
+  "da": "Ingen analyse endnu.",
+  "en": "No analysis yet."
+ },
+ "Ingen fil å åpne.": {
+  "sv": "Ingen fil att öppna.",
+  "da": "Ingen fil at åbne.",
+  "en": "No file to open."
+ },
+ "Ingen filer som kan skannes.": {
+  "sv": "Inga filer som kan skannas.",
+  "da": "Ingen filer, der kan scannes.",
+  "en": "No files that can be scanned."
+ },
+ "Ingen funn": {
+  "sv": "Inga fynd",
+  "da": "Ingen fund",
+  "en": "No findings"
+ },
+ "Ingen funn. Les likevel gjennom dokumentet før deling; verktøyet finner ikke alt.": {
+  "sv": "Inga fynd. Läs ändå igenom dokumentet innan du delar det; verktyget hittar inte allt.",
+  "da": "Ingen fund. Læs alligevel dokumentet igennem, før du deler det; værktøjet finder ikke alt.",
+  "en": "No findings. Still, read through the document before sharing it; the tool does not find everything."
+ },
+ "Ingen koder i bruk.": {
+  "sv": "Inga koder används.",
+  "da": "Ingen koder i brug.",
+  "en": "No codes in use."
+ },
+ "Ingen nye dokumenter ennå.": {
+  "sv": "Inga nya dokument ännu.",
+  "da": "Ingen nye dokumenter endnu.",
+  "en": "No new documents yet."
+ },
+ "Ingen oppføringer å legge til.": {
+  "sv": "Inga poster att lägga till.",
+  "da": "Ingen poster at tilføje.",
+  "en": "No entries to add."
+ },
+ "Ingen sensitive funn": {
+  "sv": "Inga känsliga fynd",
+  "da": "Ingen følsomme fund",
+  "en": "No sensitive findings"
+ },
+ "Ingen skanning ennå.": {
+  "sv": "Ingen skanning ännu.",
+  "da": "Ingen scanning endnu.",
+  "en": "No scan yet."
+ },
+ "Ingen sladdet kopi: {reason}": {
+  "sv": "Ingen maskerad kopia: {reason}",
+  "da": "Ingen maskeret kopi: {reason}",
+  "en": "No redacted copy: {reason}"
+ },
+ "Ingen tekst funnet (skannet PDF?).": {
+  "sv": "Ingen text hittades (skannad PDF?).",
+  "da": "Ingen tekst fundet (scannet PDF?).",
+  "en": "No text found (scanned PDF?)."
+ },
+ "Ingen treff": {
+  "sv": "Inga träffar",
+  "da": "Ingen træf",
+  "en": "No matches"
+ },
+ "Ingenting er byttet ut.": {
+  "sv": "Inget har bytts ut.",
+  "da": "Intet er skiftet ud.",
+  "en": "Nothing was replaced."
+ },
+ "Innebygd fil, {where}": {
+  "sv": "Inbäddad fil, {where}",
+  "da": "Indlejret fil, {where}",
+  "en": "Embedded file, {where}"
+ },
+ "Innebygde filer som ikke kan leses, er fjernet. Bildet av dem står igjen i dokumentet.": {
+  "sv": "Inbäddade filer som inte kan läsas har tagits bort. Bilden av dem finns kvar i dokumentet.",
+  "da": "Indlejrede filer, der ikke kan læses, er fjernet. Billedet af dem står stadig i dokumentet.",
+  "en": "Embedded files that cannot be read have been removed. The picture of them remains in the document."
+ },
+ "Innholdet i dokumentene lagres ikke der. Midlertidige kopier slettes etter bruk, og rester etter et krasj slettes ved neste start. Resultatene og koblingen mellom koder og navn finnes bare i minnet og forsvinner når programmet avsluttes. Det du selv velger å lagre, blir liggende der du lagret det.": {
+  "sv": "Innehållet i dokumenten sparas inte där. Tillfälliga kopior raderas efter användning, och rester efter en krasch raderas vid nästa start. Resultaten och kopplingen mellan koder och namn finns bara i minnet och försvinner när programmet avslutas. Det du själv väljer att spara ligger kvar där du sparade det.",
+  "da": "Indholdet af dokumenterne gemmes ikke der. Midlertidige kopier slettes efter brug, og rester efter et nedbrud slettes ved næste start. Resultaterne og koblingen mellem koder og navne findes kun i hukommelsen og forsvinder, når programmet afsluttes. Det, du selv vælger at gemme, bliver liggende, hvor du gemte det.",
+  "en": "The contents of your documents are not stored there. Temporary copies are deleted after use, and anything left after a crash is deleted at the next start. The results and the link between codes and names exist only in memory and disappear when the program is closed. Anything you choose to save stays where you saved it."
+ },
+ "Innlimt tekst": {
+  "sv": "Inklistrad text",
+  "da": "Indsat tekst",
+  "en": "Pasted text"
+ },
+ "Innstillingene er lastet ned.": {
+  "sv": "Inställningarna har laddats ned.",
+  "da": "Indstillingerne er downloadet.",
+  "en": "The settings have been downloaded."
+ },
+ "Innstillingene må være et JSON-objekt.": {
+  "sv": "Inställningarna måste vara ett JSON-objekt.",
+  "da": "Indstillingerne skal være et JSON-objekt.",
+  "en": "The settings must be a JSON object."
+ },
+ "Innstillinger": {
+  "sv": "Inställningar",
+  "da": "Indstillinger",
+  "en": "Settings"
+ },
+ "Innstillingsfilen var skadet, så hviteliste, svarteliste, kundeliste og egne mønstre er tomme. Importer en eksport hvis du har en. Den skadede filen er lagret som {path}.": {
+  "sv": "Inställningsfilen var skadad, så vitlista, svartlista, kundlista och egna mönster är tomma. Importera en export om du har en. Den skadade filen har sparats som {path}.",
+  "da": "Indstillingsfilen var beskadiget, så hvidliste, sortliste, kundeliste og egne mønstre er tomme. Importér en eksport, hvis du har en. Den beskadigede fil er gemt som {path}.",
+  "en": "The settings file was damaged, so the allowlist, blocklist, client list and custom patterns are empty. Import an export if you have one. The damaged file has been saved as {path}."
+ },
+ "JWT": {
+  "sv": "JWT",
+  "da": "JWT",
+  "en": "JWT"
+ },
+ "KONTONUMMER": {
+  "sv": "KONTONUMMER",
+  "da": "KONTONUMMER",
+  "en": "ACCOUNT NUMBER"
+ },
+ "KORTNUMMER": {
+  "sv": "KORTNUMMER",
+  "da": "KORTNUMMER",
+  "en": "CARD NUMBER"
+ },
+ "KUNDE": {
+  "sv": "KUND",
+  "da": "KUNDE",
+  "en": "CLIENT"
+ },
+ "Kan ikke åpnes ennå. Den er trolig åpen i et annet program": {
+  "sv": "Kan inte öppnas ännu. Den är troligen öppen i ett annat program",
+  "da": "Kan ikke åbnes endnu. Den er sandsynligvis åben i et andet program",
+  "en": "Cannot be opened yet. It is probably open in another program"
+ },
+ "Kanten av et ord eller tall, så mønsteret ikke treffer midt i noe lengre.": {
+  "sv": "Kanten av ett ord eller tal, så att mönstret inte träffar mitt i något längre.",
+  "da": "Kanten af et ord eller tal, så mønsteret ikke rammer midt i noget længere.",
+  "en": "The edge of a word or number, so the pattern does not match in the middle of something longer."
+ },
+ "Kategori": {
+  "sv": "Kategori",
+  "da": "Kategori",
+  "en": "Category"
+ },
+ "Klar til å limes inn i AI-tjenesten": {
+  "sv": "Klar att klistras in i AI-tjänsten",
+  "da": "Klar til at blive indsat i AI-tjenesten",
+  "en": "Ready to paste into the AI service"
+ },
+ "Klikk for å se.": {
+  "sv": "Klicka för att se.",
+  "da": "Klik for at se.",
+  "en": "Click to view."
+ },
+ "Koblingen": {
+  "sv": "Kopplingen",
+  "da": "Koblingen",
+  "en": "The link"
+ },
+ "Koblingen mellom kode og verdi finnes bare i minnet. Den forsvinner når du lukker programmet, så hent svaret før det. Samme person får samme kode til du tømmer den.": {
+  "sv": "Kopplingen mellan kod och värde finns bara i minnet. Den försvinner när du stänger programmet, så hämta svaret före dess. Samma person får samma kod tills du tömmer den.",
+  "da": "Koblingen mellem kode og værdi findes kun i hukommelsen. Den forsvinder, når du lukker programmet, så hent svaret inden da. Samme person får samme kode, indtil du tømmer den.",
+  "en": "The link between code and value exists only in memory. It disappears when you close the program, so get your answer before then. The same person keeps the same code until you clear it."
+ },
+ "Kode": {
+  "sv": "Kod",
+  "da": "Kode",
+  "en": "Code"
+ },
+ "Kommentar": {
+  "sv": "Kommentar",
+  "da": "Kommentar",
+  "en": "Comment"
+ },
+ "Konfidensialitetsmarkør": {
+  "sv": "Sekretessmarkering",
+  "da": "Fortrolighedsmarkering",
+  "en": "Confidentiality marking"
+ },
+ "Konfidensialitetsmarkører": {
+  "sv": "Sekretessmarkeringar",
+  "da": "Fortrolighedsmarkeringer",
+  "en": "Confidentiality markings"
+ },
+ "Konfidensialitetsmarkører og firmanavn sladdes ikke.": {
+  "sv": "Sekretessmarkeringar och företagsnamn maskeras inte.",
+  "da": "Fortrolighedsmarkeringer og firmanavne maskeres ikke.",
+  "en": "Confidentiality markings and company names are not redacted."
+ },
+ "Konfidensialitetsmarkører sladdes ikke.": {
+  "sv": "Sekretessmarkeringar maskeras inte.",
+  "da": "Fortrolighedsmarkeringer maskeres ikke.",
+  "en": "Confidentiality markings are not redacted."
+ },
+ "Konto": {
+  "sv": "Konto",
+  "da": "Konto",
+  "en": "Account"
+ },
+ "Kontonummer (NO)": {
+  "sv": "Kontonummer (NO)",
+  "da": "Kontonummer (NO)",
+  "en": "Bank account number (NO)"
+ },
+ "Kopien kan ikke lagres over filen som ble sladdet.": {
+  "sv": "Kopian kan inte sparas över filen som maskerades.",
+  "da": "Kopien kan ikke gemmes oven i den fil, der blev maskeret.",
+  "en": "The copy cannot be saved over the file that was redacted."
+ },
+ "Kopien kan ikke skrives ennå. Vakten prøver igjen.": {
+  "sv": "Kopian kan inte skrivas ännu. Bevakningen försöker igen.",
+  "da": "Kopien kan ikke skrives endnu. Overvågningen prøver igen.",
+  "en": "The copy cannot be written yet. The folder watch will try again."
+ },
+ "Kopien som ligger der, er utdatert.": {
+  "sv": "Kopian som ligger där är inaktuell.",
+  "da": "Kopien, der ligger der, er forældet.",
+  "en": "The existing copy is out of date."
+ },
+ "Kopier": {
+  "sv": "Kopiera",
+  "da": "Kopiér",
+  "en": "Copy"
+ },
+ "Kopiert": {
+  "sv": "Kopierat",
+  "da": "Kopieret",
+  "en": "Copied"
+ },
+ "Kritisk sensitiv informasjon – ikke del": {
+  "sv": "Kritiskt känslig information – dela inte",
+  "da": "Kritisk følsomme oplysninger – del ikke",
+  "en": "Critically sensitive information – do not share"
+ },
+ "Kryptert i ZIP-filen.": {
+  "sv": "Krypterad i ZIP-filen.",
+  "da": "Krypteret i ZIP-filen.",
+  "en": "Encrypted in the ZIP file."
+ },
+ "Kryss av alle": {
+  "sv": "Kryssa för alla",
+  "da": "Markér alle",
+  "en": "Tick all"
+ },
+ "Kunde": {
+  "sv": "Kund",
+  "da": "Kunde",
+  "en": "Client"
+ },
+ "Kundeliste": {
+  "sv": "Kundlista",
+  "da": "Kundeliste",
+  "en": "Client list"
+ },
+ "Kundelisten": {
+  "sv": "Kundlistan",
+  "da": "Kundelisten",
+  "en": "The client list"
+ },
+ "Kundenummer": {
+  "sv": "Kundnummer",
+  "da": "Kundenummer",
+  "en": "Customer number"
+ },
+ "Kunne ikke lese filen ({error}).": {
+  "sv": "Kunde inte läsa filen ({error}).",
+  "da": "Kunne ikke læse filen ({error}).",
+  "en": "Could not read the file ({error})."
+ },
+ "Lag en sladdet kopi av hver fil automatisk": {
+  "sv": "Skapa en maskerad kopia av varje fil automatiskt",
+  "da": "Lav automatisk en maskeret kopi af hver fil",
+  "en": "Make a redacted copy of every file automatically"
+ },
+ "Lag og prøv et mønster": {
+  "sv": "Skapa och prova ett mönster",
+  "da": "Lav og prøv et mønster",
+  "en": "Create and try a pattern"
+ },
+ "Lager rapport ...": {
+  "sv": "Skapar rapport ...",
+  "da": "Laver rapport ...",
+  "en": "Creating report ..."
+ },
+ "Lagre": {
+  "sv": "Spara",
+  "da": "Gem",
+  "en": "Save"
+ },
+ "Lagre endringer": {
+  "sv": "Spara ändringar",
+  "da": "Gem ændringer",
+  "en": "Save changes"
+ },
+ "Lagres fortsatt": {
+  "sv": "Håller på att sparas",
+  "da": "Er ved at blive gemt",
+  "en": "Still being saved"
+ },
+ "Lagret {time}. Gjelder fra neste analyse.": {
+  "sv": "Sparat {time}. Gäller från nästa analys.",
+  "da": "Gemt {time}. Gælder fra næste analyse.",
+  "en": "Saved {time}. Applies from the next analysis."
+ },
+ "Lagret: {path}": {
+  "sv": "Sparat: {path}",
+  "da": "Gemt: {path}",
+  "en": "Saved: {path}"
+ },
+ "Lagret: {path}. {n} erstatninger, kontrollert uten rester.": {
+  "sv": "Sparat: {path}. {n} ersättningar, kontrollerat utan rester.",
+  "da": "Gemt: {path}. {n} erstatninger, kontrolleret uden rester.",
+  "en": "Saved: {path}. {n} replacements, checked, nothing left behind."
+ },
+ "Lagt til i {list} og lagret.": {
+  "sv": "Tillagt i {list} och sparat.",
+  "da": "Tilføjet til {list} og gemt.",
+  "en": "Added to {list} and saved."
+ },
+ "Lastet ned: {name}": {
+  "sv": "Nedladdat: {name}",
+  "da": "Downloadet: {name}",
+  "en": "Downloaded: {name}"
+ },
+ "Ledetekst": {
+  "sv": "Ledtext",
+  "da": "Ledetekst",
+  "en": "Label"
+ },
+ "Legg markert tekst i svartelisten": {
+  "sv": "Lägg markerad text i svartlistan",
+  "da": "Føj markeret tekst til sortlisten",
+  "en": "Add selected text to the blocklist"
+ },
+ "Legg til eller erstatt": {
+  "sv": "Lägg till eller ersätt",
+  "da": "Tilføj eller erstat",
+  "en": "Add or replace"
+ },
+ "Legg til i det jeg har": {
+  "sv": "Lägg till i det jag har",
+  "da": "Føj til det, jeg har",
+  "en": "Add to what I have"
+ },
+ "Legg til {n} i {list}": {
+  "sv": "Lägg till {n} i {list}",
+  "da": "Føj {n} til {list}",
+  "en": "Add {n} to {list}"
+ },
+ "Legg «{text}» i svartelisten": {
+  "sv": "Lägg ”{text}” i svartlistan",
+  "da": "Føj ”{text}” til sortlisten",
+  "en": "Add “{text}” to the blocklist"
+ },
+ "Legning": {
+  "sv": "Läggning",
+  "da": "Orientering",
+  "en": "Orientation"
+ },
+ "Lenke": {
+  "sv": "Länk",
+  "da": "Link",
+  "en": "Link"
+ },
+ "Lenkeadresse": {
+  "sv": "Länkadress",
+  "da": "Linkadresse",
+  "en": "Link address"
+ },
+ "Les gjennom før du deler. Koder skjuler navn, men sammenhengen kan fortsatt røpe hvem det gjelder, og det programmet ikke finner, blir ikke byttet ut.": {
+  "sv": "Läs igenom innan du delar. Koder döljer namn, men sammanhanget kan ändå avslöja vem det gäller, och det som programmet inte hittar byts inte ut.",
+  "da": "Læs igennem, før du deler. Koder skjuler navne, men sammenhængen kan stadig afsløre, hvem det drejer sig om, og det, programmet ikke finder, bliver ikke skiftet ud.",
+  "en": "Read through before sharing. Codes hide names, but the context can still reveal who it is about, and anything the program does not find is not replaced."
+ },
+ "Leser ...": {
+  "sv": "Läser ...",
+  "da": "Læser ...",
+  "en": "Reading ..."
+ },
+ "Leser mappen ...": {
+  "sv": "Läser mappen ...",
+  "da": "Læser mappen ...",
+  "en": "Reading the folder ..."
+ },
+ "Leser {name} ...": {
+  "sv": "Läser {name} ...",
+  "da": "Læser {name} ...",
+  "en": "Reading {name} ..."
+ },
+ "Ligger bare i skyen (OneDrive). Skannes når den er lastet ned": {
+  "sv": "Finns bara i molnet (OneDrive). Skannas när den har laddats ned",
+  "da": "Ligger kun i skyen (OneDrive). Scannes, når den er hentet ned",
+  "en": "Only in the cloud (OneDrive). Will be scanned once it has been downloaded"
+ },
+ "Lim inn noen linjer som skal gi treff, og gjerne noen som ikke skal det": {
+  "sv": "Klistra in några rader som ska ge träff, och gärna några som inte ska det",
+  "da": "Indsæt nogle linjer, der skal give træf, og gerne nogle, der ikke skal",
+  "en": "Paste a few lines that should match, and ideally some that should not"
+ },
+ "Lim inn svaret fra AI-tjenesten først.": {
+  "sv": "Klistra in svaret från AI-tjänsten först.",
+  "da": "Indsæt svaret fra AI-tjenesten først.",
+  "en": "Paste the answer from the AI service first."
+ },
+ "Lim inn svaret fra AI-tjenesten. De ekte verdiene settes inn igjen her på maskinen.": {
+  "sv": "Klistra in svaret från AI-tjänsten. De riktiga värdena sätts in igen här på datorn.",
+  "da": "Indsæt svaret fra AI-tjenesten. De rigtige værdier sættes ind igen her på computeren.",
+  "en": "Paste the answer from the AI service. The real values are put back here on your computer."
+ },
+ "Lim inn svaret her ...": {
+  "sv": "Klistra in svaret här ...",
+  "da": "Indsæt svaret her ...",
+  "en": "Paste the answer here ..."
+ },
+ "Lim inn tekst først.": {
+  "sv": "Klistra in text först.",
+  "da": "Indsæt tekst først.",
+  "en": "Paste some text first."
+ },
+ "Lim inn tekst her ...": {
+  "sv": "Klistra in text här ...",
+  "da": "Indsæt tekst her ...",
+  "en": "Paste text here ..."
+ },
+ "Lim inn teksten du vil bruke med AI ...": {
+  "sv": "Klistra in texten du vill använda med AI ...",
+  "da": "Indsæt den tekst, du vil bruge med AI ...",
+  "en": "Paste the text you want to use with AI ..."
+ },
+ "Linje {n}": {
+  "sv": "Rad {n}",
+  "da": "Linje {n}",
+  "en": "Line {n}"
+ },
+ "Linje {n}: skriv «Navn | regulært uttrykk | alvorlighet».": {
+  "sv": "Rad {n}: skriv ”Namn | reguljärt uttryck | allvarlighetsgrad”.",
+  "da": "Linje {n}: skriv ”Navn | regulært udtryk | alvorlighed”.",
+  "en": "Line {n}: write “Name | regular expression | severity”."
+ },
+ "Linje {n}: {error}": {
+  "sv": "Rad {n}: {error}",
+  "da": "Linje {n}: {error}",
+  "en": "Line {n}: {error}"
+ },
+ "Linjer": {
+  "sv": "Rader",
+  "da": "Linjer",
+  "en": "Lines"
+ },
+ "Linjer med sladdet tekst er gjort om til bilder i PDF-en. Resten av teksten er fortsatt søkbar.": {
+  "sv": "Rader med maskerad text har gjorts om till bilder i PDF-filen. Resten av texten är fortfarande sökbar.",
+  "da": "Linjer med maskeret tekst er lavet om til billeder i PDF-filen. Resten af teksten kan stadig søges i.",
+  "en": "Lines with redacted text have been converted to images in the PDF. The rest of the text is still searchable."
+ },
+ "Listen tømmes når programmet avsluttes.": {
+  "sv": "Listan töms när programmet avslutas.",
+  "da": "Listen tømmes, når programmet afsluttes.",
+  "en": "The list is cleared when the program is closed."
+ },
+ "Lukker du programmet, stopper vakten til neste gang det åpnes.": {
+  "sv": "Om du stänger programmet stoppas bevakningen tills det öppnas igen.",
+  "da": "Lukker du programmet, stopper overvågningen, til det åbnes igen.",
+  "en": "If you close the program, the folder watch stops until it is opened again."
+ },
+ "Lukker du vinduet, fortsetter programmet ved klokken.": {
+  "sv": "Om du stänger fönstret fortsätter programmet vid klockan.",
+  "da": "Lukker du vinduet, kører programmet videre ved uret.",
+  "en": "If you close the window, the program keeps running next to the clock."
+ },
+ "Lysbilde {n}, annen tekst": {
+  "sv": "Bild {n}, annan text",
+  "da": "Dias {n}, anden tekst",
+  "en": "Slide {n}, other text"
+ },
+ "Lysbilde {n}, tabell": {
+  "sv": "Bild {n}, tabell",
+  "da": "Dias {n}, tabel",
+  "en": "Slide {n}, table"
+ },
+ "Lysbilde {n}, talenotat, linje {line}": {
+  "sv": "Bild {n}, talaranteckning, rad {line}",
+  "da": "Dias {n}, talernote, linje {line}",
+  "en": "Slide {n}, speaker note, line {line}"
+ },
+ "Lysbilde {n}, {shape}, avsnitt {p}": {
+  "sv": "Bild {n}, {shape}, stycke {p}",
+  "da": "Dias {n}, {shape}, afsnit {p}",
+  "en": "Slide {n}, {shape}, paragraph {p}"
+ },
+ "Lysbildemal": {
+  "sv": "Bildbakgrund (mall)",
+  "da": "Diasmaster",
+  "en": "Slide master"
+ },
+ "Lysbildeoppsett": {
+  "sv": "Bildlayout",
+  "da": "Diaslayout",
+  "en": "Slide layout"
+ },
+ "Lønn": {
+  "sv": "Lön",
+  "da": "Løn",
+  "en": "Salary"
+ },
+ "Mangler et funn? Marker teksten i dokumentet under, og legg den i svartelisten.": {
+  "sv": "Saknas ett fynd? Markera texten i dokumentet nedan och lägg den i svartlistan.",
+  "da": "Mangler der et fund? Markér teksten i dokumentet nedenfor, og føj den til sortlisten.",
+  "en": "Is a finding missing? Select the text in the document below and add it to the blocklist."
+ },
+ "Mangler tekst.": {
+  "sv": "Text saknas.",
+  "da": "Mangler tekst.",
+  "en": "No text given."
+ },
+ "Mappe": {
+  "sv": "Mapp",
+  "da": "Mappe",
+  "en": "Folder"
+ },
+ "Mappe for sladdede kopier": {
+  "sv": "Mapp för maskerade kopior",
+  "da": "Mappe til maskerede kopier",
+  "en": "Folder for redacted copies"
+ },
+ "Mappe som overvåkes": {
+  "sv": "Mapp som bevakas",
+  "da": "Mappe, der overvåges",
+  "en": "Folder to watch"
+ },
+ "Mappen har mer enn {n} dokumenter. Velg en mindre mappe.": {
+  "sv": "Mappen har fler än {n} dokument. Välj en mindre mapp.",
+  "da": "Mappen har mere end {n} dokumenter. Vælg en mindre mappe.",
+  "en": "The folder has more than {n} documents. Choose a smaller folder."
+ },
+ "Mappen har mer enn {n} støttede filer. Velg en mindre mappe.": {
+  "sv": "Mappen har fler än {n} filer som stöds. Välj en mindre mapp.",
+  "da": "Mappen har mere end {n} understøttede filer. Vælg en mindre mappe.",
+  "en": "The folder has more than {n} supported files. Choose a smaller folder."
+ },
+ "Mappevakt": {
+  "sv": "Mappbevakning",
+  "da": "Mappeovervågning",
+  "en": "Folder watch"
+ },
+ "Mappevakten er av.": {
+  "sv": "Mappbevakningen är av.",
+  "da": "Mappeovervågningen er slået fra.",
+  "en": "The folder watch is off."
+ },
+ "Mappevakten er fortsatt på": {
+  "sv": "Mappbevakningen är fortfarande på",
+  "da": "Mappeovervågningen er stadig slået til",
+  "en": "The folder watch is still on"
+ },
+ "Mappevakten er på": {
+  "sv": "Mappbevakningen är på",
+  "da": "Mappeovervågningen er slået til",
+  "en": "The folder watch is on"
+ },
+ "Mappevakten er på. Dokumenter som allerede ligger i mappen, skannes ikke før de endres.": {
+  "sv": "Mappbevakningen är på. Dokument som redan ligger i mappen skannas inte förrän de ändras.",
+  "da": "Mappeovervågningen er slået til. Dokumenter, der allerede ligger i mappen, scannes ikke, før de ændres.",
+  "en": "The folder watch is on. Documents already in the folder are not scanned until they change."
+ },
+ "Mappevakten er slått av.": {
+  "sv": "Mappbevakningen har stängts av.",
+  "da": "Mappeovervågningen er blevet slået fra.",
+  "en": "The folder watch has been turned off."
+ },
+ "Mappevelgeren kunne ikke åpnes. Skriv inn stien i stedet.": {
+  "sv": "Mappväljaren kunde inte öppnas. Skriv in sökvägen i stället.",
+  "da": "Mappevælgeren kunne ikke åbnes. Skriv stien i stedet.",
+  "en": "The folder picker could not be opened. Type the path instead."
+ },
+ "Margin eller rabatt": {
+  "sv": "Marginal eller rabatt",
+  "da": "Margin eller rabat",
+  "en": "Margin or discount"
+ },
+ "Marker mellom 2 og 100 tegn.": {
+  "sv": "Markera mellan 2 och 100 tecken.",
+  "da": "Markér mellem 2 og 100 tegn.",
+  "en": "Select between 2 and 100 characters."
+ },
+ "Mulig": {
+  "sv": "Möjligt",
+  "da": "Muligt",
+  "en": "Possible"
+ },
+ "Mønster": {
+  "sv": "Mönster",
+  "da": "Mønster",
+  "en": "Pattern"
+ },
+ "Mønsteret er for tungt og ble stoppet. Gjør det enklere, for eksempel med færre + og *.": {
+  "sv": "Mönstret är för tungt och stoppades. Gör det enklare, till exempel med färre + och *.",
+  "da": "Mønsteret er for tungt og blev stoppet. Gør det enklere, for eksempel med færre + og *.",
+  "en": "The pattern is too demanding and was stopped. Make it simpler, for example with fewer + and *."
+ },
+ "Mønsteret «{name}» er for tregt og er ikke lagret. Unngå gjentakelse inne i gjentakelse, som (a+)+.": {
+  "sv": "Mönstret ”{name}” är för långsamt och har inte sparats. Undvik upprepning inuti upprepning, som (a+)+.",
+  "da": "Mønsteret ”{name}” er for langsomt og er ikke gemt. Undgå gentagelse inde i gentagelse, som (a+)+.",
+  "en": "The pattern “{name}” is too slow and has not been saved. Avoid repetition inside repetition, such as (a+)+."
+ },
+ "Mønsteret «{name}» er ugyldig: {error}": {
+  "sv": "Mönstret ”{name}” är ogiltigt: {error}",
+  "da": "Mønsteret ”{name}” er ugyldigt: {error}",
+  "en": "The pattern “{name}” is invalid: {error}"
+ },
+ "Mønsteret «{name}» må ha et regulært uttrykk på 1 til {max} tegn.": {
+  "sv": "Mönstret ”{name}” måste ha ett reguljärt uttryck på 1 till {max} tecken.",
+  "da": "Mønsteret ”{name}” skal have et regulært udtryk på 1 til {max} tegn.",
+  "en": "The pattern “{name}” must have a regular expression of 1 to {max} characters."
+ },
+ "Mønsteret «{name}» passer på tom tekst og ville gitt treff overalt.": {
+  "sv": "Mönstret ”{name}” matchar tom text och skulle ge träff överallt.",
+  "da": "Mønsteret ”{name}” passer på tom tekst og ville give træf overalt.",
+  "en": "The pattern “{name}” matches empty text and would match everywhere."
+ },
+ "Mønsteret «{name}» {why}. Resten av dokumentet er ikke sjekket med det.": {
+  "sv": "Mönstret ”{name}” {why}. Resten av dokumentet har inte kontrollerats med det.",
+  "da": "Mønsteret ”{name}” {why}. Resten af dokumentet er ikke tjekket med det.",
+  "en": "The pattern “{name}” {why}. The rest of the document has not been checked with it."
+ },
+ "Mønsteret «{name}»: alvorlighet må være gul, rød eller svart.": {
+  "sv": "Mönstret ”{name}”: allvarlighetsgraden måste vara gul, röd eller svart.",
+  "da": "Mønsteret ”{name}”: alvorligheden skal være gul, rød eller sort.",
+  "en": "The pattern “{name}”: severity must be yellow, red or black."
+ },
+ "Mønsteret «{name}»: ignore_case må være true eller false.": {
+  "sv": "Mönstret ”{name}”: ignore_case måste vara true eller false.",
+  "da": "Mønsteret ”{name}”: ignore_case skal være true eller false.",
+  "en": "The pattern “{name}”: ignore_case must be true or false."
+ },
+ "NAVN": {
+  "sv": "NAMN",
+  "da": "NAVN",
+  "en": "NAME"
+ },
+ "NETTADRESSE": {
+  "sv": "WEBBADRESS",
+  "da": "WEBADRESSE",
+  "en": "WEB ADDRESS"
+ },
+ "Navn": {
+  "sv": "Namn",
+  "da": "Navn",
+  "en": "Name"
+ },
+ "Navn og andre funn byttes ut med koder som «Person 1». Lim resultatet inn i AI-tjenesten.": {
+  "sv": "Namn och andra fynd byts ut mot koder som ”Person 1”. Klistra in resultatet i AI-tjänsten.",
+  "da": "Navne og andre fund skiftes ud med koder som ”Person 1”. Indsæt resultatet i AI-tjenesten.",
+  "en": "Names and other findings are replaced with codes such as “Person 1”. Paste the result into the AI service."
+ },
+ "Navn på kunder eller andre virksomheter som skal regnes som funn. Listen forlater aldri maskinen, men er med når du eksporterer innstillingene.": {
+  "sv": "Namn på kunder eller andra verksamheter som ska räknas som fynd. Listan lämnar aldrig datorn, men följer med när du exporterar inställningarna.",
+  "da": "Navne på kunder eller andre virksomheder, der skal regnes som fund. Listen forlader aldrig computeren, men er med, når du eksporterer indstillingerne.",
+  "en": "Names of clients or other organisations to report as findings. The list never leaves the computer, but it is included when you export the settings."
+ },
+ "Navn slås opp i lister over navn fra Norge, Sverige, Danmark og engelskspråklige land, og ordene rundt vurderes.": {
+  "sv": "Namn slås upp i listor över namn från Norge, Sverige, Danmark och engelskspråkiga länder, och orden runt omkring vägs in.",
+  "da": "Navne slås op i lister over navne fra Norge, Sverige, Danmark og engelsktalende lande, og ordene omkring vurderes.",
+  "en": "Names are looked up in lists of names from Norway, Sweden, Denmark and English-speaking countries, and the surrounding words are weighed in."
+ },
+ "Navn | mønster | alvorlighet": {
+  "sv": "Namn | mönster | allvarlighetsgrad",
+  "da": "Navn | mønster | alvorlighed",
+  "en": "Name | pattern | severity"
+ },
+ "Navn, ID-numre, kontonumre, e-post, telefon og hemmeligheter finnes alltid.": {
+  "sv": "Namn, ID-nummer, kontonummer, e-post, telefon och hemligheter söks alltid.",
+  "da": "Navne, ID-numre, kontonumre, e-mail, telefon og hemmeligheder findes altid.",
+  "en": "Names, ID numbers, account numbers, email, phone and secrets are always included."
+ },
+ "Nettadresse": {
+  "sv": "Webbadress",
+  "da": "Webadresse",
+  "en": "Web address"
+ },
+ "Nettadresser og IP-adresser": {
+  "sv": "Webbadresser och IP-adresser",
+  "da": "Webadresser og IP-adresser",
+  "en": "Web addresses and IP addresses"
+ },
+ "Nivå": {
+  "sv": "Nivå",
+  "da": "Niveau",
+  "en": "Level"
+ },
+ "Noe av dette finner programmet allerede selv, som {items}.": {
+  "sv": "Programmet hittar redan en del av detta på egen hand, som {items}.",
+  "da": "Noget af dette finder programmet allerede selv, som {items}.",
+  "en": "The program already finds some of these by itself, such as {items}."
+ },
+ "Noe gikk galt ({error}). Se vinduet der programmet kjører.": {
+  "sv": "Något gick fel ({error}). Se fönstret där programmet körs.",
+  "da": "Noget gik galt ({error}). Se vinduet, hvor programmet kører.",
+  "en": "Something went wrong ({error}). See the window where the program is running."
+ },
+ "Noe gikk galt i mappevakten ({error}). Den prøver igjen.": {
+  "sv": "Något gick fel i mappbevakningen ({error}). Den försöker igen.",
+  "da": "Noget gik galt i mappeovervågningen ({error}). Den prøver igen.",
+  "en": "Something went wrong in the folder watch ({error}). It will try again."
+ },
+ "Notatmal": {
+  "sv": "Anteckningsbakgrund (mall)",
+  "da": "Notemaster",
+  "en": "Notes master"
+ },
+ "Nummer skrevet uten landkode: 0 først, så 10 siffer. Numre med +44 finner programmet selv.": {
+  "sv": "Nummer skrivet utan landskod: 0 först, sedan 10 siffror. Nummer med +44 hittar programmet på egen hand.",
+  "da": "Nummer skrevet uden landekode: 0 først, så 10 cifre. Numre med +44 finder programmet selv.",
+  "en": "A number written without a country code: 0 first, then 10 digits. The program finds numbers with +44 by itself."
+ },
+ "Nye dokumenter bør sjekkes": {
+  "sv": "Nya dokument bör kontrolleras",
+  "da": "Nye dokumenter bør tjekkes",
+  "en": "New documents should be checked"
+ },
+ "Når originalen endres, erstattes kopien. Filer som ikke kan kontrolleres eller sladdes, får ingen kopi og meldes i listen under. Les gjennom kopien før du deler den.": {
+  "sv": "När originalet ändras ersätts kopian. Filer som inte kan kontrolleras eller maskeras får ingen kopia och anges i listan nedan. Läs igenom kopian innan du delar den.",
+  "da": "Når originalen ændres, erstattes kopien. Filer, der ikke kan kontrolleres eller maskeres, får ingen kopi og vises i listen nedenfor. Læs kopien igennem, før du deler den.",
+  "en": "When the original changes, the copy is replaced. Files that cannot be checked or redacted get no copy and are reported in the list below. Read through the copy before you share it."
+ },
+ "Nøstet ZIP-fil skannes ikke.": {
+  "sv": "En ZIP-fil inuti en ZIP-fil skannas inte.",
+  "da": "En ZIP-fil inde i en ZIP-fil scannes ikke.",
+  "en": "A ZIP file inside a ZIP file is not scanned."
+ },
+ "ORG.NR.": {
+  "sv": "ORG.NR",
+  "da": "ORG.NR.",
+  "en": "COMPANY REG. NO."
+ },
+ "Om programmet": {
+  "sv": "Om programmet",
+  "da": "Om programmet",
+  "en": "About"
+ },
+ "OpenAI-nøkkel": {
+  "sv": "OpenAI-nyckel",
+  "da": "OpenAI-nøgle",
+  "en": "OpenAI key"
+ },
+ "Oppføringer som legges til": {
+  "sv": "Poster som läggs till",
+  "da": "Poster, der tilføjes",
+  "en": "Entries to add"
+ },
+ "Opplastingen ble avbrutt.": {
+  "sv": "Uppladdningen avbröts.",
+  "da": "Uploaden blev afbrudt.",
+  "en": "The upload was interrupted."
+ },
+ "Ord og uttrykk som alltid skal regnes som sensitive, f.eks. interne prosjektnavn. Hele ord; store og små bokstaver spiller ingen rolle.": {
+  "sv": "Ord och uttryck som alltid ska räknas som känsliga, t.ex. interna projektnamn. Hela ord; stora och små bokstäver spelar ingen roll.",
+  "da": "Ord og udtryk, der altid skal regnes som følsomme, f.eks. interne projektnavne. Hele ord; store og små bogstaver er uden betydning.",
+  "en": "Words and phrases that should always count as sensitive, such as internal project names. Whole words; upper and lower case make no difference."
+ },
+ "Ord som «kundenr» og «customer no», så 4 til 8 siffer. Bytt ut ordet for ansattnummer, avtalenummer og så videre.": {
+  "sv": "Ord som ”kundenr” och ”customer no”, sedan 4 till 8 siffror. Byt ut ordet för anställningsnummer, avtalsnummer och så vidare.",
+  "da": "Ord som ”kundenr” og ”customer no”, så 4 til 8 cifre. Skift ordet ud for medarbejdernummer, aftalenummer og så videre.",
+  "en": "Words like “kundenr” and “customer no”, then 4 to 8 digits. Change the word for employee numbers, contract numbers and so on."
+ },
+ "Org.nr. (NO)": {
+  "sv": "Org.nr (NO)",
+  "da": "Org.nr. (NO)",
+  "en": "Company reg. no. (NO)"
+ },
+ "Org.nr. (SE)": {
+  "sv": "Org.nr (SE)",
+  "da": "Org.nr. (SE)",
+  "en": "Company reg. no. (SE)"
+ },
+ "Orgnummer": {
+  "sv": "Organisationsnummer",
+  "da": "Orgnummer",
+  "en": "Company number"
+ },
+ "Originalen endres ikke.": {
+  "sv": "Originalet ändras inte.",
+  "da": "Originalen ændres ikke.",
+  "en": "The original is not changed."
+ },
+ "PDF-en har ikke tekstlag (skannet?). Den er ikke kontrollert.": {
+  "sv": "PDF-filen har inget textlager (skannad?). Den har inte kontrollerats.",
+  "da": "PDF-filen har ikke noget tekstlag (scannet?). Den er ikke kontrolleret.",
+  "en": "The PDF has no text layer (scanned?). It has not been checked."
+ },
+ "PDF-filen": {
+  "sv": "PDF-filen",
+  "da": "PDF-filen",
+  "en": "The PDF file"
+ },
+ "PERSONNUMMER": {
+  "sv": "PERSONNUMMER",
+  "da": "SVENSK PERSONNUMMER",
+  "en": "SWEDISH ID NUMBER"
+ },
+ "POLITISK OPPFATNING": {
+  "sv": "POLITISK ÅSIKT",
+  "da": "POLITISK OVERBEVISNING",
+  "en": "POLITICAL OPINION"
+ },
+ "Passord eller nøkkel i klartekst": {
+  "sv": "Lösenord eller nyckel i klartext",
+  "da": "Adgangskode eller nøgle i klartekst",
+  "en": "Password or key in plain text"
+ },
+ "Person": {
+  "sv": "Person",
+  "da": "Person",
+  "en": "Person"
+ },
+ "Personnummer (SE)": {
+  "sv": "Personnummer (SE)",
+  "da": "Personnummer (SE)",
+  "en": "National ID number (SE)"
+ },
+ "Pivotdata": {
+  "sv": "Pivotdata",
+  "da": "Pivotdata",
+  "en": "Pivot data"
+ },
+ "Politikk": {
+  "sv": "Politik",
+  "da": "Politik",
+  "en": "Politics"
+ },
+ "Politisk oppfatning": {
+  "sv": "Politisk åsikt",
+  "da": "Politisk overbevisning",
+  "en": "Political opinion"
+ },
+ "Postadresser (gate, postnummer, postboks)": {
+  "sv": "Postadresser (gata, postnummer, box)",
+  "da": "Postadresser (gade, postnummer, postboks)",
+  "en": "Postal addresses (street, postcode, PO box)"
+ },
+ "Priser, beløp og lønn": {
+  "sv": "Priser, belopp och löner",
+  "da": "Priser, beløb og løn",
+  "en": "Prices, amounts and salaries"
+ },
+ "Privat nøkkel (PEM)": {
+  "sv": "Privat nyckel (PEM)",
+  "da": "Privat nøgle (PEM)",
+  "en": "Private key (PEM)"
+ },
+ "Programmet fant ikke noe sensitivt i teksten.": {
+  "sv": "Programmet hittade inget känsligt i texten.",
+  "da": "Programmet fandt ikke noget følsomt i teksten.",
+  "en": "The program found nothing sensitive in the text."
+ },
+ "Programmet har ikke tilgang til mappen eller filen.": {
+  "sv": "Programmet har inte åtkomst till mappen eller filen.",
+  "da": "Programmet har ikke adgang til mappen eller filen.",
+  "en": "The program does not have access to the folder or file."
+ },
+ "Programmet har ingen koder å sette tilbake. Koblingen er tømt, eller programmet er startet på nytt. Gjør klar den opprinnelige teksten på nytt.": {
+  "sv": "Programmet har inga koder att sätta tillbaka. Kopplingen har tömts, eller så har programmet startats om. Förbered den ursprungliga texten på nytt.",
+  "da": "Programmet har ingen koder at sætte tilbage. Koblingen er tømt, eller programmet er startet igen. Gør den oprindelige tekst klar på ny.",
+  "en": "The program has no codes to restore. The link has been cleared, or the program has been restarted. Prepare the original text again."
+ },
+ "Programmet kjører allerede, men svarer ikke. Avslutt det i Oppgavebehandling og prøv igjen.": {
+  "sv": "Programmet körs redan men svarar inte. Avsluta det i Aktivitetshanteraren och försök igen.",
+  "da": "Programmet kører allerede, men svarer ikke. Afslut det i Jobliste, og prøv igen.",
+  "en": "The program is already running but is not responding. End it in Task Manager and try again."
+ },
+ "Programmet sender ingenting ut": {
+  "sv": "Programmet skickar ingenting vidare",
+  "da": "Programmet sender intet ud",
+  "en": "The program sends nothing out"
+ },
+ "Prosjektkode": {
+  "sv": "Projektkod",
+  "da": "Projektkode",
+  "en": "Project code"
+ },
+ "Prosjektsum eller budsjett": {
+  "sv": "Projektsumma eller budget",
+  "da": "Projektsum eller budget",
+  "en": "Project total or budget"
+ },
+ "Prøv": {
+  "sv": "Prova",
+  "da": "Prøv",
+  "en": "Try"
+ },
+ "Prøv mønstrene": {
+  "sv": "Prova mönstren",
+  "da": "Prøv mønstrene",
+  "en": "Try the patterns"
+ },
+ "Prøv mønstrene på en tekst": {
+  "sv": "Prova mönstren på en text",
+  "da": "Prøv mønstrene på en tekst",
+  "en": "Try the patterns on some text"
+ },
+ "Prøveteksten kan være høyst {n} tegn.": {
+  "sv": "Provtexten får vara högst {n} tecken.",
+  "da": "Prøveteksten må højst være på {n} tegn.",
+  "en": "The sample text can be at most {n} characters."
+ },
+ "RELIGION": {
+  "sv": "RELIGION",
+  "da": "RELIGION",
+  "en": "RELIGION"
+ },
+ "Rapport": {
+  "sv": "Rapport",
+  "da": "Rapport",
+  "en": "Report"
+ },
+ "Rapport lagret: {path}": {
+  "sv": "Rapporten har sparats: {path}",
+  "da": "Rapport gemt: {path}",
+  "en": "Report saved: {path}"
+ },
+ "Rapport lastet ned: {name}": {
+  "sv": "Rapporten har laddats ned: {name}",
+  "da": "Rapport downloadet: {name}",
+  "en": "Report downloaded: {name}"
+ },
+ "Rapporten gjelder bare filene som ble skannet.": {
+  "sv": "Rapporten gäller bara de filer som har skannats.",
+  "da": "Rapporten gælder kun de filer, der blev scannet.",
+  "en": "The report only covers the files that were scanned."
+ },
+ "Religion": {
+  "sv": "Religion",
+  "da": "Religion",
+  "en": "Religion"
+ },
+ "Religion/livssyn": {
+  "sv": "Religion/livsåskådning",
+  "da": "Religion/livssyn",
+  "en": "Religion/belief"
+ },
+ "Resultat": {
+  "sv": "Resultat",
+  "da": "Resultat",
+  "en": "Result"
+ },
+ "Risiko": {
+  "sv": "Risk",
+  "da": "Risiko",
+  "en": "Risk"
+ },
+ "SATS": {
+  "sv": "PRISSATS",
+  "da": "SATS",
+  "en": "RATE"
+ },
+ "SEKSUELL ORIENTERING": {
+  "sv": "SEXUELL LÄGGNING",
+  "da": "SEKSUEL ORIENTERING",
+  "en": "SEXUAL ORIENTATION"
+ },
+ "SLADDET": {
+  "sv": "MASKERAT",
+  "da": "MASKERET",
+  "en": "REDACTED"
+ },
+ "STORE BOKSTAVER med vanlige ord": {
+  "sv": "VERSALER med vanliga ord",
+  "da": "STORE BOGSTAVER med almindelige ord",
+  "en": "CAPITALS with ordinary words"
+ },
+ "STORE BOKSTAVER uten fornavn": {
+  "sv": "VERSALER utan förnamn",
+  "da": "STORE BOGSTAVER uden fornavn",
+  "en": "CAPITALS without a first name"
+ },
+ "Samlet": {
+  "sv": "Totalt",
+  "da": "Samlet",
+  "en": "Overall"
+ },
+ "Sats": {
+  "sv": "Prissats",
+  "da": "Sats",
+  "en": "Rate"
+ },
+ "Seksuell orientering": {
+  "sv": "Sexuell läggning",
+  "da": "Seksuel orientering",
+  "en": "Sexual orientation"
+ },
+ "Sensitive funn – ikke del uten sladding": {
+  "sv": "Känsliga fynd – dela inte utan maskering",
+  "da": "Følsomme fund – del ikke uden maskering",
+  "en": "Sensitive findings – do not share without redacting"
+ },
+ "Sett inn": {
+  "sv": "Infoga",
+  "da": "Indsæt",
+  "en": "Insert"
+ },
+ "Sett inn ekte verdier": {
+  "sv": "Sätt in de riktiga värdena",
+  "da": "Indsæt rigtige værdier",
+  "en": "Restore real values"
+ },
+ "Side {n}, merknad": {
+  "sv": "Sida {n}, anteckning",
+  "da": "Side {n}, anmærkning",
+  "en": "Page {n}, annotation"
+ },
+ "Side {n}, utenfor synlig område": {
+  "sv": "Sida {n}, utanför synligt område",
+  "da": "Side {n}, uden for det synlige område",
+  "en": "Page {n}, outside the visible area"
+ },
+ "Side {pages} er gjort om til bilde fordi teksten lå over et bilde eller i et sammensatt element.": {
+  "sv": "Sida {pages} har gjorts om till bild eftersom texten låg över en bild eller i ett sammansatt element.",
+  "da": "Side {pages} er lavet om til et billede, fordi teksten lå oven på et billede eller i et sammensat element.",
+  "en": "Page {pages} has been converted to an image because the text was on top of an image or inside a composite element."
+ },
+ "Side {page}, linje {n}": {
+  "sv": "Sida {page}, rad {n}",
+  "da": "Side {page}, linje {n}",
+  "en": "Page {page}, line {n}"
+ },
+ "Siden hører til en tidligere oppstart av testsiden. Bruk vinduet som åpnet seg sist.": {
+  "sv": "Sidan hör till en tidigare start av testsidan. Använd fönstret som öppnades senast.",
+  "da": "Siden hører til en tidligere start af testsiden. Brug det vindue, der åbnede sidst.",
+  "en": "This page belongs to an earlier run of the test page. Use the most recently opened window."
+ },
+ "Siden må åpnes fra programmet. Er programmet startet på nytt, bruk adressen det viser ved oppstart.": {
+  "sv": "Sidan måste öppnas från programmet. Har programmet startats om, använd adressen det visar vid start.",
+  "da": "Siden skal åbnes fra programmet. Er programmet startet igen, så brug den adresse, det viser ved start.",
+  "en": "The page must be opened from the program. If the program has been restarted, use the address it shows at startup."
+ },
+ "Sikker": {
+  "sv": "Säkert",
+  "da": "Sikkert",
+  "en": "Certain"
+ },
+ "Siste dokumenter": {
+  "sv": "Senaste dokumenten",
+  "da": "Seneste dokumenter",
+  "en": "Recent documents"
+ },
+ "Sjekk dette:": {
+  "sv": "Kontrollera detta:",
+  "da": "Tjek dette:",
+  "en": "Check this:"
+ },
+ "Sjekk et dokument": {
+  "sv": "Kontrollera ett dokument",
+  "da": "Tjek et dokument",
+  "en": "Check a document"
+ },
+ "Sjekk selv:": {
+  "sv": "Kontrollera själv:",
+  "da": "Tjek selv:",
+  "en": "Check yourself:"
+ },
+ "Skann en mappe": {
+  "sv": "Skanna en mapp",
+  "da": "Scan en mappe",
+  "en": "Scan a folder"
+ },
+ "Skann en mappe først.": {
+  "sv": "Skanna en mapp först.",
+  "da": "Scan en mappe først.",
+  "en": "Scan a folder first."
+ },
+ "Skann mappe": {
+  "sv": "Skanna mapp",
+  "da": "Scan mappe",
+  "en": "Scan folder"
+ },
+ "Skann med {app}": {
+  "sv": "Skanna med {app}",
+  "da": "Scan med {app}",
+  "en": "Scan with {app}"
+ },
+ "Skann også filene som ligger der fra før": {
+  "sv": "Skanna även filerna som redan ligger där",
+  "da": "Scan også de filer, der allerede ligger der",
+  "en": "Also scan the files that are already there"
+ },
+ "Skanner ...": {
+  "sv": "Skannar ...",
+  "da": "Scanner ...",
+  "en": "Scanning ..."
+ },
+ "Skanner nye og endrede dokumenter i mappen automatisk så lenge programmet kjører, og sier fra når noe bør sjekkes. Originalene flyttes eller endres aldri.": {
+  "sv": "Skannar nya och ändrade dokument i mappen automatiskt så länge programmet körs och säger till när något bör kontrolleras. Originalen flyttas eller ändras aldrig.",
+  "da": "Scanner automatisk nye og ændrede dokumenter i mappen, så længe programmet kører, og giver besked, når noget bør tjekkes. Originalerne flyttes eller ændres aldrig.",
+  "en": "Automatically scans new and changed documents in the folder while the program is running, and tells you when something should be checked. The originals are never moved or changed."
+ },
+ "Skanner {name} ...": {
+  "sv": "Skannar {name} ...",
+  "da": "Scanner {name} ...",
+  "en": "Scanning {name} ..."
+ },
+ "Skanner {n} av {total}": {
+  "sv": "Skannar {n} av {total}",
+  "da": "Scanner {n} af {total}",
+  "en": "Scanning {n} of {total}"
+ },
+ "Skannerapport": {
+  "sv": "Skanningsrapport",
+  "da": "Scanningsrapport",
+  "en": "Scan report"
+ },
+ "Skanningen ble avbrutt.": {
+  "sv": "Skanningen avbröts.",
+  "da": "Scanningen blev afbrudt.",
+  "en": "The scan was cancelled."
+ },
+ "Skanningen ble avbrutt. Resultatet gjelder bare filene som ble skannet.": {
+  "sv": "Skanningen avbröts. Resultatet gäller bara de filer som hann skannas.",
+  "da": "Scanningen blev afbrudt. Resultatet gælder kun de filer, der blev scannet.",
+  "en": "The scan was cancelled. The result only covers the files that were scanned."
+ },
+ "Skjemafelt": {
+  "sv": "Formulärfält",
+  "da": "Formularfelt",
+  "en": "Form field"
+ },
+ "Skjul": {
+  "sv": "Dölj",
+  "da": "Skjul",
+  "en": "Hide"
+ },
+ "Skjult innhold er med i skanningen: {what}.": {
+  "sv": "Dolt innehåll ingår i skanningen: {what}.",
+  "da": "Skjult indhold er med i scanningen: {what}.",
+  "en": "Hidden content is included in the scan: {what}."
+ },
+ "Skriv hele stien til mappen for sladdede kopier.": {
+  "sv": "Skriv hela sökvägen till mappen för maskerade kopior.",
+  "da": "Skriv hele stien til mappen til maskerede kopier.",
+  "en": "Type the full path to the folder for redacted copies."
+ },
+ "Skriv inn eller sett inn et mønster først.": {
+  "sv": "Skriv in eller infoga ett mönster först.",
+  "da": "Skriv eller indsæt et mønster først.",
+  "en": "Type or insert a pattern first."
+ },
+ "Skriv inn en tekst å prøve på.": {
+  "sv": "Skriv in en text att prova på.",
+  "da": "Skriv en tekst at prøve på.",
+  "en": "Type some text to try it on."
+ },
+ "Skriv inn mappen der de sladdede kopiene skal lagres.": {
+  "sv": "Skriv in mappen där de maskerade kopiorna ska sparas.",
+  "da": "Skriv den mappe, hvor de maskerede kopier skal gemmes.",
+  "en": "Type the folder where the redacted copies should be saved."
+ },
+ "Skriv inn mappen der kopiene skal lagres.": {
+  "sv": "Skriv in mappen där kopiorna ska sparas.",
+  "da": "Skriv den mappe, hvor kopierne skal gemmes.",
+  "en": "Type the folder where the copies should be saved."
+ },
+ "Skriv inn stien til mappen.": {
+  "sv": "Skriv in sökvägen till mappen.",
+  "da": "Skriv stien til mappen.",
+  "en": "Type the path to the folder."
+ },
+ "Sladd alle": {
+  "sv": "Maskera alla",
+  "da": "Maskér alle",
+  "en": "Redact all"
+ },
+ "Sladd dokumentet før det deles med en AI-tjeneste.": {
+  "sv": "Maskera dokumentet innan det delas med en AI-tjänst.",
+  "da": "Maskér dokumentet, før det deles med en AI-tjeneste.",
+  "en": "Redact the document before sharing it with an AI service."
+ },
+ "Sladd firmanavn": {
+  "sv": "Maskera företagsnamn",
+  "da": "Maskér firmanavne",
+  "en": "Redact company names"
+ },
+ "Sladd firmanavn (de vises alltid som funn, men sladdes ikke som standard)": {
+  "sv": "Maskera företagsnamn (de visas alltid som fynd men maskeras inte som standard)",
+  "da": "Maskér firmanavne (de vises altid som fund, men maskeres ikke som standard)",
+  "en": "Redact company names (they are always shown as findings, but are not redacted by default)"
+ },
+ "Sladd mulige funn": {
+  "sv": "Maskera möjliga fynd",
+  "da": "Maskér mulige fund",
+  "en": "Redact possible findings"
+ },
+ "Sladd og lagre kopi": {
+  "sv": "Maskera och spara kopia",
+  "da": "Maskér og gem kopi",
+  "en": "Redact and save copy"
+ },
+ "Sladd og last ned kopi": {
+  "sv": "Maskera och ladda ned kopia",
+  "da": "Maskér og download kopi",
+  "en": "Redact and download copy"
+ },
+ "Sladd også «mulige» funn": {
+  "sv": "Maskera även ”möjliga” fynd",
+  "da": "Maskér også ”mulige” fund",
+  "en": "Also redact “possible” findings"
+ },
+ "Sladd også «mulige» funn som standard": {
+  "sv": "Maskera även ”möjliga” fynd som standard",
+  "da": "Maskér også ”mulige” fund som standard",
+  "en": "Also redact “possible” findings by default"
+ },
+ "Sladdede kopier fra {app}.": {
+  "sv": "Maskerade kopior från {app}.",
+  "da": "Maskerede kopier fra {app}.",
+  "en": "Redacted copies from {app}."
+ },
+ "Sladdede kopier må ligge i en egen mappe: en undermappe, eller et helt annet sted.": {
+  "sv": "Maskerade kopior måste ligga i en egen mapp: en undermapp eller en helt annan plats.",
+  "da": "Maskerede kopier skal ligge i en egen mappe: en undermappe eller et helt andet sted.",
+  "en": "Redacted copies must be in a folder of their own: a subfolder, or somewhere else entirely."
+ },
+ "Sladder ...": {
+  "sv": "Maskerar ...",
+  "da": "Maskerer ...",
+  "en": "Redacting ..."
+ },
+ "Sladder {n} av {total}": {
+  "sv": "Maskerar {n} av {total}",
+  "da": "Maskerer {n} af {total}",
+  "en": "Redacting {n} of {total}"
+ },
+ "Sladdet kopi: {path}": {
+  "sv": "Maskerad kopia: {path}",
+  "da": "Maskeret kopi: {path}",
+  "en": "Redacted copy: {path}"
+ },
+ "Sladding feilet ({error}).": {
+  "sv": "Maskeringen misslyckades ({error}).",
+  "da": "Maskeringen mislykkedes ({error}).",
+  "en": "Redaction failed ({error})."
+ },
+ "Sladding støttes ikke for {suffix}": {
+  "sv": "Maskering stöds inte för {suffix}",
+  "da": "Maskering understøttes ikke for {suffix}",
+  "en": "Redaction is not supported for {suffix}"
+ },
+ "Sladdingen er ikke komplett, så kopien er ikke lagret. Disse funnene står fortsatt i kopien: {where}. Legg dem i hvitelisten hvis de ikke er sensitive, eller meld fra om feilen.": {
+  "sv": "Maskeringen är inte komplett, så kopian har inte sparats. De här fynden finns kvar i kopian: {where}. Lägg dem i vitlistan om de inte är känsliga, eller rapportera felet.",
+  "da": "Maskeringen er ikke komplet, så kopien er ikke gemt. Disse fund står stadig i kopien: {where}. Føj dem til hvidlisten, hvis de ikke er følsomme, eller rapportér fejlen.",
+  "en": "The redaction is incomplete, so the copy has not been saved. These findings are still in the copy: {where}. Add them to the allowlist if they are not sensitive, or report the error."
+ },
+ "Sladdingen feilet.": {
+  "sv": "Maskeringen misslyckades.",
+  "da": "Maskeringen mislykkedes.",
+  "en": "Redaction failed."
+ },
+ "Slette alle registrerte feiltreff? Hvitelisten beholdes.": {
+  "sv": "Radera alla registrerade falska träffar? Vitlistan behålls.",
+  "da": "Slet alle registrerede falske positiver? Hvidlisten beholdes.",
+  "en": "Delete all recorded false positives? The allowlist is kept."
+ },
+ "Slettet tekst (sporet endring)": {
+  "sv": "Borttagen text (spårad ändring)",
+  "da": "Slettet tekst (sporet ændring)",
+  "en": "Deleted text (tracked change)"
+ },
+ "Slettet tekst med sporing er fjernet fra kopien.": {
+  "sv": "Borttagen text med spårade ändringar har rensats från kopian.",
+  "da": "Slettet tekst med sporing er fjernet fra kopien.",
+  "en": "Tracked deletions have been removed from the copy."
+ },
+ "Slik finner det sensitiv informasjon": {
+  "sv": "Så hittar det känslig information",
+  "da": "Sådan finder det følsomme oplysninger",
+  "en": "How it finds sensitive information"
+ },
+ "Slik leser du et mønster": {
+  "sv": "Så läser du ett mönster",
+  "da": "Sådan læser du et mønster",
+  "en": "How to read a pattern"
+ },
+ "Slipp en fil her, eller": {
+  "sv": "Släpp en fil här, eller",
+  "da": "Slip en fil her, eller",
+  "en": "Drop a file here, or"
+ },
+ "Sluttnote": {
+  "sv": "Slutnot",
+  "da": "Slutnote",
+  "en": "Endnote"
+ },
+ "Slå av": {
+  "sv": "Stäng av",
+  "da": "Slå fra",
+  "en": "Turn off"
+ },
+ "Slå på": {
+  "sv": "Slå på",
+  "da": "Slå til",
+  "en": "Turn on"
+ },
+ "Slå på mappevakten først.": {
+  "sv": "Slå på mappbevakningen först.",
+  "da": "Slå mappeovervågningen til først.",
+  "en": "Turn on the folder watch first."
+ },
+ "SmartArt": {
+  "sv": "SmartArt",
+  "da": "SmartArt",
+  "en": "SmartArt"
+ },
+ "Snarvei følges ikke.": {
+  "sv": "Genvägar följs inte.",
+  "da": "Genveje følges ikke.",
+  "en": "Shortcuts are not followed."
+ },
+ "Snarvei til mappe følges ikke.": {
+  "sv": "Genvägar till mappar följs inte.",
+  "da": "Genveje til mapper følges ikke.",
+  "en": "Folder shortcuts are not followed."
+ },
+ "Språk": {
+  "sv": "Språk",
+  "da": "Sprog",
+  "en": "Language"
+ },
+ "Start med Windows": {
+  "sv": "Starta med Windows",
+  "da": "Start med Windows",
+  "en": "Start with Windows"
+ },
+ "Start med Windows er bare tilgjengelig i det installerte programmet.": {
+  "sv": "Att starta med Windows är bara tillgängligt i det installerade programmet.",
+  "da": "Start med Windows er kun tilgængeligt i det installerede program.",
+  "en": "Starting with Windows is only available in the installed program."
+ },
+ "Start programmet med Windows, skjult ved klokken": {
+  "sv": "Starta programmet med Windows, dolt vid klockan",
+  "da": "Start programmet med Windows, skjult ved uret",
+  "en": "Start the program with Windows, hidden next to the clock"
+ },
+ "Sti til mappen som skal overvåkes": {
+  "sv": "Sökväg till mappen som ska bevakas",
+  "da": "Sti til den mappe, der skal overvåges",
+  "en": "Path to the folder to watch"
+ },
+ "Sti til mappen, f.eks. C:\\Users\\navn\\Dokumenter\\Prosjekt": {
+  "sv": "Sökväg till mappen, t.ex. C:\\Users\\namn\\Dokument\\Projekt",
+  "da": "Sti til mappen, f.eks. C:\\Users\\navn\\Dokumenter\\Projekt",
+  "en": "Path to the folder, e.g. C:\\Users\\name\\Documents\\Project"
+ },
+ "Stien er ikke en mappe.": {
+  "sv": "Sökvägen är inte en mapp.",
+  "da": "Stien er ikke en mappe.",
+  "en": "The path is not a folder."
+ },
+ "Står for": {
+  "sv": "Står för",
+  "da": "Står for",
+  "en": "Stands for"
+ },
+ "Står på svartelisten i innstillingene.": {
+  "sv": "Finns på svartlistan i inställningarna.",
+  "da": "Står på sortlisten i indstillingerne.",
+  "en": "On the blocklist in the settings."
+ },
+ "Større enn {mb} MB.": {
+  "sv": "Större än {mb} MB.",
+  "da": "Større end {mb} MB.",
+  "en": "Larger than {mb} MB."
+ },
+ "Størrelsen stemmer ikke for {file}.": {
+  "sv": "Storleken stämmer inte för {file}.",
+  "da": "Størrelsen passer ikke for {file}.",
+  "en": "The size does not match for {file}."
+ },
+ "Svaret fra AI-tjenesten": {
+  "sv": "Svaret från AI-tjänsten",
+  "da": "Svaret fra AI-tjenesten",
+  "en": "The answer from the AI service"
+ },
+ "Svaret med ekte verdier": {
+  "sv": "Svaret med riktiga värden",
+  "da": "Svaret med rigtige værdier",
+  "en": "The answer with real values"
+ },
+ "Svarteliste": {
+  "sv": "Svartlista",
+  "da": "Sortliste",
+  "en": "Blocklist"
+ },
+ "Svartelisten": {
+  "sv": "Svartlistan",
+  "da": "Sortlisten",
+  "en": "The blocklist"
+ },
+ "Særlige personopplysninger (etnisitet, religion, politikk, fagforening, legning)": {
+  "sv": "Känsliga personuppgifter (etnicitet, religion, politik, fackförening, läggning)",
+  "da": "Følsomme personoplysninger (etnicitet, religion, politik, fagforening, orientering)",
+  "en": "Special category data (ethnicity, religion, politics, trade union, orientation)"
+ },
+ "TELEFON": {
+  "sv": "TELEFON",
+  "da": "TELEFON",
+  "en": "PHONE"
+ },
+ "Ta med funnverdier (ellers maskert)": {
+  "sv": "Ta med fyndens värden (annars delvis dolda)",
+  "da": "Medtag fundenes værdier (ellers delvist skjult)",
+  "en": "Include the values found (otherwise partly hidden)"
+ },
+ "Ta med undermapper": {
+  "sv": "Ta med undermappar",
+  "da": "Medtag undermapper",
+  "en": "Include subfolders"
+ },
+ "Tabell": {
+  "sv": "Tabell",
+  "da": "Tabel",
+  "en": "Table"
+ },
+ "Tabell {n}": {
+  "sv": "Tabell {n}",
+  "da": "Tabel {n}",
+  "en": "Table {n}"
+ },
+ "Talenotat, lysbilde": {
+  "sv": "Talaranteckning, bild",
+  "da": "Talernote, dias",
+  "en": "Speaker note, slide"
+ },
+ "Tegnet foran kan mangle. Et mellomrom og": {
+  "sv": "Tecknet framför kan saknas. Ett mellanslag och",
+  "da": "Tegnet foran kan mangle. Et mellemrum og",
+  "en": "The character before it may be missing. A space and"
+ },
+ "Tegning": {
+  "sv": "Ritning",
+  "da": "Tegning",
+  "en": "Drawing"
+ },
+ "Teknisk: {error} i {where}": {
+  "sv": "Tekniskt: {error} i {where}",
+  "da": "Teknisk: {error} i {where}",
+  "en": "Technical: {error} in {where}"
+ },
+ "Tekst med koder som «Person 1» er ikke anonym. Sammenhengen kan fortsatt røpe hvem det gjelder.": {
+  "sv": "Text med koder som ”Person 1” är inte anonym. Sammanhanget kan ändå avslöja vem det gäller.",
+  "da": "Tekst med koder som ”Person 1” er ikke anonym. Sammenhængen kan stadig afsløre, hvem det drejer sig om.",
+  "en": "Text with codes such as “Person 1” is not anonymous. The context can still reveal who it is about."
+ },
+ "Tekst som aldri skal regnes som funn, f.eks. firmanavn som ligner personnavn.": {
+  "sv": "Text som aldrig ska räknas som fynd, t.ex. företagsnamn som liknar personnamn.",
+  "da": "Tekst, der aldrig skal regnes som fund, f.eks. firmanavne, der ligner personnavne.",
+  "en": "Text that should never count as a finding, such as company names that look like personal names."
+ },
+ "Tekstboks": {
+  "sv": "Textruta",
+  "da": "Tekstboks",
+  "en": "Text box"
+ },
+ "Teksten er hentet fra {name}.": {
+  "sv": "Texten är hämtad från {name}.",
+  "da": "Teksten er hentet fra {name}.",
+  "en": "The text was read from {name}."
+ },
+ "Teksten forlater ikke denne maskinen.": {
+  "sv": "Texten lämnar inte den här datorn.",
+  "da": "Teksten forlader ikke denne computer.",
+  "en": "The text does not leave this computer."
+ },
+ "Teksten inneholdt allerede {items}. De regnes som de samme kodene som før. Gjelder de noe annet, tøm koblingen og prøv igjen.": {
+  "sv": "Texten innehöll redan {items}. De räknas som samma koder som tidigare. Gäller de något annat, töm kopplingen och försök igen.",
+  "da": "Teksten indeholdt allerede {items}. De regnes som de samme koder som før. Gælder de noget andet, så tøm koblingen, og prøv igen.",
+  "en": "The text already contained {items}. They are treated as the same codes as before. If they mean something else, clear the link and try again."
+ },
+ "Teksten lagres ikke. Mønstrene lagres først når du trykker Lagre.": {
+  "sv": "Texten sparas inte. Mönstren sparas först när du klickar på Spara.",
+  "da": "Teksten gemmes ikke. Mønstrene gemmes først, når du klikker på Gem.",
+  "en": "The text is not saved. The patterns are only saved when you click Save."
+ },
+ "Teksten med koder": {
+  "sv": "Texten med koder",
+  "da": "Teksten med koder",
+  "en": "The text with codes"
+ },
+ "Teksten som skal gjøres klar": {
+  "sv": "Texten som ska förberedas",
+  "da": "Teksten, der skal gøres klar",
+  "en": "The text to prepare"
+ },
+ "Telefon": {
+  "sv": "Telefon",
+  "da": "Telefon",
+  "en": "Phone"
+ },
+ "Term": {
+  "sv": "Term",
+  "da": "Term",
+  "en": "Term"
+ },
+ "Tid": {
+  "sv": "Tid",
+  "da": "Tid",
+  "en": "Time"
+ },
+ "Til AI og tilbake": {
+  "sv": "Till AI och tillbaka",
+  "da": "Til AI og tilbage",
+  "en": "To AI and back"
+ },
+ "Time- eller dagspris": {
+  "sv": "Tim- eller dagspris",
+  "da": "Time- eller dagspris",
+  "en": "Hourly or daily rate"
+ },
+ "To bokstaver, seks siffer og en bokstav fra A til D.": {
+  "sv": "Två bokstäver, sex siffror och en bokstav från A till D.",
+  "da": "To bogstaver, seks cifre og et bogstav fra A til D.",
+  "en": "Two letters, six digits and a letter from A to D."
+ },
+ "To mønstre har samme navn.": {
+  "sv": "Två mönster har samma namn.",
+  "da": "To mønstre har samme navn.",
+  "en": "Two patterns have the same name."
+ },
+ "To siffer, fødselsdato, én bokstav og tre siffer (Sozialversicherungsnummer).": {
+  "sv": "Två siffror, födelsedatum, en bokstav och tre siffror (Sozialversicherungsnummer).",
+  "da": "To cifre, fødselsdato, ét bogstav og tre cifre (Sozialversicherungsnummer).",
+  "en": "Two digits, date of birth, one letter and three digits (Sozialversicherungsnummer)."
+ },
+ "Tom fil": {
+  "sv": "Tom fil",
+  "da": "Tom fil",
+  "en": "Empty file"
+ },
+ "Topp- eller bunntekst i ark": {
+  "sv": "Sidhuvud eller sidfot i blad",
+  "da": "Sidehoved eller sidefod i ark",
+  "en": "Header or footer in sheet"
+ },
+ "Topptekst": {
+  "sv": "Sidhuvud",
+  "da": "Sidehoved",
+  "en": "Header"
+ },
+ "Topptekst, seksjon {n}": {
+  "sv": "Sidhuvud, avsnitt {n}",
+  "da": "Sidehoved, sektion {n}",
+  "en": "Header, section {n}"
+ },
+ "Tre, to og fire siffer med bindestrek mellom.": {
+  "sv": "Tre, två och fyra siffror med bindestreck emellan.",
+  "da": "Tre, to og fire cifre med bindestreg imellem.",
+  "en": "Three, two and four digits separated by hyphens."
+ },
+ "Treff": {
+  "sv": "Träff",
+  "da": "Træf",
+  "en": "Match"
+ },
+ "Treffer for eksempel: {items}.": {
+  "sv": "Träffar till exempel: {items}.",
+  "da": "Rammer for eksempel: {items}.",
+  "en": "Matches, for example: {items}."
+ },
+ "Type": {
+  "sv": "Typ",
+  "da": "Type",
+  "en": "Type"
+ },
+ "Tysk skattenummer (Steuer-ID)": {
+  "sv": "Tyskt skattenummer (Steuer-ID)",
+  "da": "Tysk skattenummer (Steuer-ID)",
+  "en": "German tax ID (Steuer-ID)"
+ },
+ "Tysk trygdenummer": {
+  "sv": "Tyskt socialförsäkringsnummer",
+  "da": "Tysk socialsikringsnummer",
+  "en": "German social insurance number"
+ },
+ "Tøm": {
+  "sv": "Töm",
+  "da": "Tøm",
+  "en": "Clear"
+ },
+ "Tøm og start på nytt": {
+  "sv": "Töm och börja om",
+  "da": "Tøm, og start forfra",
+  "en": "Clear and start over"
+ },
+ "Tømme koblingen? Svar du ikke har satt tilbake ennå, kan da ikke settes tilbake.": {
+  "sv": "Tömma kopplingen? Svar som du inte har satt tillbaka ännu kan då inte sättas tillbaka.",
+  "da": "Tøm koblingen? Svar, du ikke har sat tilbage endnu, kan så ikke sættes tilbage.",
+  "en": "Clear the link? Answers you have not restored yet can then no longer be restored."
+ },
+ "Tømt.": {
+  "sv": "Tömt.",
+  "da": "Tømt.",
+  "en": "Cleared."
+ },
+ "Ukjent adresse.": {
+  "sv": "Okänd adress.",
+  "da": "Ukendt adresse.",
+  "en": "Unknown address."
+ },
+ "Ukjent fil.": {
+  "sv": "Okänd fil.",
+  "da": "Ukendt fil.",
+  "en": "Unknown file."
+ },
+ "Ukjent liste.": {
+  "sv": "Okänd lista.",
+  "da": "Ukendt liste.",
+  "en": "Unknown list."
+ },
+ "Ukjent rapportformat {format}. Bruk .html, .csv eller .json.": {
+  "sv": "Okänt rapportformat {format}. Använd .html, .csv eller .json.",
+  "da": "Ukendt rapportformat {format}. Brug .html, .csv eller .json.",
+  "en": "Unknown report format {format}. Use .html, .csv or .json."
+ },
+ "Ukjent språk.": {
+  "sv": "Okänt språk.",
+  "da": "Ukendt sprog.",
+  "en": "Unknown language."
+ },
+ "Ukjente koder:": {
+  "sv": "Okända koder:",
+  "da": "Ukendte koder:",
+  "en": "Unknown codes:"
+ },
+ "Undermappen «{name}» hvis feltet er tomt": {
+  "sv": "Undermappen ”{name}” om fältet är tomt",
+  "da": "Undermappen ”{name}”, hvis feltet er tomt",
+  "en": "The subfolder “{name}” if this is left empty"
+ },
+ "Usikker sti i ZIP-filen: {path}": {
+  "sv": "Osäker sökväg i ZIP-filen: {path}",
+  "da": "Usikker sti i ZIP-filen: {path}",
+  "en": "Unsafe path in the ZIP file: {path}"
+ },
+ "Utdelingsark": {
+  "sv": "Åhörarkopior",
+  "da": "Uddelingskopier",
+  "en": "Handout"
+ },
+ "Utfilen kan ikke være den samme som originalen.": {
+  "sv": "Utdatafilen kan inte vara samma som originalet.",
+  "da": "Outputfilen kan ikke være den samme som originalen.",
+  "en": "The output file cannot be the same as the original."
+ },
+ "Uvanlig høy komprimering; hoppet over for sikkerhets skyld.": {
+  "sv": "Ovanligt hög komprimering; hoppades över för säkerhets skull.",
+  "da": "Usædvanligt høj komprimering; sprunget over for en sikkerheds skyld.",
+  "en": "Unusually high compression; skipped to be on the safe side."
+ },
+ "Uventet svar (HTTP {status}).": {
+  "sv": "Oväntat svar (HTTP {status}).",
+  "da": "Uventet svar (HTTP {status}).",
+  "en": "Unexpected response (HTTP {status})."
+ },
+ "VIRKSOMHET": {
+  "sv": "VERKSAMHET",
+  "da": "VIRKSOMHED",
+  "en": "ORGANISATION"
+ },
+ "Vakten er ikke klar ennå. Prøv igjen om noen sekunder.": {
+  "sv": "Bevakningen är inte klar ännu. Försök igen om några sekunder.",
+  "da": "Overvågningen er ikke klar endnu. Prøv igen om nogle sekunder.",
+  "en": "The folder watch is not ready yet. Try again in a few seconds."
+ },
+ "Valgliste": {
+  "sv": "Vallista",
+  "da": "Valgliste",
+  "en": "Drop-down list"
+ },
+ "Vanlige tegn står for seg selv. Store og små bokstaver regnes som like.": {
+  "sv": "Vanliga tecken står för sig själva. Stora och små bokstäver räknas som lika.",
+  "da": "Almindelige tegn står for sig selv. Store og små bogstaver regnes som ens.",
+  "en": "Ordinary characters stand for themselves. Upper and lower case count as the same."
+ },
+ "Varsle ved": {
+  "sv": "Meddela vid",
+  "da": "Giv besked ved",
+  "en": "Notify at"
+ },
+ "Vedlegg er fjernet fordi de ikke er kontrollert: {files}": {
+  "sv": "Bilagor har tagits bort eftersom de inte har kontrollerats: {files}",
+  "da": "Vedhæftede filer er fjernet, fordi de ikke er kontrolleret: {files}",
+  "en": "Attachments have been removed because they have not been checked: {files}"
+ },
+ "Vedlegg er ikke kontrollert: {files}": {
+  "sv": "Bilagor har inte kontrollerats: {files}",
+  "da": "Vedhæftede filer er ikke kontrolleret: {files}",
+  "en": "Attachments have not been checked: {files}"
+ },
+ "Vedlegg i PDF-en er fjernet fordi de ikke er kontrollert.": {
+  "sv": "Bilagor i PDF-filen har tagits bort eftersom de inte har kontrollerats.",
+  "da": "Vedhæftede filer i PDF-filen er fjernet, fordi de ikke er kontrolleret.",
+  "en": "Attachments in the PDF have been removed because they have not been checked."
+ },
+ "Velg annen mappe ...": {
+  "sv": "Välj en annan mapp ...",
+  "da": "Vælg en anden mappe ...",
+  "en": "Choose another folder ..."
+ },
+ "Velg eller skriv inn en mappe.": {
+  "sv": "Välj eller skriv in en mapp.",
+  "da": "Vælg eller skriv en mappe.",
+  "en": "Choose or type a folder."
+ },
+ "Velg en Excel-fil (.xlsx), CSV-fil, Word-fil (.docx) eller tekstfil (.txt).": {
+  "sv": "Välj en Excel-fil (.xlsx), CSV-fil, Word-fil (.docx) eller textfil (.txt).",
+  "da": "Vælg en Excel-fil (.xlsx), CSV-fil, Word-fil (.docx) eller tekstfil (.txt).",
+  "en": "Choose an Excel file (.xlsx), CSV file, Word file (.docx) or text file (.txt)."
+ },
+ "Velg mappe": {
+  "sv": "Välj mapp",
+  "da": "Vælg mappe",
+  "en": "Choose folder"
+ },
+ "Velg mappe ...": {
+  "sv": "Välj mapp ...",
+  "da": "Vælg mappe ...",
+  "en": "Choose folder ..."
+ },
+ "Velg mappe i dialogen (den kan ligge bak vinduet) ...": {
+  "sv": "Välj mapp i dialogrutan (den kan ligga bakom fönstret) ...",
+  "da": "Vælg mappe i dialogboksen (den kan ligge bag vinduet) ...",
+  "en": "Choose a folder in the dialog (it may be behind the window) ..."
+ },
+ "Velg mappen som skal overvåkes.": {
+  "sv": "Välj mappen som ska bevakas.",
+  "da": "Vælg den mappe, der skal overvåges.",
+  "en": "Choose the folder to watch."
+ },
+ "Velg språk": {
+  "sv": "Välj språk",
+  "da": "Vælg sprog",
+  "en": "Choose language"
+ },
+ "Verdi": {
+  "sv": "Värde",
+  "da": "Værdi",
+  "en": "Value"
+ },
+ "Verktøyet finner ikke alt. Les gjennom dokumentene før deling.": {
+  "sv": "Verktyget hittar inte allt. Läs igenom dokumenten innan du delar dem.",
+  "da": "Værktøjet finder ikke alt. Læs dokumenterne igennem, før du deler dem.",
+  "en": "The tool does not find everything. Read through the documents before sharing them."
+ },
+ "Versjon": {
+  "sv": "Version",
+  "da": "Version",
+  "en": "Version"
+ },
+ "Vinduet vises med Microsoft Edge WebView2, som følger med Windows. Microsoft kan samle inn teknisk informasjon fra den komponenten, for eksempel diagnostikk og krasjrapporter. En krasjrapport kan inneholde biter av det som var i minnet. Dette styres av Microsoft og Windows-innstillingene, ikke av programmet.": {
+  "sv": "Fönstret visas med Microsoft Edge WebView2, som följer med Windows. Microsoft kan samla in teknisk information från den komponenten, till exempel diagnostik och kraschrapporter. En kraschrapport kan innehålla delar av det som fanns i minnet. Detta styrs av Microsoft och Windows-inställningarna, inte av programmet.",
+  "da": "Vinduet vises med Microsoft Edge WebView2, som følger med Windows. Microsoft kan indsamle tekniske oplysninger fra den komponent, for eksempel diagnosticering og nedbrudsrapporter. En nedbrudsrapport kan indeholde dele af det, der var i hukommelsen. Dette styres af Microsoft og Windows-indstillingerne, ikke af programmet.",
+  "en": "The window is displayed with Microsoft Edge WebView2, which comes with Windows. Microsoft may collect technical information from that component, such as diagnostics and crash reports. A crash report can contain fragments of what was in memory. This is controlled by Microsoft and the Windows settings, not by the program."
+ },
+ "Virksomhet": {
+  "sv": "Verksamhet",
+  "da": "Virksomhed",
+  "en": "Organisation"
+ },
+ "Vis": {
+  "sv": "Visa",
+  "da": "Vis",
+  "en": "Show"
+ },
+ "Vis funn": {
+  "sv": "Visa fynd",
+  "da": "Vis fund",
+  "en": "Show findings"
+ },
+ "Vis hva kodene står for": {
+  "sv": "Visa vad koderna står för",
+  "da": "Vis, hvad koderne står for",
+  "en": "Show what the codes stand for"
+ },
+ "Vis hvilke": {
+  "sv": "Visa vilka",
+  "da": "Vis hvilke",
+  "en": "Show which"
+ },
+ "Vurder å sladde navn og kontaktinformasjon før deling.": {
+  "sv": "Överväg att maskera namn och kontaktuppgifter innan du delar.",
+  "da": "Overvej at maskere navne og kontaktoplysninger, før du deler.",
+  "en": "Consider redacting names and contact details before sharing."
+ },
+ "ZIP-filen er større enn {gb} GB utpakket.": {
+  "sv": "ZIP-filen är större än {gb} GB uppackad.",
+  "da": "ZIP-filen er større end {gb} GB udpakket.",
+  "en": "The ZIP file is larger than {gb} GB when unpacked."
+ },
+ "ZIP-filen har {n} filer. Grensen er {max}.": {
+  "sv": "ZIP-filen har {n} filer. Gränsen är {max}.",
+  "da": "ZIP-filen har {n} filer. Grænsen er {max}.",
+  "en": "The ZIP file has {n} files. The limit is {max}."
+ },
+ "ZIP-filen kunne ikke pakkes ut: {error}": {
+  "sv": "ZIP-filen kunde inte packas upp: {error}",
+  "da": "ZIP-filen kunne ikke pakkes ud: {error}",
+  "en": "The ZIP file could not be unpacked: {error}"
+ },
+ "ZIP-filer": {
+  "sv": "ZIP-filer",
+  "da": "ZIP-filer",
+  "en": "ZIP files"
+ },
+ "ZIP-filer i mappen skannes også. Filer som ikke støttes, listes som hoppet over.": {
+  "sv": "ZIP-filer i mappen skannas också. Filer som inte stöds listas som överhoppade.",
+  "da": "ZIP-filer i mappen scannes også. Filer, der ikke understøttes, vises som sprunget over.",
+  "en": "ZIP files in the folder are scanned too. Unsupported files are listed as skipped."
+ },
+ "alle ledd i navnelister": {
+  "sv": "alla led i namnlistor",
+  "da": "alle led i navnelister",
+  "en": "all parts in name lists"
+ },
+ "alle ledd i navnelister, ingen vanlige fornavn": {
+  "sv": "alla led i namnlistor, inga vanliga förnamn",
+  "da": "alle led i navnelister, ingen almindelige fornavne",
+  "en": "all parts in name lists, no common first names"
+ },
+ "annen etikett med kolon foran": {
+  "sv": "annan etikett med kolon framför",
+  "da": "anden etiket med kolon foran",
+  "en": "preceded by another label with a colon"
+ },
+ "bare svart nivå": {
+  "sv": "bara svart nivå",
+  "da": "kun sort niveau",
+  "en": "black level only"
+ },
+ "bare tall eller tegn": {
+  "sv": "bara siffror eller tecken",
+  "da": "kun tal eller tegn",
+  "en": "only digits or symbols"
+ },
+ "beløp etter lønnsord": {
+  "sv": "belopp efter löneord",
+  "da": "beløb efter lønord",
+  "en": "amount after a salary word"
+ },
+ "beløp etter nøkkelord": {
+  "sv": "belopp efter nyckelord",
+  "da": "beløb efter nøgleord",
+  "en": "amount after a keyword"
+ },
+ "beløp med valuta": {
+  "sv": "belopp med valuta",
+  "da": "beløb med valuta",
+  "en": "amount with currency"
+ },
+ "beløp per time eller dag": {
+  "sv": "belopp per timme eller dag",
+  "da": "beløb pr. time eller dag",
+  "en": "amount per hour or day"
+ },
+ "betyr at noe ligner, men at noe mangler for å være sikker. Se på disse selv. De sladdes også, hvis du ikke har slått det av under Innstillinger.": {
+  "sv": "betyder att något liknar, men att något saknas för att vara säker. Granska dem själv. De maskeras också, om du inte har stängt av det under Inställningar.",
+  "da": "betyder, at noget ligner, men at der mangler noget for at være sikker. Se selv på dem. De maskeres også, medmindre du har slået det fra under Indstillinger.",
+  "en": "means that something looks right, but there is not enough to be sure. Look at these yourself. They are redacted too, unless you have turned that off under Settings."
+ },
+ "betyr at programmet har god grunn til å tro at funnet er riktig, for eksempel et gyldig kontrollsiffer eller et navn i tydelig sammenheng.": {
+  "sv": "betyder att programmet har goda skäl att tro att fyndet stämmer, till exempel en giltig kontrollsiffra eller ett namn i tydligt sammanhang.",
+  "da": "betyder, at programmet har god grund til at tro, at fundet er rigtigt, for eksempel et gyldigt kontrolciffer eller et navn i en tydelig sammenhæng.",
+  "en": "means that the program has good reason to believe the finding is correct, such as a valid check digit or a name in a clear context."
+ },
+ "betyr «med eller uten mellomrom».": {
+  "sv": "betyder ”med eller utan mellanslag”.",
+  "da": "betyder ”med eller uden mellemrum”.",
+  "en": "mean “with or without a space”."
+ },
+ "bokmerker, merknader og skjemafelt (kunne ikke leses)": {
+  "sv": "bokmärken, anteckningar och formulärfält (kunde inte läsas)",
+  "da": "bogmærker, anmærkninger og formularfelter (kunne ikke læses)",
+  "en": "bookmarks, annotations and form fields (could not be read)"
+ },
+ "bosted: gatenavn uten husnummer": {
+  "sv": "bostad: gatunamn utan husnummer",
+  "da": "bopæl: gadenavn uden husnummer",
+  "en": "home: street name without a house number"
+ },
+ "brukte for lang tid og ble stoppet": {
+  "sv": "tog för lång tid och stoppades",
+  "da": "tog for lang tid og blev stoppet",
+  "en": "took too long and was stopped"
+ },
+ "dansk CVR-nr., gyldig mod 11": {
+  "sv": "danskt CVR-nr, giltigt enligt mod 11",
+  "da": "dansk CVR-nr., gyldigt mod 11",
+  "en": "Danish CVR no., valid mod 11"
+ },
+ "dato etter «født/born/DOB»": {
+  "sv": "datum efter ”født/born/DOB”",
+  "da": "dato efter ”født/born/DOB”",
+  "en": "date after “født/born/DOB”"
+ },
+ "datoformat ddmmåå-nnnn (CPR uten mod 11)": {
+  "sv": "datumformat ddmmåå-nnnn (CPR utan mod 11)",
+  "da": "datoformat ddmmåå-nnnn (CPR uden mod 11)",
+  "en": "date format ddmmyy-nnnn (CPR without mod 11)"
+ },
+ "delingslenke (kan gi tilgang til alle som har lenken)": {
+  "sv": "delningslänk (kan ge åtkomst till alla som har länken)",
+  "da": "delingslink (kan give adgang til alle, der har linket)",
+  "en": "sharing link (may give access to anyone who has the link)"
+ },
+ "delvis i navnelister": {
+  "sv": "delvis i namnlistor",
+  "da": "delvist i navnelister",
+  "en": "partly in name lists"
+ },
+ "diagnosekode (ICD-10)": {
+  "sv": "diagnoskod (ICD-10)",
+  "da": "diagnosekode (ICD-10)",
+  "en": "diagnosis code (ICD-10)"
+ },
+ "e-postadresse": {
+  "sv": "e-postadress",
+  "da": "e-mailadresse",
+  "en": "email address"
+ },
+ "egendefinert mønster": {
+  "sv": "eget mönster",
+  "da": "eget mønster",
+  "en": "custom pattern"
+ },
+ "egenskaper, bokmerker, merknader eller skjemafelt": {
+  "sv": "egenskaper, bokmärken, anteckningar eller formulärfält",
+  "da": "egenskaber, bogmærker, anmærkninger eller formularfelter",
+  "en": "properties, bookmarks, annotations or form fields"
+ },
+ "engelsk gateadresse med postnummer": {
+  "sv": "engelsk gatuadress med postnummer",
+  "da": "engelsk gadeadresse med postnummer",
+  "en": "English street address with postcode"
+ },
+ "enhetspris": {
+  "sv": "styckpris",
+  "da": "enhedspris",
+  "en": "unit price"
+ },
+ "er fire siffer,": {
+  "sv": "är fyra siffror,",
+  "da": "er fire cifre,",
+  "en": "is four digits,"
+ },
+ "er fire til åtte.": {
+  "sv": "är fyra till åtta.",
+  "da": "er fire til otte.",
+  "en": "is four to eight."
+ },
+ "er to.": {
+  "sv": "är två.",
+  "da": "er to.",
+  "en": "is two."
+ },
+ "etternavn i liste": {
+  "sv": "efternamn i lista",
+  "da": "efternavn på liste",
+  "en": "surname in list"
+ },
+ "fagforeningsmedlemskap knyttet til person": {
+  "sv": "fackligt medlemskap kopplat till person",
+  "da": "fagforeningsmedlemskab knyttet til person",
+  "en": "trade union membership linked to a person"
+ },
+ "feiltreff": {
+  "sv": "falska träffar",
+  "da": "falske positiver",
+  "en": "false positives"
+ },
+ "filen har flere enn listen har plass til, så resten er kuttet": {
+  "sv": "filen har fler än vad som ryms i listan, så resten har tagits bort",
+  "da": "filen har flere, end listen har plads til, så resten er skåret fra",
+  "en": "the file has more than the list can hold, so the rest has been cut"
+ },
+ "firmaendelse": {
+  "sv": "bolagsändelse",
+  "da": "firmaendelse",
+  "en": "company suffix"
+ },
+ "firmaord": {
+  "sv": "företagsord",
+  "da": "firmaord",
+  "en": "company word"
+ },
+ "format som fødselsnummer, men feil kontrollsiffer": {
+  "sv": "format som norskt personnummer, men fel kontrollsiffror",
+  "da": "format som norsk fødselsnummer, men forkerte kontrolcifre",
+  "en": "format of a Norwegian ID number, but wrong check digits"
+ },
+ "fornavn + etternavn": {
+  "sv": "förnamn + efternamn",
+  "da": "fornavn + efternavn",
+  "en": "first name + surname"
+ },
+ "fornavn + ukjent ledd": {
+  "sv": "förnamn + okänt led",
+  "da": "fornavn + ukendt led",
+  "en": "first name + unknown part"
+ },
+ "fornavn i liste": {
+  "sv": "förnamn i lista",
+  "da": "fornavn på liste",
+  "en": "first name in list"
+ },
+ "fullt navn funnet i dokumentet": {
+  "sv": "fullständigt namn finns i dokumentet",
+  "da": "fuldt navn fundet i dokumentet",
+  "en": "full name found in the document"
+ },
+ "funksjonsord (spørreord, pronomen ...)": {
+  "sv": "funktionsord (frågeord, pronomen ...)",
+  "da": "funktionsord (spørgeord, pronomener ...)",
+  "en": "function word (question word, pronoun ...)"
+ },
+ "første ord i setning": {
+  "sv": "första ordet i en mening",
+  "da": "første ord i sætning",
+  "en": "first word of a sentence"
+ },
+ "ga flere enn {n} treff": {
+  "sv": "gav fler än {n} träffar",
+  "da": "gav flere end {n} træf",
+  "en": "gave more than {n} matches"
+ },
+ "gateadresse med postnummer og sted": {
+  "sv": "gatuadress med postnummer och ort",
+  "da": "gadeadresse med postnummer og by",
+  "en": "street address with postcode and town"
+ },
+ "gateadresse, postnummer og sted på neste linje": {
+  "sv": "gatuadress, postnummer och ort på nästa rad",
+  "da": "gadeadresse, postnummer og by på næste linje",
+  "en": "street address, with postcode and town on the next line"
+ },
+ "gatenavn": {
+  "sv": "gatunamn",
+  "da": "gadenavn",
+  "en": "street name"
+ },
+ "gatenavn og husnummer": {
+  "sv": "gatunamn och husnummer",
+  "da": "gadenavn og husnummer",
+  "en": "street name and house number"
+ },
+ "geografisk betegnelse": {
+  "sv": "geografisk beteckning",
+  "da": "geografisk betegnelse",
+  "en": "geographical term"
+ },
+ "graderingsetikett": {
+  "sv": "sekretessetikett",
+  "da": "klassifikationsmærke",
+  "en": "classification label"
+ },
+ "grønn": {
+  "sv": "grön",
+  "da": "grøn",
+  "en": "green"
+ },
+ "gul": {
+  "sv": "gul",
+  "da": "gul",
+  "en": "yellow"
+ },
+ "gult nivå og høyere": {
+  "sv": "gul nivå och högre",
+  "da": "gult niveau og højere",
+  "en": "yellow level and above"
+ },
+ "gyldig IBAN-kontroll (mod 97)": {
+  "sv": "giltig IBAN-kontroll (mod 97)",
+  "da": "gyldig IBAN-kontrol (mod 97)",
+  "en": "valid IBAN check (mod 97)"
+ },
+ "gyldig dato og kontrollsifre": {
+  "sv": "giltigt datum och giltiga kontrollsiffror",
+  "da": "gyldig dato og gyldige kontrolcifre",
+  "en": "valid date and check digits"
+ },
+ "gyldig kontrollsiffer (mod 11)": {
+  "sv": "giltig kontrollsiffra (mod 11)",
+  "da": "gyldigt kontrolciffer (mod 11)",
+  "en": "valid check digit (mod 11)"
+ },
+ "helsefelt (kolonne «{header}»)": {
+  "sv": "hälsofält (kolumn ”{header}”)",
+  "da": "helbredsfelt (kolonne ”{header}”)",
+  "en": "health field (column “{header}”)"
+ },
+ "helseopplysning om navngitt person": {
+  "sv": "hälsouppgift om namngiven person",
+  "da": "helbredsoplysning om navngiven person",
+  "en": "health data about a named person"
+ },
+ "helseopplysning om person (uten navn)": {
+  "sv": "hälsouppgift om person (utan namn)",
+  "da": "helbredsoplysning om person (uden navn)",
+  "en": "health data about a person (no name)"
+ },
+ "hoppet over": {
+  "sv": "hoppades över",
+  "da": "sprunget over",
+  "en": "skipped"
+ },
+ "husnummer og gatenavn": {
+  "sv": "husnummer och gatunamn",
+  "da": "husnummer og gadenavn",
+  "en": "house number and street name"
+ },
+ "hvitelisten": {
+  "sv": "vitlistan",
+  "da": "hvidlisten",
+  "en": "the allowlist"
+ },
+ "i/fra + sted": {
+  "sv": "i/från + plats",
+  "da": "i/fra + sted",
+  "en": "in/from + place"
+ },
+ "ikke kontrollert": {
+  "sv": "inte kontrollerat",
+  "da": "ikke kontrolleret",
+  "en": "not checked"
+ },
+ "ikke kontrollert (ingen tekst funnet)": {
+  "sv": "inte kontrollerat (ingen text hittades)",
+  "da": "ikke kontrolleret (ingen tekst fundet)",
+  "en": "not checked (no text found)"
+ },
+ "innstillinger": {
+  "sv": "inställningar",
+  "da": "indstillinger",
+  "en": "settings"
+ },
+ "intern adresse": {
+  "sv": "intern adress",
+  "da": "intern adresse",
+  "en": "internal address"
+ },
+ "internasjonalt nummer med landkode": {
+  "sv": "internationellt nummer med landskod",
+  "da": "internationalt nummer med landekode",
+  "en": "international number with country code"
+ },
+ "kolonne {letter}": {
+  "sv": "kolumn {letter}",
+  "da": "kolonne {letter}",
+  "en": "column {letter}"
+ },
+ "kolonne «{header}»": {
+  "sv": "kolumn ”{header}”",
+  "da": "kolonne ”{header}”",
+  "en": "column “{header}”"
+ },
+ "kontekstord foran": {
+  "sv": "kontextord framför",
+  "da": "kontekstord foran",
+  "en": "preceded by a context word"
+ },
+ "kontonummerformat etter «konto/account», men feil kontrollsiffer": {
+  "sv": "kontonummerformat efter ”konto/account”, men fel kontrollsiffra",
+  "da": "kontonummerformat efter ”konto/account”, men forkert kontrolciffer",
+  "en": "account number format after “konto/account”, but wrong check digit"
+ },
+ "kundelisten": {
+  "sv": "kundlistan",
+  "da": "kundelisten",
+  "en": "the client list"
+ },
+ "lang tilfeldig streng (mulig nøkkel)": {
+  "sv": "lång slumpmässig sträng (möjlig nyckel)",
+  "da": "lang tilfældig streng (mulig nøgle)",
+  "en": "long random string (possible key)"
+ },
+ "lenke med tilgangsnøkkel i adressen": {
+  "sv": "länk med åtkomstnyckel i adressen",
+  "da": "link med adgangsnøgle i adressen",
+  "en": "link with an access key in the address"
+ },
+ "markering i brødtekst": {
+  "sv": "märkning i brödtext",
+  "da": "mærkning i brødtekst",
+  "en": "marking in body text"
+ },
+ "markering i overskrift, topptekst eller egen linje": {
+  "sv": "märkning i rubrik, sidhuvud eller på egen rad",
+  "da": "mærkning i overskrift, sidehoved eller på egen linje",
+  "en": "marking in a heading, header or on its own line"
+ },
+ "matcher e-postadresse": {
+  "sv": "matchar e-postadress",
+  "da": "matcher e-mailadresse",
+  "en": "matches email address"
+ },
+ "merket felt": {
+  "sv": "märkt fält",
+  "da": "mærket felt",
+  "en": "labelled field"
+ },
+ "merket felt for etnisitet": {
+  "sv": "märkt fält för etnicitet",
+  "da": "mærket felt for etnicitet",
+  "en": "labelled ethnicity field"
+ },
+ "merket helsefelt": {
+  "sv": "märkt hälsofält",
+  "da": "mærket helbredsfelt",
+  "en": "labelled health field"
+ },
+ "mulig": {
+  "sv": "möjligt",
+  "da": "muligt",
+  "en": "possible"
+ },
+ "måned eller ukedag": {
+  "sv": "månad eller veckodag",
+  "da": "måned eller ugedag",
+  "en": "month or weekday"
+ },
+ "navn med selskapsform ({form})": {
+  "sv": "namn med bolagsform ({form})",
+  "da": "navn med selskabsform ({form})",
+  "en": "name with company suffix ({form})"
+ },
+ "navn på en del av filen": {
+  "sv": "namn på en del av filen",
+  "da": "navn på en del af filen",
+  "en": "name of a part of the file"
+ },
+ "navn som også er vanlig ord": {
+  "sv": "namn som också är ett vanligt ord",
+  "da": "navn, der også er et almindeligt ord",
+  "en": "name that is also an ordinary word"
+ },
+ "nettadresse": {
+  "sv": "webbadress",
+  "da": "webadresse",
+  "en": "web address"
+ },
+ "nordamerikansk telefonformat": {
+  "sv": "nordamerikanskt telefonformat",
+  "da": "nordamerikansk telefonformat",
+  "en": "North American phone format"
+ },
+ "nordisk telefonformat": {
+  "sv": "nordiskt telefonformat",
+  "da": "nordisk telefonformat",
+  "en": "Nordic phone format"
+ },
+ "oppramset sammen med ikke-navn": {
+  "sv": "uppräknat tillsammans med icke-namn",
+  "da": "opremset sammen med ikke-navne",
+  "en": "listed together with non-names"
+ },
+ "opprinnelse knyttet til person": {
+  "sv": "ursprung kopplat till person",
+  "da": "oprindelse knyttet til person",
+  "en": "origin linked to a person"
+ },
+ "overskrift": {
+  "sv": "rubrik",
+  "da": "overskrift",
+  "en": "heading"
+ },
+ "personnummer, gyldig Luhn": {
+  "sv": "personnummer, giltigt enligt Luhn",
+  "da": "personnummer, gyldigt Luhn",
+  "en": "Swedish ID number, valid Luhn"
+ },
+ "politisk tilhørighet knyttet til person": {
+  "sv": "politisk tillhörighet kopplad till person",
+  "da": "politisk tilhørsforhold knyttet til person",
+  "en": "political affiliation linked to a person"
+ },
+ "postboks": {
+  "sv": "box",
+  "da": "postboks",
+  "en": "PO box"
+ },
+ "postnummer og sted etter gateadresse": {
+  "sv": "postnummer och ort efter gatuadress",
+  "da": "postnummer og by efter gadeadresse",
+  "en": "postcode and town after a street address"
+ },
+ "pris med nøkkelord": {
+  "sv": "pris med nyckelord",
+  "da": "pris med nøgleord",
+  "en": "price with a keyword"
+ },
+ "privat (intern) IP-adresse": {
+  "sv": "privat (intern) IP-adress",
+  "da": "privat (intern) IP-adresse",
+  "en": "private (internal) IP address"
+ },
+ "produktnavn": {
+  "sv": "produktnamn",
+  "da": "produktnavn",
+  "en": "product name"
+ },
+ "prosentsats etter nøkkelord": {
+  "sv": "procentsats efter nyckelord",
+  "da": "procentsats efter nøgleord",
+  "en": "percentage after a keyword"
+ },
+ "religion knyttet til person": {
+  "sv": "religion kopplad till person",
+  "da": "religion knyttet til person",
+  "en": "religion linked to a person"
+ },
+ "retningsord + sted": {
+  "sv": "riktningsord + plats",
+  "da": "retningsord + sted",
+  "en": "direction word + place"
+ },
+ "rolle eller felt med kolon foran": {
+  "sv": "roll eller fält med kolon framför",
+  "da": "rolle eller felt med kolon foran",
+  "en": "preceded by a role or field with a colon"
+ },
+ "rolle eller verb etter": {
+  "sv": "roll eller verb efter",
+  "da": "rolle eller verbum efter",
+  "en": "followed by a role or verb"
+ },
+ "rød": {
+  "sv": "röd",
+  "da": "rød",
+  "en": "red"
+ },
+ "rødt og svart nivå": {
+  "sv": "röd och svart nivå",
+  "da": "rødt og sort niveau",
+  "en": "red and black level"
+ },
+ "samordningsnummer, gyldig Luhn": {
+  "sv": "samordningsnummer, giltigt enligt Luhn",
+  "da": "samordningsnummer, gyldigt Luhn",
+  "en": "Swedish coordination number, valid Luhn"
+ },
+ "seksuell orientering knyttet til person": {
+  "sv": "sexuell läggning kopplad till person",
+  "da": "seksuel orientering knyttet til person",
+  "en": "sexual orientation linked to a person"
+ },
+ "sideinnhold eller metadata": {
+  "sv": "sidinnehåll eller metadata",
+  "da": "sideindhold eller metadata",
+  "en": "page content or metadata"
+ },
+ "signatur etter hilsen": {
+  "sv": "underskrift efter hälsning",
+  "da": "underskrift efter hilsen",
+  "en": "signature after a closing phrase"
+ },
+ "sikker": {
+  "sv": "säkert",
+  "da": "sikkert",
+  "en": "certain"
+ },
+ "sjeldent fornavn": {
+  "sv": "ovanligt förnamn",
+  "da": "sjældent fornavn",
+  "en": "rare first name"
+ },
+ "sjeldent fornavn alene": {
+  "sv": "ensamt ovanligt förnamn",
+  "da": "sjældent fornavn alene",
+  "en": "rare first name on its own"
+ },
+ "skannerapport": {
+  "sv": "skanningsrapport",
+  "da": "scanningsrapport",
+  "en": "scan report"
+ },
+ "skjulte rader eller kolonner": {
+  "sv": "dolda rader eller kolumner",
+  "da": "skjulte rækker eller kolonner",
+  "en": "hidden rows or columns"
+ },
+ "slektsord foran": {
+  "sv": "släktord framför",
+  "da": "slægtsord foran",
+  "en": "preceded by a family word"
+ },
+ "sted (land/region/by)": {
+  "sv": "plats (land/region/stad)",
+  "da": "sted (land/region/by)",
+  "en": "place (country/region/city)"
+ },
+ "stedsnavn": {
+  "sv": "ortnamn",
+  "da": "stednavn",
+  "en": "place name"
+ },
+ "står i kundelisten": {
+  "sv": "finns i kundlistan",
+  "da": "står på kundelisten",
+  "en": "in the client list"
+ },
+ "svakt etternavn": {
+  "sv": "svagt efternamn",
+  "da": "svagt efternavn",
+  "en": "weak surname"
+ },
+ "svart": {
+  "sv": "svart",
+  "da": "sort",
+  "en": "black"
+ },
+ "svartelisten": {
+  "sv": "svartlistan",
+  "da": "sortlisten",
+  "en": "the blocklist"
+ },
+ "svensk org.nr., gyldig Luhn": {
+  "sv": "svenskt org.nr, giltigt enligt Luhn",
+  "da": "svensk org.nr., gyldigt Luhn",
+  "en": "Swedish company reg. no., valid Luhn"
+ },
+ "svært kort": {
+  "sv": "mycket kort",
+  "da": "meget kort",
+  "en": "very short"
+ },
+ "telefonformat med «tlf/mobil» foran": {
+  "sv": "telefonformat med ”tlf/mobil” framför",
+  "da": "telefonformat med ”tlf/mobil” foran",
+  "en": "phone format preceded by “tlf/mobil”"
+ },
+ "testside": {
+  "sv": "testsida",
+  "da": "testside",
+  "en": "test page"
+ },
+ "ukjent ledd": {
+  "sv": "okänt led",
+  "da": "ukendt led",
+  "en": "unknown part"
+ },
+ "uten navn": {
+  "sv": "utan namn",
+  "da": "uden navn",
+  "en": "no name"
+ },
+ "vanlig fagord": {
+  "sv": "vanlig fackterm",
+  "da": "almindeligt fagord",
+  "en": "common technical term"
+ },
+ "vanlig fornavn": {
+  "sv": "vanligt förnamn",
+  "da": "almindeligt fornavn",
+  "en": "common first name"
+ },
+ "vanlig ord": {
+  "sv": "vanligt ord",
+  "da": "almindeligt ord",
+  "en": "ordinary word"
+ },
+ "vedlegg i PDF-en": {
+  "sv": "bilagor i PDF-filen",
+  "da": "vedhæftede filer i PDF-filen",
+  "en": "attachments in the PDF"
+ },
+ "velg ZIP-fil": {
+  "sv": "välj ZIP-fil",
+  "da": "vælg ZIP-fil",
+  "en": "choose a ZIP file"
+ },
+ "velg fil": {
+  "sv": "välj fil",
+  "da": "vælg fil",
+  "en": "choose a file"
+ },
+ "visningsnavn i e-posthode": {
+  "sv": "visningsnamn i e-posthuvud",
+  "da": "visningsnavn i e-mailheader",
+  "en": "display name in email header"
+ },
+ "{app} finner og sladder sensitiv informasjon i dokumenter før du deler dem, for eksempel med en AI-tjeneste.": {
+  "sv": "{app} hittar och maskerar känslig information i dokument innan du delar dem, till exempel med en AI-tjänst.",
+  "da": "{app} finder og maskerer følsomme oplysninger i dokumenter, før du deler dem, for eksempel med en AI-tjeneste.",
+  "en": "{app} finds and redacts sensitive information in documents before you share them, for example with an AI service."
+ },
+ "{app}: mappevakten er på": {
+  "sv": "{app}: mappbevakningen är på",
+  "da": "{app}: mappeovervågningen er slået til",
+  "en": "{app}: the folder watch is on"
+ },
+ "{brand}, gyldig Luhn": {
+  "sv": "{brand}, giltigt enligt Luhn",
+  "da": "{brand}, gyldigt Luhn",
+  "en": "{brand}, valid Luhn"
+ },
+ "{items} og {n} til": {
+  "sv": "{items} och {n} till",
+  "da": "{items} og {n} til",
+  "en": "{items} and {n} more"
+ },
+ "{items} står fortsatt i teksten.": {
+  "sv": "{items} finns kvar i texten.",
+  "da": "{items} står stadig i teksten.",
+  "en": "{items} still in the text."
+ },
+ "{items}. AI-tjenesten kan ha funnet på dem. De står urørt i teksten.": {
+  "sv": "{items}. AI-tjänsten kan ha hittat på dem. De står orörda i texten.",
+  "da": "{items}. AI-tjenesten kan have fundet på dem. De står uændret i teksten.",
+  "en": "{items}. The AI service may have made them up. They have been left as they are in the text."
+ },
+ "{items}. Dette kan være koder eller vanlig tekst, og alt er ikke satt tilbake.": {
+  "sv": "{items}. Detta kan vara koder eller vanlig text, och allt har inte satts tillbaka.",
+  "da": "{items}. Det kan være koder eller almindelig tekst, og ikke alt er sat tilbage.",
+  "en": "{items}. These may be codes or ordinary text, and not everything has been restored."
+ },
+ "{list} ville fått {n} oppføringer. Grensen er {max}. Ingenting er lagt til.": {
+  "sv": "{list} skulle få {n} poster. Gränsen är {max}. Inget har lagts till.",
+  "da": "{list} ville få {n} poster. Grænsen er {max}. Intet er tilføjet.",
+  "en": "{list} would have {n} entries. The limit is {max}. Nothing has been added."
+ },
+ "{n} andre datadeler (lyd, video, makro eller kontroll)": {
+  "sv": "{n} andra datadelar (ljud, video, makro eller kontroll)",
+  "da": "{n} andre datadele (lyd, video, makro eller kontrolelement)",
+  "en": "{n} other data parts (audio, video, macro or control)"
+ },
+ "{n} annen datadel (lyd, video, makro eller kontroll)": {
+  "sv": "{n} annan datadel (ljud, video, makro eller kontroll)",
+  "da": "{n} anden datadel (lyd, video, makro eller kontrolelement)",
+  "en": "{n} other data part (audio, video, macro or control)"
+ },
+ "{n} av {total} filer ble ikke sladdet og er ikke med.": {
+  "sv": "{n} av {total} filer maskerades inte och ingår inte.",
+  "da": "{n} af {total} filer blev ikke maskeret og er ikke med.",
+  "en": "{n} of {total} files were not redacted and are not included."
+ },
+ "{n} avsnitt så ut som vanlig tekst og er ikke tatt med.": {
+  "sv": "{n} stycken såg ut som vanlig text och har inte tagits med.",
+  "da": "{n} afsnit lignede almindelig tekst og er ikke taget med.",
+  "en": "{n} paragraphs looked like ordinary text and were left out."
+ },
+ "{n} bilde": {
+  "sv": "{n} bild",
+  "da": "{n} billede",
+  "en": "{n} image"
+ },
+ "{n} bilder": {
+  "sv": "{n} bilder",
+  "da": "{n} billeder",
+  "en": "{n} images"
+ },
+ "{n} dokument har sensitive funn. Høyeste nivå: {level}.": {
+  "sv": "{n} dokument har känsliga fynd. Högsta nivå: {level}.",
+  "da": "{n} dokument har følsomme fund. Højeste niveau: {level}.",
+  "en": "{n} document has sensitive findings. Highest level: {level}."
+ },
+ "{n} dokumenter er lagt i kø.": {
+  "sv": "{n} dokument har lagts i kö.",
+  "da": "{n} dokumenter er sat i kø.",
+  "en": "{n} documents have been queued."
+ },
+ "{n} dokumenter har sensitive funn. Høyeste nivå: {level}.": {
+  "sv": "{n} dokument har känsliga fynd. Högsta nivå: {level}.",
+  "da": "{n} dokumenter har følsomme fund. Højeste niveau: {level}.",
+  "en": "{n} documents have sensitive findings. Highest level: {level}."
+ },
+ "{n} feiltreff": {
+  "sv": "Falska träffar: {n}",
+  "da": "Falske positiver: {n}",
+  "en": "False positives: {n}"
+ },
+ "{n} fil": {
+  "sv": "{n} fil",
+  "da": "{n} fil",
+  "en": "{n} file"
+ },
+ "{n} fil fikk ingen kopi:": {
+  "sv": "{n} fil fick ingen kopia:",
+  "da": "{n} fil fik ingen kopi:",
+  "en": "{n} file got no copy:"
+ },
+ "{n} fil i ZIP-filen er ikke kontrollert.": {
+  "sv": "{n} fil i ZIP-filen har inte kontrollerats.",
+  "da": "{n} fil i ZIP-filen er ikke kontrolleret.",
+  "en": "{n} file in the ZIP file has not been checked."
+ },
+ "{n} fil kunne ikke leses eller kontrolleres og er ikke sjekket for sensitiv informasjon.": {
+  "sv": "{n} fil kunde inte läsas eller kontrolleras och har inte genomsökts efter känslig information.",
+  "da": "{n} fil kunne ikke læses eller kontrolleres og er ikke tjekket for følsomme oplysninger.",
+  "en": "{n} file could not be read or checked and has not been scanned for sensitive information."
+ },
+ "{n} fil kunne ikke sladdes.": {
+  "sv": "{n} fil kunde inte maskeras.",
+  "da": "{n} fil kunne ikke maskeres.",
+  "en": "{n} file could not be redacted."
+ },
+ "{n} filer": {
+  "sv": "{n} filer",
+  "da": "{n} filer",
+  "en": "{n} files"
+ },
+ "{n} filer fikk ingen kopi:": {
+  "sv": "{n} filer fick ingen kopia:",
+  "da": "{n} filer fik ingen kopi:",
+  "en": "{n} files got no copy:"
+ },
+ "{n} filer i ZIP-filen er ikke kontrollert.": {
+  "sv": "{n} filer i ZIP-filen har inte kontrollerats.",
+  "da": "{n} filer i ZIP-filen er ikke kontrolleret.",
+  "en": "{n} files in the ZIP file have not been checked."
+ },
+ "{n} filer kunne ikke leses eller kontrolleres og er ikke sjekket for sensitiv informasjon.": {
+  "sv": "{n} filer kunde inte läsas eller kontrolleras och har inte genomsökts efter känslig information.",
+  "da": "{n} filer kunne ikke læses eller kontrolleres og er ikke tjekket for følsomme oplysninger.",
+  "en": "{n} files could not be read or checked and have not been scanned for sensitive information."
+ },
+ "{n} filer kunne ikke sladdes.": {
+  "sv": "{n} filer kunde inte maskeras.",
+  "da": "{n} filer kunne ikke maskeres.",
+  "en": "{n} files could not be redacted."
+ },
+ "{n} filer på {seconds} s": {
+  "sv": "{n} filer på {seconds} s",
+  "da": "{n} filer på {seconds} s",
+  "en": "{n} files in {seconds} s"
+ },
+ "{n} formel viste til et funn og er erstattet med verdien.": {
+  "sv": "{n} formel hänvisade till ett fynd och har ersatts med värdet.",
+  "da": "{n} formel henviste til et fund og er erstattet med værdien.",
+  "en": "{n} formula referred to a finding and has been replaced with its value."
+ },
+ "{n} formler viste til et funn og er erstattet med verdien.": {
+  "sv": "{n} formler hänvisade till ett fynd och har ersatts med värdet.",
+  "da": "{n} formler henviste til et fund og er erstattet med værdien.",
+  "en": "{n} formulas referred to a finding and have been replaced with their values."
+ },
+ "{n} funn er ikke sladdet (konfidensialitetsmarkører, firmanavn eller «mulige» funn).": {
+  "sv": "{n} fynd har inte maskerats (sekretessmarkeringar, företagsnamn eller ”möjliga” fynd).",
+  "da": "{n} fund er ikke maskeret (fortrolighedsmarkeringer, firmanavne eller ”mulige” fund).",
+  "en": "{n} findings have not been redacted (confidentiality markings, company names or “possible” findings)."
+ },
+ "{n} gjentakelse er slått sammen": {
+  "sv": "{n} upprepning har slagits ihop",
+  "da": "{n} gentagelse er slået sammen",
+  "en": "{n} repetition merged"
+ },
+ "{n} gjentakelser er slått sammen": {
+  "sv": "{n} upprepningar har slagits ihop",
+  "da": "{n} gentagelser er slået sammen",
+  "en": "{n} repetitions merged"
+ },
+ "{n} hoppet over": {
+  "sv": "{n} överhoppade",
+  "da": "{n} sprunget over",
+  "en": "{n} skipped"
+ },
+ "{n} innebygd fil": {
+  "sv": "{n} inbäddad fil",
+  "da": "{n} indlejret fil",
+  "en": "{n} embedded file"
+ },
+ "{n} innebygde filer": {
+  "sv": "{n} inbäddade filer",
+  "da": "{n} indlejrede filer",
+  "en": "{n} embedded files"
+ },
+ "{n} kode i bruk.": {
+  "sv": "{n} kod används.",
+  "da": "{n} kode i brug.",
+  "en": "{n} code in use."
+ },
+ "{n} kode satt tilbake.": {
+  "sv": "{n} kod har satts tillbaka.",
+  "da": "{n} kode sat tilbage.",
+  "en": "{n} code restored."
+ },
+ "{n} koder i bruk.": {
+  "sv": "{n} koder används.",
+  "da": "{n} koder i brug.",
+  "en": "{n} codes in use."
+ },
+ "{n} koder satt tilbake.": {
+  "sv": "{n} koder har satts tillbaka.",
+  "da": "{n} koder sat tilbage.",
+  "en": "{n} codes restored."
+ },
+ "{n} kommentar": {
+  "sv": "{n} kommentar",
+  "da": "{n} kommentar",
+  "en": "{n} comment"
+ },
+ "{n} kommentarer": {
+  "sv": "{n} kommentarer",
+  "da": "{n} kommentarer",
+  "en": "{n} comments"
+ },
+ "{n} merknad": {
+  "sv": "{n} anteckning",
+  "da": "{n} anmærkning",
+  "en": "{n} annotation"
+ },
+ "{n} merknader": {
+  "sv": "{n} anteckningar",
+  "da": "{n} anmærkninger",
+  "en": "{n} annotations"
+ },
+ "{n} ny oppføring": {
+  "sv": "{n} ny post",
+  "da": "{n} ny post",
+  "en": "{n} new entry"
+ },
+ "{n} nye oppføringer": {
+  "sv": "{n} nya poster",
+  "da": "{n} nye poster",
+  "en": "{n} new entries"
+ },
+ "{n} oppføring er holdt utenfor.": {
+  "sv": "{n} post har lämnats utanför.",
+  "da": "{n} post er holdt udenfor.",
+  "en": "{n} entry has been left out."
+ },
+ "{n} oppføring.": {
+  "sv": "{n} post.",
+  "da": "{n} post.",
+  "en": "{n} entry."
+ },
+ "{n} oppføringer er holdt utenfor.": {
+  "sv": "{n} poster har lämnats utanför.",
+  "da": "{n} poster er holdt udenfor.",
+  "en": "{n} entries have been left out."
+ },
+ "{n} oppføringer.": {
+  "sv": "{n} poster.",
+  "da": "{n} poster.",
+  "en": "{n} entries."
+ },
+ "{n} skjult ark": {
+  "sv": "{n} dolt blad",
+  "da": "{n} skjult ark",
+  "en": "{n} hidden sheet"
+ },
+ "{n} skjult lysbilde": {
+  "sv": "{n} dold bild",
+  "da": "{n} skjult dias",
+  "en": "{n} hidden slide"
+ },
+ "{n} skjulte ark": {
+  "sv": "{n} dolda blad",
+  "da": "{n} skjulte ark",
+  "en": "{n} hidden sheets"
+ },
+ "{n} skjulte lysbilder": {
+  "sv": "{n} dolda bilder",
+  "da": "{n} skjulte dias",
+  "en": "{n} hidden slides"
+ },
+ "{n} sladdede kopier lagret i {path}.": {
+  "sv": "{n} maskerade kopior har sparats i {path}.",
+  "da": "{n} maskerede kopier gemt i {path}.",
+  "en": "{n} redacted copies saved in {path}."
+ },
+ "{n} sladdet kopi lagret i {path}.": {
+  "sv": "{n} maskerad kopia har sparats i {path}.",
+  "da": "{n} maskeret kopi gemt i {path}.",
+  "en": "{n} redacted copy saved in {path}."
+ },
+ "{n} sporede slettinger der teksten fortsatt ligger i filen": {
+  "sv": "{n} spårade borttagningar där texten fortfarande finns i filen",
+  "da": "{n} sporede sletninger, hvor teksten stadig ligger i filen",
+  "en": "{n} tracked deletions where the text is still in the file"
+ },
+ "{n} sporet sletting der teksten fortsatt ligger i filen": {
+  "sv": "{n} spårad borttagning där texten fortfarande finns i filen",
+  "da": "{n} sporet sletning, hvor teksten stadig ligger i filen",
+  "en": "{n} tracked deletion where the text is still in the file"
+ },
+ "{n} står i listen fra før": {
+  "sv": "{n} finns redan i listan",
+  "da": "{n} står allerede på listen",
+  "en": "{n} already in the list"
+ },
+ "{n} utfylt skjemafelt": {
+  "sv": "{n} ifyllt formulärfält",
+  "da": "{n} udfyldt formularfelt",
+  "en": "{n} completed form field"
+ },
+ "{n} utfylte skjemafelt": {
+  "sv": "{n} ifyllda formulärfält",
+  "da": "{n} udfyldte formularfelter",
+  "en": "{n} completed form fields"
+ },
+ "{n} valgte": {
+  "sv": "{n} valda",
+  "da": "{n} valgte",
+  "en": "{n} selected"
+ },
+ "{n} venter": {
+  "sv": "{n} väntar",
+  "da": "{n} venter",
+  "en": "{n} waiting"
+ },
+ "{reason}; trolig firmaadresse": {
+  "sv": "{reason}; troligen företagsadress",
+  "da": "{reason}; sandsynligvis firmaadresse",
+  "en": "{reason}; probably a business address"
+ },
+ "{where}, rad {r}, kolonne {c}": {
+  "sv": "{where}, rad {r}, kolumn {c}",
+  "da": "{where}, række {r}, kolonne {c}",
+  "en": "{where}, row {r}, column {c}"
+ },
+ "«Etternavn, Fornavn»": {
+  "sv": "”Efternamn, Förnamn”",
+  "da": "”Efternavn, Fornavn”",
+  "en": "“Surname, First name”"
+ },
+ "«Ikke sensitivt» legger teksten i hvitelisten (gjelder fra neste analyse) og registrerer et feiltreff du kan sende til utviklerne under Innstillinger. Feiltreffet lagres uten selve teksten.": {
+  "sv": "”Inte känsligt” lägger texten i vitlistan (gäller från nästa analys) och registrerar en falsk träff som du kan skicka till utvecklarna under Inställningar. Den falska träffen sparas utan själva texten.",
+  "da": "”Ikke følsomt” føjer teksten til hvidlisten (gælder fra næste analyse) og registrerer en falsk positiv, som du kan sende til udviklerne under Indstillinger. Den gemmes uden selve teksten.",
+  "en": "“Not sensitive” adds the text to the allowlist (from the next analysis) and records a false positive that you can send to the developers under Settings. It is stored without the text itself."
+ },
+ "«Mulige» funn sladdes også.": {
+  "sv": "”Möjliga” fynd maskeras också.",
+  "da": "”Mulige” fund maskeres også.",
+  "en": "“Possible” findings are redacted too."
+ },
+ "«Sikker» og «mulig»": {
+  "sv": "”Säkert” och ”möjligt”",
+  "da": "”Sikkert” og ”muligt”",
+  "en": "“Certain” and “possible”"
+ },
+ "«{name}» må være en liste.": {
+  "sv": "”{name}” måste vara en lista.",
+  "da": "”{name}” skal være en liste.",
+  "en": "“{name}” must be a list."
+ },
+ "«{name}» må være true eller false.": {
+  "sv": "”{name}” måste vara true eller false.",
+  "da": "”{name}” skal være true eller false.",
+  "en": "“{name}” must be true or false."
+ },
+ "«{text}» er lagt i svartelisten. Analyser på nytt for å se funnet.": {
+  "sv": "”{text}” har lagts i svartlistan. Analysera igen för att se fyndet.",
+  "da": "”{text}” er føjet til sortlisten. Analysér igen for at se fundet.",
+  "en": "“{text}” has been added to the blocklist. Analyse again to see the finding."
+ },
+ "Åpen kildekode fra XLENT, med lisensen Apache 2.0. Navnelistene bygger på data fra Statistisk sentralbyrå (CC BY 4.0), Statistiska centralbyrån, Danmarks Statistik og US Social Security Administration.": {
+  "sv": "Öppen källkod från XLENT, med licensen Apache 2.0. Namnlistorna bygger på data från Statistisk sentralbyrå (CC BY 4.0), Statistiska centralbyrån, Danmarks Statistik och US Social Security Administration.",
+  "da": "Open source fra XLENT under licensen Apache 2.0. Navnelisterne bygger på data fra Statistisk sentralbyrå (CC BY 4.0), Statistiska centralbyrån, Danmarks Statistik og US Social Security Administration.",
+  "en": "Open source from XLENT, under the Apache 2.0 licence. The name lists are based on data from Statistics Norway (CC BY 4.0), Statistics Sweden, Statistics Denmark and the US Social Security Administration."
+ },
+ "Åpne": {
+  "sv": "Öppna",
+  "da": "Åbn",
+  "en": "Open"
+ },
+ "Åpner {name} ...": {
+  "sv": "Öppnar {name} ...",
+  "da": "Åbner {name} ...",
+  "en": "Opening {name} ..."
+ },
+ "Årsak": {
+  "sv": "Orsak",
+  "da": "Årsag",
+  "en": "Reason"
+ },
+ "Én bokstav.": {
+  "sv": "En bokstav.",
+  "da": "Ét bogstav.",
+  "en": "One letter."
+ },
+ "Én oppføring per linje. Lagres bare på denne maskinen:": {
+  "sv": "En post per rad. Sparas bara på den här datorn:",
+  "da": "Én post pr. linje. Gemmes kun på denne computer:",
+  "en": "One entry per line. Stored only on this computer:"
+ }
+}

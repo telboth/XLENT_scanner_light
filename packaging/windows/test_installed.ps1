@@ -1,8 +1,8 @@
 # Prøver det installerte programmet på en Windows-maskin (brukes av windows.yml):
 # menyvalget i registeret, at filer åpnes i vinduet som kjører, mappevakten, og ryddig avinstallering.
 $ErrorActionPreference = "Stop"
-$dir = Join-Path $env:LOCALAPPDATA "Programs\XLENT scanner light"
-$exe = Join-Path $dir "XLENT scanner light.exe"
+$dir = Join-Path $env:LOCALAPPDATA "Programs\Redaction Scanner"
+$exe = Join-Path $dir "Redaction Scanner.exe"
 $data = Join-Path $env:APPDATA "xlent-scanner-light"
 $info = Join-Path $data "kjorer.json"
 $classes = "HKCU:\Software\Classes"
@@ -23,7 +23,7 @@ function Api([string]$path, $body = @{}) {
   Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:$($i.port)$path" -Headers @{ "X-Token" = $i.token } `
     -ContentType "application/json" -Body ([Text.Encoding]::UTF8.GetBytes(($body | ConvertTo-Json)))
 }
-function Running { @(Get-Process -Name "XLENT scanner light" -ErrorAction SilentlyContinue) }
+function Running { @(Get-Process -Name "Redaction Scanner" -ErrorAction SilentlyContinue) }
 
 foreach ($v in $verbs) {
   $cmd = (Get-Item -LiteralPath "$v\command").GetValue("")
@@ -69,11 +69,35 @@ if ($copy -match "14038540069|Nordmann") { throw "Kopien er ikke sladdet" }
 Start-Process -FilePath $exe -ArgumentList "`"$one`""
 Wait-For "vinduet kom frem igjen" { $q = Running; $q.Count -eq 1 -and $q[0].MainWindowHandle -ne 0 }
 
+# Menyteksten i Utforsker følger språket i programmet.
+if ((Get-Item -LiteralPath $verbs[0]).GetValue("") -ne "Skann med Redaction Scanner") { throw "Feil menytekst på norsk" }
+Api "/language-set" @{ language = "en" } | Out-Null
+foreach ($v in $verbs) { if ((Get-Item -LiteralPath $v).GetValue("") -ne "Scan with Redaction Scanner") { throw "Menyteksten fulgte ikke språket: $v" } }
+Write-Host "OK: menyteksten følger språket"
+
+# Rester etter en versjon med det gamle navnet, slik de ligger hos dem som oppgraderer.
+$old = "XLENT scanner light"
+$programs = [Environment]::GetFolderPath("Programs")
+$desktop = [Environment]::GetFolderPath("DesktopDirectory")
+New-Item -ItemType Directory -Force (Join-Path $programs $old) | Out-Null
+$leftovers = @((Join-Path $dir "$old.exe"), (Join-Path $programs "$old\$old.lnk"), (Join-Path $desktop "$old.lnk"))
+foreach ($f in $leftovers) { Set-Content -LiteralPath $f -Value "x" }
+Remove-ItemProperty -Path $run -Name "Redaction Scanner"
+Set-ItemProperty -Path $run -Name $old -Value "`"$(Join-Path $dir "$old.exe")`" --minimert"
+
 # Oppgradering mens programmet kjører: installasjonen skal avslutte det selv.
 $setup = Get-ChildItem dist\installer\*.exe | Select-Object -First 1
 $u = Start-Process -FilePath $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER" -Wait -PassThru
 if ($u.ExitCode -ne 0) { throw "Ny installasjon over programmet som kjører, feilet: $($u.ExitCode)" }
 Wait-For "programmet ble avsluttet av installasjonen" { (Running).Count -eq 0 }
+foreach ($f in $leftovers + (Join-Path $programs $old)) { if (Test-Path -LiteralPath $f) { throw "Rest etter det gamle navnet: $f" } }
+if ((Get-Item $run).GetValue($old)) { throw "Autostart under det gamle navnet ligger igjen" }
+if ((Get-Item $run).GetValue("Redaction Scanner") -ne "`"$exe`" --minimert") { throw "Autostart ble ikke med til det nye navnet" }
+if (-not (Get-ChildItem $programs -Recurse -Filter "Redaction Scanner.lnk")) { throw "Snarveien i startmenyen mangler" }
+if ((Get-Content (Join-Path $data "sprak.json") -Raw | ConvertFrom-Json).language -ne "en") { throw "Språkvalget ble ikke med" }
+$entries = @(Get-ChildItem "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall" | Where-Object { $_.GetValue("DisplayName") -match "Redaction Scanner|$old" })
+if ($entries.Count -ne 1 -or $entries[0].GetValue("DisplayName") -ne "Redaction Scanner") { throw "Feil antall installasjoner i Windows: $($entries.Count)" }
+Write-Host "OK: oppgraderingen ryddet bort det gamle navnet"
 
 # Som ved pålogging: starter skjult, med mappevakten på.
 Start-Process -FilePath $exe -ArgumentList "--minimert"
@@ -97,5 +121,5 @@ $x = Start-Process -FilePath (Join-Path $dir "unins000.exe") -ArgumentList "/VER
 Write-Host "Avinstallering: kode $($x.ExitCode), prosesser $((Running).Count), exe finnes: $(Test-Path $exe)"
 Wait-For "avinstallert" { -not (Test-Path $exe) -and (Running).Count -eq 0 }
 foreach ($v in $verbs) { if (Test-Path -LiteralPath $v) { throw "Menyvalget ligger igjen: $v" } }
-if ((Get-Item $run).GetValue("XLENT scanner light")) { throw "Start med Windows ligger igjen" }
+if ((Get-Item $run).GetValue("Redaction Scanner")) { throw "Start med Windows ligger igjen" }
 Write-Host "OK: menyvalg og autostart er fjernet"

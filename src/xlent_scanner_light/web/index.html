@@ -324,7 +324,7 @@ textarea.short { min-height:64px; }
 <div class="tab about" id="t-about">
 <section class="lead">
   <h2>Om programmet</h2>
-  <p>XLENT scanner light finner og sladder sensitiv informasjon i dokumenter før du deler dem, for eksempel med en AI-tjeneste.</p>
+  <p>{app} finner og sladder sensitiv informasjon i dokumenter før du deler dem, for eksempel med en AI-tjeneste.</p>
   <p>Versjon <b>__VERSION__</b></p>
   <p class="note">Åpen kildekode fra XLENT, med lisensen Apache 2.0. Navnelistene bygger på data fra Statistisk sentralbyrå (CC BY 4.0), Statistiska centralbyrån, Danmarks Statistik og US Social Security Administration.</p>
 </section>
@@ -411,7 +411,7 @@ const STATIC = [];
 function translatePage() {
   document.documentElement.lang = I18N.language;
   for (const s of STATIC) {
-    if (s.node) s.node.data = s.before + T(s.text) + s.after;
+    if (s.node) s.node.data = s.before + T(s.text, { app: "__APP_NAME__" }) + s.after;
     else if (s.text.startsWith("Forklaring: ")) s.el.setAttribute(s.attr, T("Forklaring: {about}", { about: T(s.text.slice(12)) }));
     else s.el.setAttribute(s.attr, T(s.text));
   }

@@ -326,3 +326,13 @@ def test_powerpoint_objekt_blir_bilde(tmp_path):
     assert redact(src, out).ok
     assert [s.shape_type for s in Presentation(out).slides[0].shapes] == [13]  # bilde
     assert leaks(out, {"innebygd fil": "Kari Lunde"}) == {}
+
+
+def test_reading_is_the_same_every_time():
+    """To tekster som ikke hører sammen, ble oftest limt sammen til én («TestingAnsvarlig: …»). Et navn midt i
+    en slik sammenliming kunne glippe, og resultatet varierte fra gang til gang."""
+    path = next((ROOT / "testdata" / "dokumenter").glob("54_*.xlsx"))
+    first = [(b.location, b.text) for b in extract(path).blocks]
+    assert not any("TestingAnsvarlig" in text for _, text in first)
+    for _ in range(40):
+        assert [(b.location, b.text) for b in extract(path).blocks] == first

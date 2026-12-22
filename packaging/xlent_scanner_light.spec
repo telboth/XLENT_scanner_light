@@ -1,4 +1,4 @@
-# PyInstaller-oppskrift for XLENT scanner light (onedir, uten konsollvindu).
+# PyInstaller-oppskrift for Redaction Scanner (onedir, uten konsollvindu).
 # Bygg: uv run --extra app --group build pyinstaller packaging/xlent_scanner_light.spec --noconfirm
 # Ingen modeller, ingen OCR og ingen torch: bygget skal holde seg lite (se tools/check_size.py).
 import sys
@@ -29,10 +29,10 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="XLENT scanner light",
+    name="Redaction Scanner",
     console=False,
     upx=False,
     version=None,
     icon="windows/xlent_scanner_light.ico",
 )
-coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="XLENT scanner light")
+coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="Redaction Scanner")

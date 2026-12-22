@@ -21,7 +21,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
-from xlent_scanner_light import risk
+from xlent_scanner_light import APP_NAME, risk
 from xlent_scanner_light.address import detect_addresses
 from xlent_scanner_light.business import CATEGORIES as BUSINESS_CATEGORIES
 from xlent_scanner_light.business import detect_business
@@ -255,7 +255,7 @@ def mark_redacted_dir(path: Path) -> None:
     marker = path / REDACTED_MARKER
     if not marker.exists():
         try:
-            marker.write_text("Sladdede kopier laget av XLENT scanner light. Hoppes over ved skanning.\n",
+            marker.write_text(f"Sladdede kopier laget av {APP_NAME}. Hoppes over ved skanning.\n",
                               encoding="utf-8")
         except OSError:
             pass
@@ -282,7 +282,7 @@ def _walk(root: Path, settings: Settings, recursive: bool, skipped: list[Skipped
             if settings.is_ignored(rel):
                 skipped.append(Skipped(prefix + rel + "/", msg("Ignorert i innstillingene.")))
             elif (here / d / REDACTED_MARKER).exists():
-                skipped.append(Skipped(prefix + rel + "/", msg("Sladdede kopier fra XLENT scanner light.")))
+                skipped.append(Skipped(prefix + rel + "/", msg("Sladdede kopier fra {app}.", app=APP_NAME)))
             elif (here / d).is_symlink():
                 skipped.append(Skipped(prefix + rel + "/", msg("Snarvei til mappe følges ikke.")))
             else:

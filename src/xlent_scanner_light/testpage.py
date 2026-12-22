@@ -24,7 +24,7 @@ from importlib import resources
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-from xlent_scanner_light import __version__, desktop, dialogs, feedback, risk
+from xlent_scanner_light import APP_NAME, __version__, desktop, dialogs, feedback, risk
 from xlent_scanner_light.dialogs import NoDialog
 from xlent_scanner_light.extract import (
     SUPPORTED_SUFFIXES,
@@ -430,8 +430,9 @@ class Handler(BaseHTTPRequestHandler):
         page = page.replace("__I18N__", json.dumps(self._language_json(), ensure_ascii=False).replace("</", "<\\/"))
         page = page.replace("__DATA_DIR__", html.escape(str(app_data_dir())))
         page = page.replace("__APP__", "true" if self.app_mode else "false")
-        page = page.replace("__TITLE__", "XLENT scanner light" if self.app_mode else f"XLENT scanner light – {tr(msg('testside'))}")
-        page = page.replace("__HEADING__", "Scanner light" if self.app_mode else f"Scanner light – {tr(msg('testside'))}")
+        page = page.replace("__APP_NAME__", APP_NAME)
+        page = page.replace("__TITLE__", APP_NAME if self.app_mode else f"{APP_NAME} – {tr(msg('testside'))}")
+        page = page.replace("__HEADING__", APP_NAME if self.app_mode else f"{APP_NAME} – {tr(msg('testside'))}")
         page = page.replace("__SUFFIXES__", ", ".join(sorted(SUPPORTED_SUFFIXES)))
         self._send(HTTPStatus.OK, page.encode("utf-8"), "text/html; charset=utf-8", nonce)
 
@@ -632,7 +633,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def r_settings_export(self, body: dict):
         content = json.dumps(load_settings().to_dict(), ensure_ascii=False, indent=2).encode("utf-8")
-        return self._deliver(content, f"xlent-scanner-light-{tr(msg('innstillinger'))}.json")
+        return self._deliver(content, f"redaction-scanner-{tr(msg('innstillinger'))}.json")
 
     def _deliver(self, content: bytes, name: str):
         """Lagre-dialog i programvinduet, nedlasting i nettleseren."""
@@ -932,7 +933,7 @@ def serve(port: int = 0, open_browser: bool = True, save_dialog=None, folder_dia
         server = Server((HOST, 0), handler)
     url = page_url(server)
     if save_dialog is None:
-        print(f"XLENT scanner light testside: {url}  (Ctrl+C for å avslutte)")
+        print(f"{APP_NAME} testside: {url}  (Ctrl+C for å avslutte)")
     if open_browser:
         threading.Timer(0.5, webbrowser.open, args=(url,)).start()
     return server

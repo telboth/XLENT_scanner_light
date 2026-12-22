@@ -1,4 +1,4 @@
-"""Programvindu for XLENT scanner light.
+"""Programvindu for Redaction Scanner.
 
 Starter den lokale serveren (bare 127.0.0.1, tilfeldig port, token per oppstart) og
 viser siden i et eget vindu med PyWebView. På Windows brukes Edge WebView2, som
@@ -17,13 +17,11 @@ import tempfile
 import threading
 from pathlib import Path
 
-from xlent_scanner_light import __version__, desktop
+from xlent_scanner_light import APP_NAME, __version__, desktop
 from xlent_scanner_light.i18n import msg, tr
 from xlent_scanner_light.instance import Instance
 from xlent_scanner_light.settings import app_data_dir
 from xlent_scanner_light.testpage import page_url, serve
-
-TITLE = "XLENT scanner light"
 
 
 def _save_dialog_for(window):
@@ -98,7 +96,7 @@ def selftest() -> int:
         word.save(Path(tmp) / "f.docx")
         assert redact(Path(tmp) / "f.docx", Path(tmp) / "g.docx").ok
         assert Document(Path(tmp) / "g.docx").core_properties.author == ""
-    print(f"XLENT scanner light {__version__}: selvtest OK")
+    print(f"{APP_NAME} {__version__}: selvtest OK")
     return 0
 
 
@@ -178,7 +176,7 @@ def _run_window(instance: Instance, paths: list[Path], minimized: bool) -> int:
         if paths:
             opener.add(paths)
         url = page_url(server)
-        window = webview.create_window(f"{TITLE} {__version__}", url, width=1320, height=900, min_size=(900, 600),
+        window = webview.create_window(f"{APP_NAME} {__version__}", url, width=1320, height=900, min_size=(900, 600),
                                        hidden=minimized)
         language_changed = _language_hook(window, lambda: tray)
         language_changed()

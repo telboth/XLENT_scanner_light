@@ -62,7 +62,7 @@ if ((Running).Count -ne 1) { throw "Krysset avsluttet programmet selv om mappeva
 Set-Content -LiteralPath (Join-Path $work "nytt.txt") -Value "Kontaktperson: Kari Nordmann, fødselsnummer 14038540069." -Encoding utf8
 Wait-For "ny fil skannet og sladdet mens vinduet var skjult" {
   $r = (Api "/watch-get").results; $r.Count -ge 1 -and $r[0].risk -eq "svart" -and $r[0].copy.ok }
-$copy = Get-Content -LiteralPath (Join-Path $work "Sladdet\nytt_sladdet.txt") -Raw
+$copy = Get-Content -LiteralPath (Join-Path $work "redacted\nytt_sladdet.txt") -Raw
 if ($copy -match "14038540069|Nordmann") { throw "Kopien er ikke sladdet" }
 
 # Et nytt høyreklikk henter vinduet frem igjen.

@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from urllib.parse import urlparse
 
 from xlent_scanner_light.extract import HEADING, PAGE_FOOTER, PAGE_HEADER, Document
+from xlent_scanner_light.patterns import SHARE_PATH
 
 CATEGORIES = {
     "confidential": "Konfidensialitetsmarkør",
@@ -181,6 +182,17 @@ _INTERNAL_HOST = re.compile(
     re.IGNORECASE,
 )
 _SECRET_QUERY = re.compile(r"[?&](?:token|key|sig|signature|code|password|passwd|secret|sv)=", re.IGNORECASE)
+_SHARE_HOST = re.compile(
+    r"(?:^|\.)(?:drive\.google\.com|docs\.google\.com|1drv\.ms|onedrive\.live\.com|dropbox\.com|box\.com|"
+    r"wetransfer\.com|we\.tl)$",
+    re.IGNORECASE,
+)
+# Del av en delingslenke uten domene, f.eks. når en PDF har brutt lenken over to linjer.
+_SHARE_FRAGMENT_RE = re.compile(
+    r"(?<![\w/.])(?:[\w-]+\.)*[a-z]{2,}/(?:file|document|spreadsheets|presentation|forms|drawings)/d/[\w-]{10,}[^\s<>\"')\]]*",
+    re.IGNORECASE,
+)
+_SHARE_REASON = "delingslenke (kan gi tilgang til alle som har lenken)"
 _IPV4_RE = re.compile(r"(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.]|\.\d)")
 _VERSION_BEFORE = re.compile(r"(?:versjon|version|release|build|v)\s*[:=]?\s*$", re.IGNORECASE)
 
@@ -198,15 +210,24 @@ def _url_hits(doc: Document) -> list[Hit]:
                 continue
             internal = bool(_INTERNAL_HOST.search(host)) or _is_ip(host)
             secret = bool(_SECRET_QUERY.search(url))
+            share = bool(_SHARE_HOST.search(host)) or bool(SHARE_PATH.search(url))
             if secret:
                 reason = "lenke med tilgangsnøkkel i adressen"
+            elif share:
+                reason = _SHARE_REASON
             elif internal:
                 reason = "intern adresse"
             else:
                 reason = "nettadresse"
-            level = "sure" if internal or secret else "possible"
+            level = "sure" if internal or secret or share else "possible"
             out.append(Hit("url", url, level, reason, i, m.start(), m.start() + len(url)))
             url_spans.append((m.start(), m.start() + len(url)))
+        for m in _SHARE_FRAGMENT_RE.finditer(b.text):
+            if any(s <= m.start() < e for s, e in url_spans):
+                continue
+            frag = _TRAIL.sub("", m.group(0))
+            out.append(Hit("url", frag, "sure", _SHARE_REASON, i, m.start(), m.start() + len(frag)))
+            url_spans.append((m.start(), m.start() + len(frag)))
         for m in _IPV4_RE.finditer(b.text):
             if any(s <= m.start() < e for s, e in url_spans):
                 continue

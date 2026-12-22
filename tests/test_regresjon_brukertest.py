@@ -133,7 +133,10 @@ def _fake_key(seed: int, n: int = 32) -> str:
     import random
 
     rnd = random.Random(seed)
-    return "".join(rnd.choice("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789") for _ in range(n))
+    while True:  # som ekte nøkler: store og små bokstaver og flere sifre
+        k = "".join(rnd.choice("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789") for _ in range(n))
+        if sum(c.isdigit() for c in k) >= 5 and any(c.isupper() for c in k) and any(c.islower() for c in k):
+            return k
 
 
 @pytest.mark.parametrize("template", [
@@ -148,3 +151,42 @@ def test_random_keys_are_still_secrets(template, seed):
     from xlent_scanner_light.patterns import detect_patterns
 
     assert [p for p in detect_patterns(extract_text(text)) if p.category == "secret"], text
+
+
+# ---------------------------------------------------------------- brukertest 22.12: delingslenker som «hemmelighet»
+@pytest.mark.parametrize("template", [
+    "com/file/d/1{k}/view",  # Google Drive-lenke der domenet er kuttet av et linjeskift i PDF-en
+    "https://drive.google.com/file/d/1{k}/view?usp=sharing",
+    "https://docs.google.com/document/d/{k}/edit",
+    "https://www.dropbox.com/scl/fi/{k}/rapport.pdf?dl=0",
+    "https://api.example.com/v1/items/{k}/details",
+])
+def test_ids_in_link_paths_are_not_secrets(template):
+    from xlent_scanner_light.extract import extract_text
+    from xlent_scanner_light.patterns import detect_patterns
+
+    text = template.format(k=_fake_key(7))
+    assert not [p for p in detect_patterns(extract_text(text)) if p.category == "secret"], text
+
+
+@pytest.mark.parametrize("template", [
+    "https://hooks.slack.com/services/T0{k}",
+    "https://example.com/hent?id=4&sig={k}",
+    "https://discord.com/api/webhooks/123456/{k}",
+])
+def test_keys_in_webhooks_and_query_are_still_secrets(template):
+    from xlent_scanner_light.extract import extract_text
+    from xlent_scanner_light.patterns import detect_patterns
+
+    text = template.format(k=_fake_key(8))
+    assert [p for p in detect_patterns(extract_text(text)) if p.category == "secret"], text
+
+
+def test_share_links_are_reported_as_web_addresses():
+    from xlent_scanner_light.extract import extract_text
+    from xlent_scanner_light.scan import find_all
+
+    k = _fake_key(9)
+    for text in (f"Se https://drive.google.\ncom/file/d/1{k}/view", f"https://drive.google.com/file/d/1{k}/view"):
+        urls = [f for f in find_all(extract_text(text)) if f.category == "url" and "file/d" in f.text]
+        assert urls and urls[0].level == "sure" and "delingslenke" in urls[0].reason, text

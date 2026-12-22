@@ -106,11 +106,17 @@ def _replacement(t: Target) -> str:
     return f"[{LABELS.get(t.category, 'SLADDET')}]"
 
 
-def _target_rx(text: str) -> re.Pattern:
+def _target_rx(text: str, category: str = "") -> re.Pattern:
     """Hele forekomster av et mål. Grensen avhenger av tegnet i kanten: et beløp som «100»
-    skal treffes i «100kr», men ikke inne i «1000»; et navn ikke inne i et lengre ord."""
+    skal treffes i «100kr», men ikke inne i «1000»; et navn ikke inne i et lengre ord,
+    men gjerne i genitiv («Ola Nordmanns» -> «[NAVN]s»)."""
     left = r"(?<!\d)" if text[:1].isdigit() else r"(?<!\w)" if text[:1].isalnum() else ""
-    right = r"(?!\d)" if text[-1:].isdigit() else r"(?!\w)" if text[-1:].isalnum() else ""
+    if text[-1:].isdigit():
+        right = r"(?!\d)"
+    elif text[-1:].isalnum():
+        right = r"(?=s?(?!\w))" if category == "person_name" else r"(?!\w)"
+    else:
+        right = ""
     return re.compile(left + re.escape(text) + right)
 
 
@@ -118,7 +124,7 @@ def _replace_all(text: str, targets: list[Target]) -> tuple[str, int]:
     """Erstatter hele forekomster (ikke inne i lengre ord eller tall) av hvert mål."""
     n = 0
     for t in targets:
-        text, k = _target_rx(t.text).subn(_replacement(t), text)
+        text, k = _target_rx(t.text, t.category).subn(_replacement(t), text)
         n += k
     return text, n
 
@@ -413,7 +419,7 @@ def redact(
     for b in extract(dst).blocks:
         low = b.text.casefold()
         for t in targets:
-            if t.text.casefold() in low and re.search(_target_rx(t.text).pattern, b.text, re.IGNORECASE):
+            if t.text.casefold() in low and re.search(_target_rx(t.text, t.category).pattern, b.text, re.IGNORECASE):
                 where.setdefault(t.text, []).append(b.location)
     rep.residue = sorted(where)
     rep.residue_where = [f"«{t}» ({', '.join(dict.fromkeys(where[t]))})" for t in rep.residue]

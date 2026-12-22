@@ -89,7 +89,7 @@ def test_kan_slaas_av():
 @pytest.mark.parametrize(
     "text",
     [
-        "Kari Nordmann er sykmeldt med diagnosen diabetes type 2.",
+        "Den ansatte er sykmeldt med diagnosen diabetes type 2.",
         "Hun er sykmeldt med diagnosen diabetes type 2.",
         "Han fikk diagnosen epilepsi i fjor.",
     ],
@@ -97,6 +97,11 @@ def test_kan_slaas_av():
 def test_ukjent_person_gir_mulig_funn(text):
     found = _med(text)
     assert found and all(level == "possible" for _, level in found)
+
+
+def test_navngitt_person_gir_sikkert_funn():
+    found = _med("Kari Nordmann er sykmeldt med diagnosen diabetes type 2.")
+    assert found and all(level == "sure" for _, level in found)
 
 
 # Fra brukertest 22.12: engelsk dokument der forfatteren skriver om egen helse i første person.

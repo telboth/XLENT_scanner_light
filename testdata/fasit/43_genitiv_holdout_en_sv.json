@@ -1,0 +1,44 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/43_genitiv_holdout_en_sv.txt",
+  "format": "txt",
+  "language": "mixed",
+  "split": "holdout",
+  "complete": [
+    "person_name"
+  ],
+  "description": "Holdout: engelsk og svensk genitiv.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Laura Mitchell",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Daniel Hughes",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "James Parker",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Anna Sandström",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Johan Ekdahl",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": []
+}

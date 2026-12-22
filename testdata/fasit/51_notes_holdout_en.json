@@ -1,0 +1,81 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/51_notes_holdout_en.md",
+  "format": "md",
+  "language": "en",
+  "split": "holdout",
+  "complete": [
+    "ethnicity",
+    "religion",
+    "political_opinion",
+    "trade_union",
+    "sexual_orientation"
+  ],
+  "description": "Holdout: engelske intervjunotater med alle fire typer.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Mark Evans",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Christian Brown",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "religion",
+      "text": "Jew",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "political_opinion",
+      "text": "Labour Party",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "trade_union",
+      "text": "UNISON",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "sexual_orientation",
+      "text": "gay",
+      "count": 1,
+      "required": true,
+      "known_gap": "«Mark» alene gjenkjennes ikke som navn, og setningen har ikke noe pronomen. Funnet i holdout-målingen 22.12; ikke justert."
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Labour government",
+      "must_not_be": "political_opinion",
+      "reason": "Nyhet"
+    },
+    {
+      "text": "UNISON represents",
+      "must_not_be": "trade_union",
+      "reason": "Beskrivelse"
+    },
+    {
+      "text": "LGBT network",
+      "must_not_be": "sexual_orientation",
+      "reason": "Nettverk"
+    },
+    {
+      "text": "Christian",
+      "must_not_be": "religion",
+      "reason": "Fornavn"
+    },
+    {
+      "text": "believe",
+      "must_not_be": "religion",
+      "reason": "Vanlig verb"
+    }
+  ]
+}

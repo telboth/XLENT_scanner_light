@@ -1,0 +1,44 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/44_uten_navn_holdout.md",
+  "format": "md",
+  "language": "mixed",
+  "split": "holdout",
+  "complete": [
+    "person_name"
+  ],
+  "description": "Holdout, bare negative: flertall på -s, gatenavn og 's etter vanlige ord.",
+  "findings": [],
+  "must_not_flag": [
+    {
+      "text": "Frank Discussions",
+      "must_not_be": "person_name",
+      "reason": "Adjektiv og flertall"
+    },
+    {
+      "text": "Page Views",
+      "must_not_be": "person_name",
+      "reason": "Fagbegrep"
+    },
+    {
+      "text": "Dean Lists",
+      "must_not_be": "person_name",
+      "reason": "Vanlige ord"
+    },
+    {
+      "text": "Miles Points",
+      "must_not_be": "person_name",
+      "reason": "Vanlige ord"
+    },
+    {
+      "text": "Fridtjof Nansens",
+      "must_not_be": "person_name",
+      "reason": "Gatenavn"
+    },
+    {
+      "text": "Scrum Masters",
+      "must_not_be": "person_name",
+      "reason": "Rolle"
+    }
+  ]
+}

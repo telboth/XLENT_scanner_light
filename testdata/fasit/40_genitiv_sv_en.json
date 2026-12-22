@@ -1,0 +1,56 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/40_genitiv_sv_en.txt",
+  "format": "txt",
+  "language": "mixed",
+  "split": "tune",
+  "complete": [
+    "person_name"
+  ],
+  "description": "Svensk genitiv og engelsk 's og s', også med typografisk apostrof.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Karin Lindqvist",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Erik Bergström",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Nils Holmgren",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Emily Carter",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Michael Evans",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Sarah Williams",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Thomas Adams",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": []
+}

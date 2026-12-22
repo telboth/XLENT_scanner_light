@@ -1,6 +1,6 @@
 """Størrelsesgrense for bygget program. Feiler (kode 1) hvis en grense overskrides.
 
-Kjør: python tools/check_size.py --dir "dist/XLENT scanner light" [--installer dist/installer/*.exe]
+Kjør: python tools/check_size.py --dir "dist/Redaction Scanner" [--installer dist/installer/*.exe]
 v1.9.20 til sammenligning: Windows-installer 271 MB.
 """
 from __future__ import annotations

@@ -15,10 +15,14 @@ def _real():
     return d
 
 
-def test_windows_uses_powershell(monkeypatch):
+def test_windows_uses_powershell(monkeypatch, tmp_path):
     m = _real()
     monkeypatch.setattr(m.sys, "platform", "win32")
-    monkeypatch.setattr(m.shutil, "which", lambda n: "C:/ps.exe" if n == "powershell" else None)
+    monkeypatch.setattr(m.shutil, "which", lambda n: "C:/feil.exe")
+    ps = tmp_path / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    ps.parent.mkdir(parents=True)
+    ps.touch()
+    monkeypatch.setenv("SystemRoot", str(tmp_path))  # full sti, ikke oppslag i arbeidsmappen
     seen = {}
 
     def run(cmd, **kw):
@@ -27,7 +31,7 @@ def test_windows_uses_powershell(monkeypatch):
 
     monkeypatch.setattr(m.subprocess, "run", run)
     assert m.choose_folder() == "C:\\Users\\Kari\\Dokumenter\\Prosjekt Ø"
-    assert seen["cmd"][0] == "C:/ps.exe" and "-STA" in seen["cmd"]
+    assert seen["cmd"][0] == str(ps) and "-STA" in seen["cmd"]
     assert "FolderBrowserDialog" in seen["cmd"][-1]
 
 

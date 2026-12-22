@@ -1,0 +1,56 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/42_genitiv_holdout_da_nb.txt",
+  "format": "txt",
+  "language": "mixed",
+  "split": "holdout",
+  "complete": [
+    "person_name"
+  ],
+  "description": "Holdout: dansk og norsk genitiv.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Mette Kjærgaard",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Søren Vestergaard",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Jens Madsen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Hanne Solberg",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Kristian Aas",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Tone Myhre",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Tone",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": []
+}

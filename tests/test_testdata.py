@@ -15,7 +15,7 @@ def test_fasit_matches_documents():
 
 def test_fasit_schema_basics():
     files = sorted((TESTDATA / "fasit").glob("*.json"))
-    assert len(files) == 38
+    assert len(files) == 57
     splits = []
     for fp in files:
         data = json.loads(fp.read_text(encoding="utf-8"))
@@ -27,7 +27,7 @@ def test_fasit_schema_basics():
             assert {"category", "text", "count", "required"} <= item.keys()
         for item in data["must_not_flag"]:
             assert {"text", "must_not_be", "reason"} <= item.keys()
-    assert splits.count("holdout") == 11
+    assert splits.count("holdout") == 17
 
 
 def test_firma_adresser_helse_mot_fasit(capsys):

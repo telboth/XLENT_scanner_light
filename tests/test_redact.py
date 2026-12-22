@@ -123,3 +123,10 @@ def test_refuses_to_overwrite_original(tmp_path):
     with pytest.raises(ValueError):
         redact(src, src)
     assert default_output(src).name == "a_sladdet.txt"
+
+
+def test_names_in_genitive_are_redacted(tmp_path):
+    src, out = tmp_path / "a.txt", tmp_path / "b.txt"
+    src.write_text("Kari Hansen kom. Kari Hansens rapport og Ola Nordmanns team. Emily Carter's plan.", encoding="utf-8")
+    assert redact(src, out).ok
+    assert out.read_text(encoding="utf-8") == "[NAVN] kom. [NAVN]s rapport og [NAVN]s team. [NAVN]'s plan."

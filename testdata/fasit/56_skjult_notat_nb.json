@@ -1,0 +1,62 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/56_skjult_notat_nb.pdf",
+  "format": "pdf",
+  "language": "nb",
+  "split": "tune",
+  "description": "PDF med bokmerke, skjemafelt, merknad, vedlegg, tekstlag over bilde og tidligere versjoner.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Silje Haugen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Ingrid Bakken",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Marte Lunde",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Eirik Solberg",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Hanne Solheim",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Kristin Aasen",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [],
+  "hidden": {
+    "bokmerke": "Silje Haugen",
+    "skjemafelt": "Ingrid Bakken",
+    "usynlig tekst": "Marte Lunde",
+    "merknad": "Eirik Solberg",
+    "tekst i gjenbrukt element": "Hanne Solheim",
+    "tekstlag over bilde": "Kristin Aasen"
+  },
+  "raw_absent": {
+    "forfatter og tittel": "Torunn Myhre",
+    "XMP-metadata": "Sindre Fjeld",
+    "forfatter av merknad": "Halvard Brekke",
+    "vedlegg": "Jonas Haugland",
+    "tidligere versjon": "Lars Moen"
+  }
+}

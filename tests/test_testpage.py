@@ -5,7 +5,7 @@ import threading
 import urllib.error
 import urllib.request
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import pytest
 
@@ -46,7 +46,7 @@ def test_binds_to_localhost_only(server):
 
 
 def test_page_contains_token_and_text_analysis_works(server):
-    with urllib.request.urlopen(_url(server)) as r:
+    with urllib.request.urlopen(testpage.page_url(server)) as r:
         page = r.read().decode()
     token = server.RequestHandlerClass.token
     assert token in page
@@ -59,7 +59,7 @@ def test_page_contains_token_and_text_analysis_works(server):
 
 
 def test_logo_is_served_locally(server):
-    with urllib.request.urlopen(_url(server)) as r:
+    with urllib.request.urlopen(testpage.page_url(server)) as r:
         page = r.read().decode()
     assert '<img src="/logo.svg" alt="XLENT">' in page
     assert not {"__HEADING__", "__TITLE__", "__VERSION__", "__SUFFIXES__"} & set(re.findall(r"__[A-Z]+__", page))
@@ -139,7 +139,7 @@ def test_unsupported_type_is_rejected(server):
 def test_stale_token_tells_user_to_reload(server):
     status, result = _post(server, "/analyze-text", b"{}", {"Content-Type": "application/json", "X-Token": "gammel"})
     assert status == 403
-    assert "Last inn siden på nytt" in result["error"]
+    assert "vinduet som åpnet seg sist" in result["error"]
 
 
 def test_server_logs_request_without_content(server, capsys):
@@ -172,9 +172,9 @@ def test_app_mode_saves_via_dialog(tmp_path):
     try:
         assert srv.server_address[1] != testpage.PREFERRED_PORT
         token = srv.RequestHandlerClass.token
-        with urllib.request.urlopen(_url(srv)) as r:
+        with urllib.request.urlopen(testpage.page_url(srv)) as r:
             page = r.read().decode()
-        assert "const APP = true" in page and "<title>XLENT scanner light</title>" in page
+        assert "const APP = true" in page and "<title>Redaction Scanner</title>" in page
         data = (ROOT / "testdata" / "dokumenter" / "03_avtale_sv_en.pdf").read_bytes()
         status, result = _post(srv, "/redact-file", data, _file_headers(token, "avtale.pdf"))
         assert status == 200 and result["saved"] == str(target)
@@ -239,6 +239,21 @@ def test_folder_scan_report_and_redact(server, tmp_path):
     st = _wait(server)
     assert st["kind"] == "redact" and st["result"]["ok"] == 1
     assert "912 34 567" not in (tmp_path / "ut" / "a_sladdet.txt").read_text(encoding="utf-8")
+
+
+def test_redact_batch_defaults_to_redacted_subfolder(server, tmp_path):
+    src = tmp_path / "mappe"
+    src.mkdir()
+    (src / "a.txt").write_text(SENSITIVE, encoding="utf-8")
+    _api(server, "/scan-start", {"path": str(src)})
+    st = _wait(server)
+    assert st["result"]["default_out"] == str(src.resolve() / "redacted")
+    assert not (src / "redacted").exists()
+    status, st = _api(server, "/redact-batch", {})  # tomt felt: bruk forslaget, ingen dialog
+    assert status == 200
+    st = _wait(server)
+    assert st["result"]["ok"] == 1
+    assert (src / "redacted" / "a_sladdet.txt").exists()
 
 
 def test_scan_errors_are_readable(server, tmp_path):
@@ -367,3 +382,110 @@ def test_deny_add_from_selection(server):
     assert ("blacklist", "Seabright") in {(f["key"], f["text"]) for f in d["findings"]}
     status, _ = _api(server, "/deny-add", {"text": "x"})
     assert status == 400
+
+
+def test_tabs_are_not_nested():
+    """En fane inne i en annen vises aldri. Det skjedde da en avsluttende </div> forsvant i en fletting."""
+    from html.parser import HTMLParser
+
+    open_tags, tabs = [], []
+
+    class Tabs(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag in {"input", "img", "br", "meta"}:
+                return
+            a = dict(attrs)
+            if "tab" in (a.get("class") or "").split():
+                tabs.append((a["id"], list(open_tags)))
+            open_tags.append(tag)
+
+        def handle_endtag(self, tag):
+            assert open_tags.pop() == tag, f"feil avslutning </{tag}> på linje {self.getpos()[0]}"
+
+    Tabs().feed(testpage.PAGE)
+    assert open_tags == []
+    assert len(tabs) == 6 and all(parents == ["html", "body"] for _id, parents in tabs)
+
+
+def test_list_from_file_is_previewed_then_added(server, capsys):
+    token = server.RequestHandlerClass.token
+    _api(server, "/settings-save", {"clients": ["Solhaug AS"]})
+    content = "Kundenr;Kundenavn\n1;Fjordlys Konsult AS\n2;Bane AS\n3;Oslo\n4;solhaug as\n5;Fjordlys Konsult AS\n".encode("cp1252")
+    status, d = _post(server, "/list-read", content, {**_file_headers(token, "kunder.csv"), "X-List": "clients"})
+    c = d["columns"][0]
+    assert status == 200 and c["values"] == ["Fjordlys Konsult AS", "Bane AS"]
+    assert c["risky"] == [{"text": "Oslo", "reason": "stedsnavn"}] and c["existing"] == 1 and c["duplicates"] == 1
+    assert _api(server, "/settings-get")[1]["clients"] == ["Solhaug AS"]  # ingenting lagret ennå
+
+    status, d = _api(server, "/list-add", {"list": "clients", "values": c["values"], "short_names": True})
+    assert status == 200 and (d["names"], d["shorts"], d["skipped_shorts"]) == (2, 1, ["Bane"])
+    assert _api(server, "/settings-get")[1]["clients"] == ["Solhaug AS", "Fjordlys Konsult AS", "Bane AS", "Fjordlys Konsult"]
+    assert "Fjordlys" not in capsys.readouterr().out
+
+
+def test_list_add_refuses_too_many_and_unknown_list(server):
+    status, d = _api(server, "/list-add", {"list": "clients", "values": [f"Kunde {i}" for i in range(5001)]})
+    assert status == 400 and "Grensen er 5000" in d["error"]
+    assert _api(server, "/settings-get")[1]["clients"] == []
+    assert _api(server, "/list-add", {"list": "patterns", "values": ["x"]})[0] == 400
+
+
+def test_list_read_errors_and_whitelist_keeps_common_words(server):
+    token = server.RequestHandlerClass.token
+    status, d = _post(server, "/list-read", b"x", {**_file_headers(token, "gammel.xls"), "X-List": "clients"})
+    assert status == 400 and ".xlsx" in d["error"]
+    status, d = _post(server, "/list-read", b"Oslo\nBane\n", {**_file_headers(token, "ord.txt"), "X-List": "allow"})
+    assert d["columns"][0]["values"] == ["Oslo", "Bane"] and d["columns"][0]["risky"] == []
+
+
+def test_patterns_can_be_tried_without_saving(server):
+    status, d = _api(server, "/patterns-test", {"patterns_text": "Sak | SAK-\\d+", "text": "Se SAK-12"})
+    assert status == 200 and d["patterns"][0]["hits"] == ["SAK-12"]
+    s = _api(server, "/settings-get")[1]
+    assert s["patterns"] == [] and len(s["examples"]) >= 5
+
+
+# ---------------------------------------------------------------- valg av funn som sladdes
+def _redact_with_choice(srv, text, choice):
+    token = srv.RequestHandlerClass.token
+    headers = _file_headers(token, "notat.txt")
+    if choice is not None:
+        headers["X-Choice"] = quote(json.dumps(choice))
+    req = urllib.request.Request(_url(srv, "/redact-file"), data=text.encode(), headers=headers, method="POST")
+    with urllib.request.urlopen(req) as r:
+        report = json.loads(unquote(r.headers["X-Redaction-Report"]))
+        return r.read().decode("utf-8"), report
+
+
+def test_findings_carry_default_choice(server):
+    status, result = _api(server, "/analyze-text", {"text": SENSITIVE + " Konfidensielt. Leverandør: Nordlys Data AS."})
+    by_text = {f["text"]: f["redact"] for f in result["findings"]}
+    assert by_text["14038540069"] is True and by_text["Kari Nordmann"] is True
+    assert by_text["Nordlys Data AS"] is False  # firmanavn sladdes ikke som standard
+    assert any(v is None for v in by_text.values())  # merket «Konfidensielt» kan ikke sladdes
+
+
+def test_only_chosen_findings_are_redacted(server):
+    text = "Kari Nordmann ringte. Kari Nordmann har tlf. 912 34 567. Leverandør: Nordlys Data AS."
+    out, rep = _redact_with_choice(server, text, None)
+    assert "Kari Nordmann" not in out and "Nordlys Data AS" in out and rep["kept"] == 0
+    # Navnet skal stå (overalt), firmanavnet skal sladdes likevel. Kontrollen godtar det som står med vilje.
+    out, rep = _redact_with_choice(server, text, {"skip": ["Kari Nordmann"], "add": ["Nordlys Data AS"]})
+    assert out.count("Kari Nordmann") == 2 and "912 34 567" not in out and "Nordlys Data AS" not in out
+    assert rep["kept"] == 1 and rep["residue"] == 0
+    # Tekst som ikke er et funn, kan ikke legges til.
+    out, _ = _redact_with_choice(server, text, {"skip": [], "add": ["ringte"]})
+    assert "ringte" in out
+
+
+def test_bad_choice_header_gives_clear_error(server):
+    token = server.RequestHandlerClass.token
+    headers = {**_file_headers(token, "notat.txt"), "X-Choice": "ikke-json"}
+    status, result = _post(server, "/redact-file", SENSITIVE.encode(), headers)
+    assert status == 400 and "Valget av funn" in result["error"]
+
+
+def test_ai_keeps_unticked_values(server):
+    _, d = _api(server, "/ai-encode", {"text": SENSITIVE, "skip": [], "keep": ["Kari Nordmann"]})
+    assert "Kari Nordmann" in d["text"] and "14038540069" not in d["text"]
+    _api(server, "/ai-clear")

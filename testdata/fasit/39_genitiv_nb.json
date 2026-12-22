@@ -1,0 +1,68 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/39_genitiv_nb.txt",
+  "format": "txt",
+  "language": "nb",
+  "split": "tune",
+  "complete": [
+    "person_name"
+  ],
+  "description": "Norske navn som bare står i genitiv, og etternavn som selv ender på -s.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Ola Nordmann",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Silje Haugen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Eirik Dahl",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Ingrid Bakken",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Ingrid",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Jonas Moss",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Lars Fossnes",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Marte Lund",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Tesla",
+      "must_not_be": "person_name",
+      "reason": "Bilmerke etter navn i genitiv"
+    }
+  ]
+}

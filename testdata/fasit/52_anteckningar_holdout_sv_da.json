@@ -1,0 +1,70 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/52_anteckningar_holdout_sv_da.txt",
+  "format": "txt",
+  "language": "sv",
+  "split": "holdout",
+  "complete": [
+    "ethnicity",
+    "religion",
+    "political_opinion",
+    "trade_union",
+    "sexual_orientation"
+  ],
+  "description": "Holdout: svensk og dansk notat med alle fire typer.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Sara Lund",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Peter Holm",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "religion",
+      "text": "muslim",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "political_opinion",
+      "text": "Vänsterpartiet",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "sexual_orientation",
+      "text": "bisexuell",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "trade_union",
+      "text": "Dansk Metal",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Vänsterpartiet kräver",
+      "must_not_be": "political_opinion",
+      "reason": "Nyhet"
+    },
+    {
+      "text": "Moskén",
+      "must_not_be": "religion",
+      "reason": "Sted"
+    },
+    {
+      "text": "Dansk Metal har",
+      "must_not_be": "trade_union",
+      "reason": "Nyhet"
+    }
+  ]
+}

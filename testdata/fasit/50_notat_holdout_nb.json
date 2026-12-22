@@ -1,0 +1,58 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/50_notat_holdout_nb.docx",
+  "format": "docx",
+  "language": "nb",
+  "split": "holdout",
+  "complete": [
+    "ethnicity",
+    "religion",
+    "political_opinion",
+    "trade_union",
+    "sexual_orientation"
+  ],
+  "description": "Holdout: norsk notat med religion, parti og fagforening.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Ola Nilsen",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "religion",
+      "text": "katolikk",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "political_opinion",
+      "text": "Senterpartiet",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "trade_union",
+      "text": "Tekna",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Kirkens Bymisjon",
+      "must_not_be": "religion",
+      "reason": "Organisasjon"
+    },
+    {
+      "text": "Tekna arrangerer",
+      "must_not_be": "trade_union",
+      "reason": "Nyhet"
+    },
+    {
+      "text": "Senterpartiet vil",
+      "must_not_be": "political_opinion",
+      "reason": "Nyhet"
+    }
+  ]
+}

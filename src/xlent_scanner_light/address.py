@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass
 
 from xlent_scanner_light.extract import Document
+from xlent_scanner_light.i18n import msg
 from xlent_scanner_light.wordlists import load_wordlists
 
 # Gateendelser. Sammensatte ord («Storgata») matches på slutten, frittstående («Karl Johans gate») som eget ord.
@@ -125,11 +126,11 @@ def detect_addresses(doc: Document, person_blocks: set[int], company_blocks: set
             near_person = bool({i, i - 1, i - 2} & person_blocks)
             near_company = bool({i, i - 1, i - 2} & company_blocks)
             if near_company and not near_person:
-                level, reason = "possible", reason + "; trolig firmaadresse"
+                level, reason = "possible", msg("{reason}; trolig firmaadresse", reason=reason)
             out.append(AddressHit(text[s:e].rstrip(" ,."), level, reason, i, s, s + len(text[s:e].rstrip(" ,."))))
 
         for m in _POBOX_RE.finditer(text):
-            add(m.start(), m.end(), "sure", "postboks")
+            add(m.start(), m.end(), "sure", msg("postboks"))
         for m in _STREET_RE.finditer(text):
             trimmed = _trim_street(m.start("street"), m.group("street"))
             if trimmed is None:
@@ -138,30 +139,30 @@ def detect_addresses(doc: Document, person_blocks: set[int], company_blocks: set
             if street.lower() in _NOT_STREET or not street[:1].isupper():
                 continue
             if m.group("post"):
-                add(start, m.end(), "sure", "gateadresse med postnummer og sted")
+                add(start, m.end(), "sure", msg("gateadresse med postnummer og sted"))
                 continue
             # Postnummer og sted på neste linje (brevhode, signatur).
             nxt = doc.blocks[i + 1].text if i + 1 < len(doc.blocks) else ""
             if _POSTLINE_RE.match(nxt):
-                add(start, m.end(), "sure", "gateadresse, postnummer og sted på neste linje")
+                add(start, m.end(), "sure", msg("gateadresse, postnummer og sted på neste linje"))
                 pm = _POSTLINE_RE.match(nxt)
-                out.append(AddressHit(nxt.strip(), "sure", "postnummer og sted etter gateadresse", i + 1,
+                out.append(AddressHit(nxt.strip(), "sure", msg("postnummer og sted etter gateadresse"), i + 1,
                                       pm.start("post"), pm.end("place")))
             else:
-                add(start, m.end(), "possible", "gatenavn og husnummer")
+                add(start, m.end(), "possible", msg("gatenavn og husnummer"))
         for m in _RESIDENCE_RE.finditer(text):
             if _is_place(m.group("place")):
-                add(m.start("street"), m.end("street"), "possible", "bosted: gatenavn uten husnummer")
+                add(m.start("street"), m.end("street"), "possible", msg("bosted: gatenavn uten husnummer"))
         # Linjeskift mellom «lives in» og gatenavnet (tekstfiler, PDF).
         if i > 0 and _RESIDENCE_TAIL_RE.search(doc.blocks[i - 1].text):
             m = _RESIDENCE_HEAD_RE.match(text)
             if m and _is_place(m.group("place")):
-                add(m.start("street"), m.end("street"), "possible", "bosted: gatenavn uten husnummer")
+                add(m.start("street"), m.end("street"), "possible", msg("bosted: gatenavn uten husnummer"))
         for m in _EN_RE.finditer(text):
             sure = bool(m.group("zip"))
             # «Way», «Place», «Square» o.l. er også vanlige ord i navn («5 Data Way»): krever postnummer.
             if not sure and m.group("street").split()[-1] in _EN_AMBIGUOUS:
                 continue
             add(m.start(), m.end(), "sure" if sure else "possible",
-                "street address with postcode" if sure else "husnummer og gatenavn")
+                msg("engelsk gateadresse med postnummer") if sure else msg("husnummer og gatenavn"))
     return out

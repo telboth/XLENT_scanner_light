@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from xlent_scanner_light.extract import Document
+from xlent_scanner_light.i18n import msg
 
 # Kategorier, i prioritet ved overlapp (først vinner).
 CATEGORIES = {
@@ -345,37 +346,37 @@ def _scan_block(text: str) -> list[tuple[str, int, int, str, str]]:
 
     for label, rx in _SECRET_PATTERNS:
         for m in rx.finditer(text):
-            out.append(("secret", m.start(), m.end(), "sure", label))
+            out.append(("secret", m.start(), m.end(), "sure", msg(label)))
     for m in _ENTROPY_RE.finditer(text):
         if _random_token(m.group(1)) and not _url_path_id(text, m.start(1), m.end(1)):
-            out.append(("secret", m.start(1), m.end(1), "possible", "lang tilfeldig streng (mulig nøkkel)"))
+            out.append(("secret", m.start(1), m.end(1), "possible", msg("lang tilfeldig streng (mulig nøkkel)")))
 
     for m in _CARD_RE.finditer(text):
         d = _digits(m.group(1))
         brand = _card_brand(d)
         if brand and _luhn(d):
-            out.append(("credit_card", m.start(1), m.end(1), "sure", f"{brand}, gyldig Luhn"))
+            out.append(("credit_card", m.start(1), m.end(1), "sure", msg("{brand}, gyldig Luhn", brand=brand)))
 
     for m in _IBAN_RE.finditer(text):
         if valid_iban(m.group(1)):
-            out.append(("iban", m.start(1), m.end(1), "sure", "gyldig IBAN-kontroll (mod 97)"))
+            out.append(("iban", m.start(1), m.end(1), "sure", msg("gyldig IBAN-kontroll (mod 97)")))
 
     for m in _FNR_RE.finditer(text):
         s = m.group(1) + m.group(2)
         date_ok, dnr = _fnr_date_ok(s)
         if valid_fnr(s):
             out.append(("fodselsnummer_no", m.start(), m.end(), "sure",
-                        "D-nummer, gyldige kontrollsifre" if dnr else "gyldig dato og kontrollsifre"))
+                        msg("D-nummer, gyldige kontrollsifre") if dnr else msg("gyldig dato og kontrollsifre")))
         elif date_ok and not valid_konto(s):
             out.append(("fodselsnummer_no", m.start(), m.end(), "possible",
-                        "format som fødselsnummer, men feil kontrollsiffer"))
+                        msg("format som fødselsnummer, men feil kontrollsiffer")))
 
     for m in _CVR_RE.finditer(text):
         n = m.group("n")
         if valid_cvr(n):
-            out.append(("cvr_dk", m.start("n"), m.end("n"), "sure", "dansk CVR-nr., gyldig mod 11"))
+            out.append(("cvr_dk", m.start("n"), m.end("n"), "sure", msg("dansk CVR-nr., gyldig mod 11")))
         elif m.group(0)[:2].lower() == "cv":
-            out.append(("cvr_dk", m.start("n"), m.end("n"), "possible", "CVR-ledetekst, men feil kontrollsiffer"))
+            out.append(("cvr_dk", m.start("n"), m.end("n"), "possible", msg("CVR-ledetekst, men feil kontrollsiffer")))
 
     for m in _SE_DK_RE.finditer(text):
         if m.group(5):
@@ -387,29 +388,29 @@ def _scan_block(text: str) -> list[tuple[str, int, int, str, str]]:
             ten = six + four
         kind = _se_kind(ten)
         if kind in {"personnummer", "samordningsnummer"}:
-            out.append(("personnummer_se", m.start(), m.end(), "sure", f"{kind}, gyldig Luhn"))
+            out.append(("personnummer_se", m.start(), m.end(), "sure", msg("personnummer, gyldig Luhn") if kind == "personnummer" else msg("samordningsnummer, gyldig Luhn")))
         elif kind == "orgnr":
-            out.append(("org_nr_se", m.start(), m.end(), "sure", "svensk org.nr., gyldig Luhn"))
+            out.append(("org_nr_se", m.start(), m.end(), "sure", msg("svensk org.nr., gyldig Luhn")))
         elif m.group(3) == "-" and not m.group(1) and _cpr_date_ok(ten):
             mod11 = sum(int(c) * w for c, w in zip(ten, _CPR_W)) % 11 == 0
             # CPR utstedt etter 2007 følger ikke alltid mod 11, så datoformatet alene gir "mulig".
             out.append(("cpr_dk", m.start(), m.end(), "sure" if mod11 else "possible",
-                        "CPR, gyldig mod 11" if mod11 else "datoformat ddmmåå-nnnn (CPR uten mod 11)"))
+                        msg("CPR, gyldig mod 11") if mod11 else msg("datoformat ddmmåå-nnnn (CPR uten mod 11)")))
 
     for m in _KONTO_RE.finditer(text):
         d = _digits(m.group(0))
         if valid_konto(d) and not valid_fnr(d):
-            out.append(("bank_account_no", m.start(), m.end(), "sure", "gyldig kontrollsiffer (mod 11)"))
+            out.append(("bank_account_no", m.start(), m.end(), "sure", msg("gyldig kontrollsiffer (mod 11)")))
         elif _KONTO_CONTEXT.search(text[max(0, m.start() - 160):m.start()]) and not _looks_like_date(d[:8]):
             out.append(("bank_account_no", m.start(), m.end(), "possible",
-                        "kontonummerformat etter «konto/account», men feil kontrollsiffer"))
+                        msg("kontonummerformat etter «konto/account», men feil kontrollsiffer")))
 
     for m in _ORGNR_RE.finditer(text):
         if valid_orgnr_no(_digits(m.group(0))):
-            out.append(("org_nr_no", m.start(), m.end(), "sure", "gyldig kontrollsiffer (mod 11)"))
+            out.append(("org_nr_no", m.start(), m.end(), "sure", msg("gyldig kontrollsiffer (mod 11)")))
 
     for m in EMAIL_RE.finditer(text):
-        out.append(("email", m.start(), m.end(), "sure", "e-postadresse"))
+        out.append(("email", m.start(), m.end(), "sure", msg("e-postadresse")))
 
     for m in _PHONE_RE.finditer(text):
         raw = m.group(0)
@@ -428,14 +429,14 @@ def _scan_block(text: str) -> list[tuple[str, int, int, str, str]]:
         ):
             continue  # del av en lengre tallrekke (tabell, akse), ikke et telefonnummer
         if intl:
-            reason = "internasjonalt nummer med landkode"
+            reason = msg("internasjonalt nummer med landkode")
         elif has_context:
-            reason = "telefonformat med «tlf/mobil» foran"
+            reason = msg("telefonformat med «tlf/mobil» foran")
         else:
-            reason = "nordisk telefonformat"
+            reason = msg("nordisk telefonformat")
         out.append(("phone", m.start(), m.end(), "sure", reason))
     for m in _PHONE_NANP_RE.finditer(text):
-        out.append(("phone", m.start(), m.end(), "sure", "nordamerikansk telefonformat"))
+        out.append(("phone", m.start(), m.end(), "sure", msg("nordamerikansk telefonformat")))
     return out
 
 

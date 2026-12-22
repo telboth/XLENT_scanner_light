@@ -14,27 +14,34 @@ on:
 
 permissions:
   contents: read
+  actions: read  # for å hente den forrige installeren til oppgraderingsprøven
 
 jobs:
   build:
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           python-version: "3.13"
       - name: Avhengigheter
         run: uv sync --locked --extra app --group build
       - name: Tester
         run: uv run pytest -q
+      - name: Vinduet sender ikke krasjrapporter
+        shell: pwsh
+        run: |
+          uv run python tools/check_webview.py --standard
+          uv run python tools/check_webview.py
+          if ($LASTEXITCODE -ne 0) { throw "Vinduet er ikke satt opp som privacy.py skal gjøre" }
       - name: PyInstaller
         working-directory: packaging
         run: uv run pyinstaller xlent_scanner_light.spec --noconfirm --distpath ..\dist --workpath ..\build
       - name: Selvtest av bygget program
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath "dist\XLENT scanner light\XLENT scanner light.exe" -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath "dist\Redaction Scanner\Redaction Scanner.exe" -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
           if ($p.ExitCode -ne 0) { throw "Selvtest feilet med kode $($p.ExitCode)" }
       - name: Inno Setup
         shell: pwsh
@@ -45,19 +52,40 @@ jobs:
           & $iscc "/DAppVersion=$version" packaging\windows\installer.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC feilet" }
       - name: Størrelsesgrense
-        run: uv run python tools/check_size.py --dir "dist/XLENT scanner light" --installer "dist/installer/*.exe"
+        run: uv run python tools/check_size.py --dir "dist/Redaction Scanner" --installer "dist/installer/*.exe"
+      # Den siste installeren brukerne har fått (0.6.0). Bytt run-id når en ny versjon er delt.
+      # Artefakter utløper etter en tid; da hoppes prøven over med en advarsel.
+      - name: Hent forrige installer
+        id: old
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: xlent-scanner-light-windows
+          run-id: 51034778358
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: old-installer
+      - name: Oppgradering fra forrige versjon med innstillinger
+        if: steps.old.outcome == 'success'
+        shell: pwsh
+        run: packaging/windows/test_upgrade.ps1 -OldSetup (Get-ChildItem old-installer\*.exe | Select-Object -First 1).FullName
+      - name: Advarsel om oppgraderingsprøven
+        if: steps.old.outcome != 'success'
+        run: echo "::warning::Fant ikke den forrige installeren; oppgraderingsprøven er hoppet over."
       - name: Stille installasjon og selvtest av installert program
         shell: pwsh
         run: |
           $setup = Get-ChildItem dist\installer\*.exe | Select-Object -First 1
           $p = Start-Process -FilePath $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Installasjon feilet med kode $($p.ExitCode)" }
-          $exe = Join-Path $env:LOCALAPPDATA "Programs\XLENT scanner light\XLENT scanner light.exe"
+          $exe = Join-Path $env:LOCALAPPDATA "Programs\Redaction Scanner\Redaction Scanner.exe"
           $t = Start-Process -FilePath $exe -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
           if ($t.ExitCode -ne 0) { throw "Selvtest av installert program feilet" }
+      - name: Høyreklikk, ett vindu og avinstallering
+        shell: pwsh
+        run: packaging/windows/test_installed.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: xlent-scanner-light-windows
+          name: redaction-scanner-windows
           path: dist/installer/*.exe
           retention-days: 14
 
@@ -70,7 +98,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: xlent-scanner-light-windows
+          name: redaction-scanner-windows
       - name: Last opp til release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

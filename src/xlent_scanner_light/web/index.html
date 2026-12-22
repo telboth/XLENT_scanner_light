@@ -111,6 +111,11 @@ td.detail { background:#fafbfc; }
   <div class="row"><button id="btn-save-settings">Lagre</button><span class="note" id="settings-note"></span></div>
 </section>
 <section>
+  <h2>Feiltreff til utviklerne</h2>
+  <p class="note">Hver gang du trykker «Ikke sensitivt», lagres en beskrivelse av feiltreffet: type, begrunnelse og formen på teksten («Aaaa Aaaaaaaa» for et navn). Selve teksten og resten av dokumentet lagres ikke. Eksporter filen og send den til den som har gitt deg programmet.</p>
+  <div class="row"><span id="fb-count" class="pill">0 feiltreff</span><button class="ghost" id="btn-fb-export">Eksporter feiltreff ...</button><button class="ghost" id="btn-fb-clear">Tøm</button><span class="note" id="fb-note"></span></div>
+</section>
+<section>
   <h2>Eksporter og importer</h2>
   <p class="note">Del innstillingene med kolleger, eller ta dem med til en annen maskin. Filen er vanlig JSON.</p>
   <div class="row">
@@ -149,10 +154,10 @@ async function api(path, body) {
 }
 
 // ---------------------------------------------------------------- funnlister
-function findingRows(findings) {
+function findingRows(findings, fmt) {
   return findings.map(f => {
     const sig = f.signals.map(x => `<span class="${x.weight >= 0 ? "pos" : "neg"}">${esc(x.name)} (${x.weight > 0 ? "+" : ""}${x.weight})</span>`).join(", ");
-    return `<tr><td><b>${esc(f.text)}</b></td><td>${esc(f.category)}</td><td>${esc(f.level)}${f.score !== null ? ` (${f.score})` : ""}</td><td class="sig">${esc(f.location)}</td><td class="sig">${sig || esc(f.reason)}</td><td><button class="link allow" data-text="${esc(f.text)}" title="Legg til i hvitelisten">Ikke sensitivt</button></td></tr>`;
+    return `<tr><td><b>${esc(f.text)}</b></td><td>${esc(f.category)}</td><td>${esc(f.level)}${f.score !== null ? ` (${f.score})` : ""}</td><td class="sig">${esc(f.location)}</td><td class="sig">${sig || esc(f.reason)}</td><td><button class="link allow" data-text="${esc(f.text)}" data-f="${esc(JSON.stringify({ key: f.key, level: f.level, score: f.score, reason: f.reason, signals: f.signals, location: f.location, format: fmt || "" }))}" title="Legg til i hvitelisten og registrer som feiltreff (uten dokumenttekst)">Ikke sensitivt</button></td></tr>`;
   }).join("");
 }
 const FINDINGS_HEAD = `<table><thead><tr><th>Funn</th><th>Type</th><th>Nivå</th><th>Hvor</th><th>Begrunnelse</th><th></th></tr></thead><tbody>`;
@@ -160,7 +165,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("button.allow");
   if (!b) return;
   b.disabled = true;
-  const data = await api("/allow-add", { text: b.dataset.text }).catch(err => ({ error: err.message }));
+  const data = await api("/allow-add", { text: b.dataset.text, finding: JSON.parse(b.dataset.f || "{}") }).catch(err => ({ error: err.message }));
   if (data.error) { b.textContent = data.error; return; }
   document.querySelectorAll("button.allow").forEach(x => {
     if (x.dataset.text.toLowerCase() === b.dataset.text.toLowerCase()) { x.closest("tr").classList.add("allowed"); x.replaceWith(Object.assign(document.createElement("span"), { className: "note", textContent: "I hvitelisten" })); }
@@ -175,7 +180,7 @@ function render(data, label) {
   if (data.status === "not_checked") h += `<div class="warn">Ikke kontrollert.</div>`;
   for (const w of data.warnings) h += `<div class="warn">${esc(w)}</div>`;
   if (!data.findings.length) h += `<p class="empty">Ingen funn.</p>`;
-  else h += FINDINGS_HEAD + findingRows(data.findings) + `</tbody></table><p class="note">«Ikke sensitivt» legger teksten i hvitelisten. Det gjelder fra neste analyse.</p>`;
+  else h += FINDINGS_HEAD + findingRows(data.findings, data.format) + `</tbody></table><p class="note">«Ikke sensitivt» legger teksten i hvitelisten (gjelder fra neste analyse) og registrerer et feiltreff du kan sende til utviklerne under Innstillinger. Feiltreffet lagres uten selve teksten.</p>`;
   h += `<div class="doc">` + data.blocks.map(b => `<div><span class="loc">${esc(b.location)}</span>${b.html}</div>`).join("") + `</div>`;
   result.innerHTML = h;
 }
@@ -348,7 +353,7 @@ async function toggleDetail(i, btn) {
   const f = lastBatch.files[i];
   let findings = f.findings;
   if (f.total > findings.length) findings = (await api("/batch-file", { index: i })).findings || findings;
-  cell.innerHTML = FINDINGS_HEAD + findingRows(findings) + `</tbody></table>` + f.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join("");
+  cell.innerHTML = FINDINGS_HEAD + findingRows(findings, f.file.split(".").pop()) + `</tbody></table>` + f.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join("");
   row.hidden = false; btn.textContent = "Skjul";
 }
 async function saveReport(fmt) {
@@ -374,6 +379,7 @@ function fillSettings(d) {
   for (const k of ["allow", "deny", "clients", "ignore"]) document.getElementById("s-" + k).value = d[k].join("\n");
   document.getElementById("s-patterns").value = d.patterns_text;
   document.getElementById("s-possible").checked = d.redact_possible;
+  document.getElementById("fb-count").textContent = `${d.feedback} feiltreff`;
   document.getElementById("s-groups").innerHTML = Object.entries(d.groups).map(([k, label]) =>
     `<label><input type="checkbox" class="grp" value="${esc(k)}" ${d.disabled.includes(k) ? "" : "checked"}> ${esc(label)}</label>`).join("");
 }
@@ -414,6 +420,21 @@ document.getElementById("import-file").onchange = async e => {
   if (d.error) { note.innerHTML = `<div class="warn err">Ikke importert: ${esc(d.error)}</div>`; return; }
   fillSettings(d);
   note.innerHTML = `<div class="ok">Importert fra ${esc(f.name)} (${mode === "merge" ? "lagt til" : "erstattet"}).</div>`;
+};
+async function saveFile(path, fallbackName, note) {
+  try {
+    const r = await fetch(path, { method: "POST", body: "{}", headers: { "X-Token": TOKEN, "Content-Type": "application/json" } });
+    if (!r.ok) { note.textContent = (await r.json()).error; return; }
+    if (APP) { const d = await r.json(); note.textContent = d.cancelled ? "Avbrutt." : `Lagret: ${d.saved}`; return; }
+    const name = decodeURIComponent((r.headers.get("Content-Disposition") || "").split("''")[1] || fallbackName);
+    download(await r.blob(), name);
+    note.textContent = `Lastet ned: ${name}`;
+  } catch (e) { note.textContent = offline(e); }
+}
+document.getElementById("btn-fb-export").onclick = () => saveFile("/feedback-export", "feiltreff.json", document.getElementById("fb-note"));
+document.getElementById("btn-fb-clear").onclick = async () => {
+  if (!confirm("Slette alle registrerte feiltreff? Hvitelisten beholdes.")) return;
+  await api("/feedback-clear"); loadSettings(); document.getElementById("fb-note").textContent = "Tømt.";
 };
 loadSettings();
 </script>

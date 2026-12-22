@@ -24,7 +24,7 @@ from importlib import resources
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-from xlent_scanner_light import __version__, dialogs, risk
+from xlent_scanner_light import __version__, dialogs, feedback, risk
 from xlent_scanner_light.dialogs import NoDialog
 from xlent_scanner_light.extract import (
     SUPPORTED_SUFFIXES,
@@ -146,6 +146,8 @@ JSON_ROUTES = {
     "/allow-add": "r_allow_add",
     "/settings-import": "r_settings_import",
     "/settings-export": "r_settings_export",
+    "/feedback-export": "r_feedback_export",
+    "/feedback-clear": "r_feedback_clear",
 }
 TIMED_ROUTES = {"/analyze-text", "/analyze-file", "/redact-file", "/scan-upload"}
 
@@ -449,7 +451,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _settings_json(self, s: Settings) -> dict:
         return {**s.to_dict(), "patterns_text": format_patterns_text(s.patterns), "path": str(settings_path()),
-                "groups": OPTIONAL_GROUPS}
+                "groups": OPTIONAL_GROUPS, "feedback": len(feedback.entries())}
 
     def r_settings_get(self, body: dict):
         return self._json(HTTPStatus.OK, self._settings_json(load_settings()))
@@ -504,8 +506,18 @@ class Handler(BaseHTTPRequestHandler):
         s = load_settings()
         s = Settings.from_dict({**s.to_dict(), "allow": [*s.allow, text]})
         save_settings(s)
+        if isinstance(body.get("finding"), dict):
+            # Lokal tilbakemelding uten selve teksten (se feedback.py).
+            feedback.record({**body["finding"], "text": text})
         _log("Hvitelisten er oppdatert.")
-        return self._json(HTTPStatus.OK, {"allow": len(s.allow)})
+        return self._json(HTTPStatus.OK, {"allow": len(s.allow), "feedback": len(feedback.entries())})
+
+    def r_feedback_export(self, body: dict):
+        return self._deliver(feedback.export().encode("utf-8"), f"feiltreff_{time.strftime('%Y%m%d')}.json")
+
+    def r_feedback_clear(self, body: dict):
+        feedback.clear()
+        return self._json(HTTPStatus.OK, {"feedback": 0})
 
     def _drain(self, length: int) -> None:
         remaining = length

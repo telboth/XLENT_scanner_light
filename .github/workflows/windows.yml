@@ -2,7 +2,9 @@ name: windows
 
 # Bygger Windows-installeren, kjører selvtest på det bygde programmet og sjekker størrelsen.
 # Kjører på pull requests (slik at bygget alltid er testet), manuelt og på versjonstagger.
-# På en tag v* lastes installeren opp til en GitHub-release.
+# På en tag v* lastes installeren opp til en GitHub-release som UTKAST (prerelease).
+# Et utkast er bare synlig for dem med tilgang til repoet; det blir offentlig først
+# når noen trykker «Publish release» på GitHub.
 
 on:
   pull_request:
@@ -74,5 +76,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "Windows-installer bygget av GitHub Actions."
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --draft --prerelease \
+              --notes "Windows-installer bygget av GitHub Actions. Ikke kodesignert. Veiledning: docs/testveiledning.md"
           gh release upload "$GITHUB_REF_NAME" *.exe --repo "$GITHUB_REPOSITORY" --clobber

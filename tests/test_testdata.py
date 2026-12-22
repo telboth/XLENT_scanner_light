@@ -15,7 +15,7 @@ def test_fasit_matches_documents():
 
 def test_fasit_schema_basics():
     files = sorted((TESTDATA / "fasit").glob("*.json"))
-    assert len(files) == 52
+    assert len(files) == 57
     splits = []
     for fp in files:
         data = json.loads(fp.read_text(encoding="utf-8"))

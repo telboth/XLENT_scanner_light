@@ -89,6 +89,20 @@ uv run xlent-scanner-light-scan arkiv.zip --sladd-til sladdet
   som standard («K*** No******»); `--med-verdier` tar dem med. Full sti til mappen står ikke i rapporten.
 - `--sladd-til MAPPE` lager sladdede kopier med samme mappestruktur. Originalene endres ikke.
 
+## Skjult informasjon
+
+Kopien skal være ren også der leseren ikke ser (`ooxml.py`, `pdfclean.py`). Skanningen leser de
+samme stedene, og kontrollen etterpå går gjennom selve filen i tillegg til den vanlige lesingen.
+
+| Behandling | Hva |
+|---|---|
+| Fjernes | Forfatter, firma, tittel og egendefinerte egenskaper, forfatter av kommentarer og endringer, lokale filstier, miniatyrbilde, skrivere, egendefinert XML, slettet tekst med sporing, fotograf og sted i JPEG/PNG, XMP, vedlegg og tidligere versjoner i PDF, tekniske hoder og vedlegg i e-post, innebygde filer som ikke kan leses |
+| Sladdes som annen tekst | Kommentarer, fotnoter, tekstbokser, topp- og bunntekst, alternativ tekst, felt, skjulte ark, arkfaner, merknader, valglister, formler, pivotdata, eksterne koblinger, diagrammer med innebygd arbeidsbok, talenotater, skjulte lysbilder, maler, bokmerker, skjemafelt, HTML-delen av e-post, filnavn |
+| Meldes | Bilder, lyd, video, makroer og andre data som ikke kan leses |
+
+Følsomhetsetiketter fra Microsoft Purview beholdes, men ikke hvem som satte dem. Mål med
+`uv run python tools/measure_hidden.py`, som åpner kopiene uten å bruke programmets egen lesing.
+
 ## Høyreklikk og mappevakt
 
 - Installeren legger «Skann med XLENT» i høyreklikkmenyen for støttede filtyper, ZIP og mapper

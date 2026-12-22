@@ -1,0 +1,70 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/55_skjult_presentasjon_nb.pptx",
+  "format": "pptx",
+  "language": "nb",
+  "split": "tune",
+  "description": "PowerPoint med diagram, innebygd arbeidsbok, gruppe, notat, skjult lysbilde, mal og kommentar.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Silje Haugen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Ingrid Bakken",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Kristin Aasen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Eirik Solberg",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Hanne Solheim",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Marte Lunde",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Jonas Haugland",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [],
+  "hidden": {
+    "diagram og innebygd arbeidsbok": "Silje Haugen",
+    "gruppert tekstboks": "Ingrid Bakken",
+    "alternativ tekst": "Kristin Aasen",
+    "talenotat": "Eirik Solberg",
+    "skjult lysbilde": "Hanne Solheim",
+    "lysbildemal": "Marte Lunde",
+    "kommentar": "Jonas Haugland"
+  },
+  "raw_absent": {
+    "forfatter": "Torunn Myhre",
+    "sist endret av": "Sindre Fjeld",
+    "forfatter av kommentar": "Gunnar Holte",
+    "firma": "Nordfjord Rådgivning",
+    "leder": "Astrid Vik",
+    "fotograf (EXIF)": "Vidar Strand"
+  }
+}

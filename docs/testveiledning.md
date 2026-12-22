@@ -136,7 +136,12 @@ Skriv hva du gjorde og hva som skjedde. Ikke legg ved dokumentinnhold.
 ## Kjente begrensninger
 
 - Skannede PDF-er uten tekstlag kan ikke leses (ingen OCR). De merkes «ikke kontrollert».
-- I PDF-er blir sladdede linjer til et bilde av linjen; resten av siden er fortsatt tekst.
+- I PDF-er blir sladdede linjer til et bilde av linjen; resten av siden er fortsatt tekst. Ligger teksten
+  over et bilde (skannet side med tekstgjenkjenning), blir hele siden et bilde.
+- Tekst i bilder og skjermbilder leses ikke. Programmet sier fra hvor mange bilder filen har.
+- I kopien er forfatter, firma og andre egenskaper, slettet tekst med sporing og innebygde filer som
+  ikke kan leses, fjernet. Kommentarer er med, men sladdet og uten navn på den som skrev dem.
+- Tall som er regnet ut fra et sladdet beløp (en sum, for eksempel), sladdes ikke av seg selv.
 - Navn finnes best på norsk, svensk, dansk og engelsk. Fornavn alene uten slektsord, og
   fornavn som også er stedsnavn (som Sander), blir ofte ikke funnet.
 - Firmanavn uten selskapsform finnes ikke: bruk svartelisten eller kundelisten.

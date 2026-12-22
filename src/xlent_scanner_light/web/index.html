@@ -501,8 +501,7 @@ async function redactFile() {
       return;
     }
     const rep = JSON.parse(decodeURIComponent(r.headers.get("X-Redaction-Report") || "%7B%7D"));
-    const dot = lastFile.name.lastIndexOf(".");
-    download(await r.blob(), lastFile.name.slice(0, dot) + "_sladdet" + lastFile.name.slice(dot));
+    download(await r.blob(), rep.file_name);
     note.textContent = `Ferdig: ${rep.replaced} erstatninger, kontrollert uten rester.` + (rep.warnings || []).map(w => " " + w).join("");
   } catch (e) { note.textContent = "Sladdingen feilet."; }
 }

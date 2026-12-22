@@ -48,7 +48,7 @@ from xlent_scanner_light.pattern_examples import (
 )
 from xlent_scanner_light.patterns import CATEGORIES
 from xlent_scanner_light.pseudonym import Mapping, document_text
-from xlent_scanner_light.redact import redact
+from xlent_scanner_light.redact import copy_name, redact, targets_from_findings
 from xlent_scanner_light.report import render as render_report
 from xlent_scanner_light.scan import (
     LABELS,
@@ -449,7 +449,7 @@ class Handler(BaseHTTPRequestHandler):
                         result = self._ai_encode(document_text(doc), doc, skip)
                         result["warnings"] = doc.warnings
                     else:
-                        result = analyze_document(extract(src), load_settings())
+                        result = analyze_document(extract(src, name=name), load_settings())
                     result["file_name"] = name
                 # Svaret sendes først når den midlertidige mappen er slettet.
                 return self._json(HTTPStatus.OK, result)
@@ -812,7 +812,10 @@ class Handler(BaseHTTPRequestHandler):
         suffix = src.suffix
         dst = folder / f"sladdet{suffix}"
         settings = load_settings()
-        rep = redact(src, dst, settings=settings, include_possible=settings.redact_possible)
+        # Filen ligger under et midlertidig navn her, så det egentlige navnet må tas med for seg.
+        targets = targets_from_findings(find_all(extract(src, name=name), settings), settings.redact_possible,
+                                        settings.redact_companies)
+        rep = redact(src, dst, targets=targets)
         report = {
             "replaced": rep.replaced,
             "targets": len(rep.targets),
@@ -828,10 +831,11 @@ class Handler(BaseHTTPRequestHandler):
                           + ". Legg dem i hvitelisten hvis de ikke er sensitive, eller meld fra om feilen.",
                  "residue": rep.residue_where},
             )
-        stem = Path(name).stem
+        new_name = copy_name(name, rep.targets)
+        report["file_name"] = new_name
         if self.save_dialog is not None:
             # Programvinduet: brukeren velger hvor kopien lagres; ingen nedlasting via nettleseren.
-            target = self.save_dialog(f"{stem}_sladdet{suffix}")
+            target = self.save_dialog(new_name)
             if not target:
                 return self._json(HTTPStatus.OK, {**report, "cancelled": True})
             target = Path(target)
@@ -846,7 +850,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Redaction-Report", quote(json.dumps(report, ensure_ascii=False)))
-        self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quote(stem + '_sladdet' + suffix)}")
+        self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quote(new_name)}")
         self.end_headers()
         with dst.open("rb") as fh:
             shutil.copyfileobj(fh, self.wfile, 1 << 20)

@@ -77,7 +77,7 @@ def test_stray_cell_far_away_does_not_hang(tmp_path):
     wb.save(src)
     started = time.monotonic()
     doc = extract(src)
-    assert [(b.text, b.location, b.column_header) for b in doc.blocks][1:] == [
+    assert [(b.text, b.location, b.column_header) for b in doc.blocks if not b.hidden][1:] == [
         ("Kari Nordmann", "Ark Sheet!A2", "Kontaktperson"), ("slutt", "Ark Sheet!XFD1048576", None)]
     assert redact(src, dst).ok
     assert load_workbook(dst).active["A2"].value == "[NAVN]"

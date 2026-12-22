@@ -1,0 +1,92 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/54_skjult_regneark_nb.xlsx",
+  "format": "xlsx",
+  "language": "nb",
+  "split": "tune",
+  "description": "Excel med skjult ark og rad, merknad, valgliste, formel, arkfane og ekstern kobling.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Silje Haugen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Eirik Solberg",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Ingrid Bakken",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Marte Lunde",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Jonas Haugland",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Hanne Solheim",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Kristin Aasen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Lars Moen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Kari Lunde",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Ola Norheim",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [],
+  "hidden": {
+    "merknad i celle": "Silje Haugen",
+    "valgliste 1": "Eirik Solberg",
+    "valgliste 2": "Ingrid Bakken",
+    "ledetekst": "Marte Lunde",
+    "bunntekst": "Jonas Haugland",
+    "skjult rad": "Hanne Solheim",
+    "skjult ark": "Kristin Aasen",
+    "arkfane": "Lars Moen",
+    "formel og lagret verdi": "Kari Lunde",
+    "ekstern kobling": "Ola Norheim"
+  },
+  "raw_absent": {
+    "forfatter": "Torunn Myhre",
+    "sist endret av": "Sindre Fjeld",
+    "forfatter av merknad": "Gunnar Holte",
+    "nøkkelord og egendefinert egenskap": "Bjørn Lien",
+    "firma": "Nordfjord Rådgivning",
+    "leder": "Astrid Vik",
+    "filsti": "torunnm"
+  }
+}

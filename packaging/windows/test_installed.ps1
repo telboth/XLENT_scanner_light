@@ -1,0 +1,83 @@
+# Prøver det installerte programmet på en Windows-maskin (brukes av windows.yml):
+# menyvalget i registeret, at filer åpnes i vinduet som kjører, mappevakten, og ryddig avinstallering.
+$ErrorActionPreference = "Stop"
+$dir = Join-Path $env:LOCALAPPDATA "Programs\XLENT scanner light"
+$exe = Join-Path $dir "XLENT scanner light.exe"
+$data = Join-Path $env:APPDATA "xlent-scanner-light"
+$info = Join-Path $data "kjorer.json"
+$classes = "HKCU:\Software\Classes"
+$run = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+$verbs = @(".docx", ".xlsx", ".pptx", ".pdf", ".eml", ".txt", ".md", ".csv", ".zip" |
+  ForEach-Object { "$classes\SystemFileAssociations\$_\shell\XlentScannerLight" }) + "$classes\Directory\shell\XlentScannerLight"
+
+function Wait-For([string]$what, [scriptblock]$check, [int]$seconds = 60) {
+  $end = (Get-Date).AddSeconds($seconds)
+  while (-not (& $check)) {
+    if ((Get-Date) -gt $end) { throw "Tidsavbrudd: $what" }
+    Start-Sleep -Milliseconds 300
+  }
+  Write-Host "OK: $what"
+}
+function Api([string]$path, $body = @{}) {
+  $i = Get-Content $info -Raw | ConvertFrom-Json
+  Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:$($i.port)$path" -Headers @{ "X-Token" = $i.token } `
+    -ContentType "application/json" -Body ([Text.Encoding]::UTF8.GetBytes(($body | ConvertTo-Json)))
+}
+function Running { @(Get-Process -Name "XLENT scanner light" -ErrorAction SilentlyContinue) }
+
+foreach ($v in $verbs) {
+  $cmd = (Get-Item -LiteralPath "$v\command").GetValue("")
+  if ($cmd -ne "`"$exe`" `"%1`"") { throw "Feil kommando i ${v}: $cmd" }
+}
+Write-Host "OK: menyvalget er registrert for $($verbs.Count) typer"
+
+$work = Join-Path $env:TEMP "xlent test mappe"
+New-Item -ItemType Directory -Force $work | Out-Null
+$one = Join-Path $work "første notat.txt"
+Set-Content -LiteralPath $one -Value "Kontaktperson: Kari Nordmann, tlf. 912 34 567." -Encoding utf8
+
+# Slik Utforsker gjør det: kommandoen med stien som ett argument, uten at programmet kjører fra før.
+Start-Process -FilePath $exe -ArgumentList "`"$one`""
+Wait-For "vinduet startet" { (Test-Path $info) -and (Running).Count -eq 1 -and (Running)[0].MainWindowHandle -ne 0 }
+
+# En ny oppstart skal levere stien til vinduet som kjører, og avslutte.
+$second = Start-Process -FilePath $exe -ArgumentList "`"$work`"" -PassThru
+if (-not $second.WaitForExit(30000)) { throw "Den andre prosessen avsluttet ikke" }
+if ((Running).Count -ne 1) { throw "Det er mer enn ett vindu" }
+Wait-For "siden i vinduet skannet mappen" { $s = Api "/job-status"; $s.kind -eq "scan" -and $s.state -eq "done" }
+
+# Mappevakten: krysset skjuler vinduet, og nye filer skannes mens det er skjult.
+$w = Api "/watch-set" @{ enabled = $true; folder = $work; redact = $true }
+if (-not $w.tray -or -not $w.autostart_available) { throw "Ikon eller autostart mangler" }
+Wait-For "mappevakten er klar" { (Api "/watch-get").ready }
+$auto = Api "/autostart-set" @{ on = $true }
+if (-not $auto.autostart) { throw "Start med Windows ble ikke slått på" }
+$p = (Running)[0]
+$p.CloseMainWindow() | Out-Null
+Wait-For "krysset skjuler vinduet uten å avslutte" { $q = Running; $q.Count -eq 1 -and $q[0].MainWindowHandle -eq 0 }
+Set-Content -LiteralPath (Join-Path $work "nytt.txt") -Value "Fødselsnummer 14038540069 for Kari Nordmann." -Encoding utf8
+Wait-For "ny fil skannet og sladdet mens vinduet var skjult" {
+  $r = (Api "/watch-get").results; $r.Count -ge 1 -and $r[0].risk -eq "svart" -and $r[0].copy.ok }
+$copy = Get-Content -LiteralPath (Join-Path $work "Sladdet\nytt_sladdet.txt") -Raw
+if ($copy -match "14038540069|Nordmann") { throw "Kopien er ikke sladdet" }
+
+# Et nytt høyreklikk henter vinduet frem igjen.
+Start-Process -FilePath $exe -ArgumentList "`"$one`""
+Wait-For "vinduet kom frem igjen" { $q = Running; $q.Count -eq 1 -and $q[0].MainWindowHandle -ne 0 }
+
+# Oppgradering mens programmet kjører: installasjonen skal avslutte det selv.
+$setup = Get-ChildItem dist\installer\*.exe | Select-Object -First 1
+$u = Start-Process -FilePath $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER" -Wait -PassThru
+if ($u.ExitCode -ne 0) { throw "Ny installasjon over programmet som kjører, feilet: $($u.ExitCode)" }
+Wait-For "programmet ble avsluttet av installasjonen" { (Running).Count -eq 0 }
+
+# Som ved pålogging: starter skjult, med mappevakten på.
+Start-Process -FilePath $exe -ArgumentList "--minimert"
+Wait-For "startet skjult med mappevakten på" { (Test-Path $info) -and (Api "/watch-get").ready }
+if ((Running)[0].MainWindowHandle -ne 0) { throw "Vinduet er synlig etter skjult start" }
+
+$x = Start-Process -FilePath (Join-Path $dir "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+Wait-For "avinstallert" { -not (Test-Path $exe) -and (Running).Count -eq 0 }
+foreach ($v in $verbs) { if (Test-Path -LiteralPath $v) { throw "Menyvalget ligger igjen: $v" } }
+if ((Get-Item $run).GetValue("XLENT scanner light")) { throw "Start med Windows ligger igjen" }
+Write-Host "OK: menyvalg og autostart er fjernet"

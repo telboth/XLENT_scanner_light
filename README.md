@@ -89,6 +89,18 @@ uv run xlent-scanner-light-scan arkiv.zip --sladd-til sladdet
   som standard («K*** No******»); `--med-verdier` tar dem med. Full sti til mappen står ikke i rapporten.
 - `--sladd-til MAPPE` lager sladdede kopier med samme mappestruktur. Originalene endres ikke.
 
+## Høyreklikk og mappevakt
+
+- Installeren legger «Skann med XLENT» i høyreklikkmenyen for støttede filtyper, ZIP og mapper
+  (per bruker, kan velges bort, fjernes ved avinstallering). I Windows 11 ligger valget under «Vis
+  flere alternativer»; den nye menyen krever en signert pakke. Er programmet åpent, brukes det
+  vinduet (`instance.py`).
+- Mappevakten (`watch.py`) skanner nye og endrede dokumenter i én mappe mens programmet kjører, og
+  kan lage en sladdet kopi av hver fil. Den bruker bare standardbiblioteket, åpner ikke filer som
+  bare ligger i skyen, og varsler uten filnavn eller funn. Oppsettet ligger i `mappevakt.json`, ikke
+  i innstillingene som kan eksporteres.
+- Ikonet ved klokken, varsler og start med Windows (`desktop.py`) finnes bare på Windows.
+
 ## Forretningsinformasjon
 
 I tillegg til personopplysninger finner programmet (`business.py`):

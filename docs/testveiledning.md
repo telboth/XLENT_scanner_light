@@ -1,4 +1,4 @@
-# XLENT scanner light 0.4 – veiledning for testere
+# XLENT scanner light 0.5 – veiledning for testere
 
 Takk for at du tester! XLENT scanner light finner sensitiv informasjon i dokumenter før
 du deler dem med en AI-tjeneste, og kan lage en sladdet kopi. Denne testrunden handler
@@ -11,12 +11,14 @@ ting det overser.
   lagrer ikke dokumentene dine.
 - Innstillinger og registrerte feiltreff ligger i `%APPDATA%\xlent-scanner-light\`.
 - Originalfilene endres aldri. Sladding lager alltid en ny kopi.
+- Bruker du mappevakten, lagres stien til mappen og navnene på filer som venter eller har fått
+  en sladdet kopi, i samme mappe som innstillingene. Innhold og funn lagres ikke.
 
 ## Installere
 
-1. Kjør `XLENT-scanner-light-0.4.0-setup.exe` (du får filen av den som har gitt deg
+1. Kjør `XLENT-scanner-light-0.5.0-setup.exe` (du får filen av den som har gitt deg
    programmet). Den installerer bare for din bruker og krever ikke administratorrettigheter.
-   Har du 0.2 fra før, installerer du bare over: innstillinger og lister beholdes.
+   Har du en eldre versjon fra før, installerer du bare over: innstillinger og lister beholdes.
 2. **Windows SmartScreen** viser trolig «Windows beskyttet PC-en din». Det skjer fordi
    testversjonen ikke er kodesignert ennå, ikke fordi noe er galt med filen. Velg
    **Mer informasjon** og så **Kjør likevel**. Får du ikke det valget (noen maskiner er
@@ -32,10 +34,28 @@ Programmet bruker Microsoft Edge WebView2, som følger med Windows 10 og 11.
 - **Mappe:** trykk «Velg mappe ...», og deretter «Skann mappe». Undermapper og ZIP-filer
   tas med. Hver fil får et risikonivå (grønn, gul, rød, svart). Du kan lagre en rapport
   (HTML, CSV eller JSON, med maskerte verdier) og sladde alle filene til en ny mappe.
+- **Høyreklikk i Utforsker:** høyreklikk en fil eller mappe og velg **«Skann med XLENT»**. I
+  Windows 11 ligger valget under **«Vis flere alternativer»** (eller Shift + F10). Én fil åpnes med
+  forhåndsvisning; en mappe eller flere filer samtidig skannes sammen. For mer enn 15 filer: velg
+  mappen i stedet.
+- **Mappevakt:** velg en mappe, så skannes nye og endrede dokumenter der automatisk. Se under.
 - **Innstillinger:** hviteliste, svarteliste, kundeliste, egne mønstre og hvilke typer
   funn som er slått på.
 
 Filtyper: Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PDF, e-post (.eml), .txt, .md og .csv.
+
+## Mappevakten
+
+- Den er av til du velger en mappe og slår den på. Dokumenter som allerede ligger i mappen, røres
+  ikke før de endres; knappen «Skann også filene som ligger der fra før» tar dem med.
+- Når vakten er på, skjuler krysset vinduet, og programmet ligger ved klokken. Høyreklikk ikonet
+  for å avslutte. «Start programmet med Windows» er et eget valg.
+- Varselet sier bare hvor mange dokumenter det gjelder og høyeste nivå, ikke filnavn eller funn.
+  Som standard varsles det ved rødt og svart nivå. Alle resultater står i listen.
+- **Sladdet kopi av hver fil** er av som standard. Kopiene havner i undermappen «Sladdet» eller en
+  mappe du velger. Endres originalen, erstattes kopien. Filer som ikke kan leses eller sladdes, får
+  ingen kopi. Har du rettet i en kopi selv, beholdes den, og en ny lages ved siden av.
+- Filer som bare ligger i skyen (OneDrive), lastes ikke ned av vakten. De skannes når du åpner dem.
 
 ## Hva programmet finner
 

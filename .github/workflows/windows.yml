@@ -55,6 +55,9 @@ jobs:
           $exe = Join-Path $env:LOCALAPPDATA "Programs\XLENT scanner light\XLENT scanner light.exe"
           $t = Start-Process -FilePath $exe -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
           if ($t.ExitCode -ne 0) { throw "Selvtest av installert program feilet" }
+      - name: Høyreklikk, ett vindu og avinstallering
+        shell: pwsh
+        run: packaging/windows/test_installed.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: xlent-scanner-light-windows

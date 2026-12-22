@@ -1,0 +1,131 @@
+"""Helseopplysninger: merkede felt og helseord knyttet til en person.
+
+Helseopplysninger er særlige kategorier personopplysninger (GDPR art. 9). Et helseord
+alene i en fagtekst («modeller for kreftdiagnostikk») sier ingenting om en person, så
+ordlisten teller bare når en person nevnes i samme avsnitt:
+- merket felt med verdi («Diagnose: …», «Legemiddel: …», «Pasient-ID: …»): sikkert
+- helseord og et personnavn i samme avsnitt: sikkert
+- helseord og et personord («pasienten», «den ansatte») uten navn: mulig
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from xlent_scanner_light.extract import Document
+
+# Merkede felt: ledetekst + kolon/nummertegn + verdi frem til linje- eller setningsslutt.
+_FIELD_LABELS = [
+    # nb/nn
+    "diagnose", "diagnoser", "bidiagnose", "hoveddiagnose", "legemiddel", "legemidler", "medisin",
+    "medisiner", "medikament", "resept", "pasient-id", "pasientid", "pasientnr", "journalnr",
+    "journalnummer", "journal nr", "sykmeldingsgrad", "sykemeldingsgrad", "funksjonsnedsettelse",
+    "allergi", "allergier", "helseopplysninger",
+    # sv
+    "diagnos", "läkemedel", "patient-id", "journalnummer", "sjukskrivningsgrad",
+    # da
+    "lægemiddel", "lægemidler", "medicin", "patient-nr", "sygemeldingsgrad",
+    # en
+    "diagnosis", "diagnoses", "medication", "medications", "prescription", "patient id",
+    "patient no", "medical record number", "mrn", "allergies", "icd-10", "icd10",
+]
+_LABEL_ALT = "|".join(re.escape(x).replace(r"\ ", r"[\s.]?") for x in sorted(_FIELD_LABELS, key=len, reverse=True))
+# Ledeteksten må stå først i linjen eller etter et skille («…; Diagnose: …»), ikke midt i en
+# setning («Feilsøking: diagnose: minnelekkasje»).
+_FIELD_RE = re.compile(
+    r"(?i)(?:^|(?<=[\n\r;|\t])|(?<=[.;|]\s))\s*(?:" + _LABEL_ALT + r")\.?\s*[:#]\s*(?P<v>[^\n\r;.]{2,80}?)\s*(?=$|[\n\r;]|\.(?:\s|$))"
+)
+
+_HEADER_RE = re.compile(r"(?i)^(?:" + _LABEL_ALT + r")\.?\s*:?$")
+
+# ICD-10-kode med ledetekst («ICD-10 F32.1», «diagnosekode J45»).
+_ICD_RE = re.compile(
+    r"(?i)(?:icd-?10|diagnosekode|diagnoskod|diagnosis code)\s*:?\s*(?P<v>(?-i:[A-TV-Z]\d{2}(?:\.\d{1,2})?))(?![\w])"
+)
+
+# Helseord som sier noe om en persons helse. Bare entydige ord: ikke «slag», «MS», «abort» eller
+# «operasjon», som oftere betyr noe annet i arbeidsdokumenter, og ikke yrker («psykolog»).
+_HEALTH_WORDS = [
+    # nb/nn
+    "sykmeldt", "sykemeldt", "sjukmeld", "sykmelding", "sykemelding", "sykefravær", "delvis sykmeldt",
+    "langtidssykmeldt", "arbeidsavklaringspenger", "uføretrygd", "uføretrygdet", "ufør",
+    "depresjon", "deprimert", "angstlidelse", "panikkangst", "utbrent", "utbrenthet", "kreft",
+    "kreftsyk", "cellegift", "strålebehandling", "diabetes", "epilepsi", "hjerteinfarkt",
+    "hjerneslag", "adhd", "autisme", "asperger", "schizofreni", "bipolar", "ptsd", "spiseforstyrrelse",
+    "rusmisbruk", "alkoholisme", "alkoholavhengig", "rusavhengig", "gravid", "graviditet",
+    "svangerskap", "svangerskapspermisjon", "spontanabort", "innlagt på sykehus",
+    "innlagt på psykiatrisk", "demens", "alzheimer",
+    "hiv", "hepatitt", "migrene", "fibromyalgi", "kols", "astma", "dysleksi", "ms-diagnose",
+    # sv
+    "sjukskriven", "sjukskrivning", "sjukskrivningen", "sjukersättning", "depression", "utbränd",
+    "utbrändhet", "cancer", "graviditet", "gravid", "inlagd på sjukhus", "missbruk",
+    # da
+    "sygemeldt", "sygemelding", "sygefravær", "depressiv", "stress-sygemeldt", "kræft",
+    "indlagt på hospital", "graviditetsorlov",
+    # en
+    "sick leave", "on sick leave", "depressed", "anxiety disorder", "burnout", "burned out",
+    "chemotherapy", "diabetic", "epileptic", "heart attack", "stroke patient", "autism",
+    "schizophrenia", "bipolar disorder", "eating disorder", "substance abuse", "alcoholism",
+    "pregnant", "pregnancy", "maternity leave", "miscarriage", "hospitalised", "hospitalized",
+    "dementia", "medical leave",
+]
+_HEALTH_RE = re.compile(
+    r"(?i)(?<![\w-])(?:" + "|".join(re.escape(w) for w in sorted(set(_HEALTH_WORDS), key=len, reverse=True))
+    + r")(?![\w-])"
+)
+# Personord som peker på en bestemt person uten navn.
+_PERSON_WORDS = re.compile(
+    r"(?i)(?<![\w])(?:pasienten|patienten|the patient|den ansatte|den anställde|den ansatte|medarbeideren|"
+    r"medarbetaren|medarbejderen|arbeidstakeren|arbetstagaren|the employee|konsulenten|kandidaten|"
+    r"søkeren|sökanden|the candidate|eleven|studenten)(?![\w])"
+)
+# Fagtekst om helse som tema: et helseord rett før slike ord handler ikke om en person.
+_TOPIC_AFTER = re.compile(
+    r"(?i)^[\s-]*(?:forskning|research|diagnostikk|diagnostics|deteksjon|detection|screening|data|"
+    r"datasett|dataset|register|registeret|modell|model|studie|study|behandlingen\b|forening|society|"
+    r"klinikk|clinic|avdeling|department|sektor|sector|pasienter|patients)"
+)
+
+
+@dataclass
+class MedicalHit:
+    text: str
+    level: str
+    reason: str
+    block_index: int
+    start: int
+    end: int
+
+
+def detect_medical(doc: Document, person_blocks: set[int]) -> list[MedicalHit]:
+    out: list[MedicalHit] = []
+    for i, b in enumerate(doc.blocks):
+        text = b.text
+        taken: list[tuple[int, int]] = []
+
+        def add(s: int, e: int, level: str, reason: str) -> None:
+            if any(s < te and ts < e for ts, te in taken):
+                return
+            taken.append((s, e))
+            out.append(MedicalHit(text[s:e], level, reason, i, s, e))
+
+        for m in _ICD_RE.finditer(text):
+            add(m.start("v"), m.end("v"), "sure", "diagnosekode (ICD-10)")
+        for m in _FIELD_RE.finditer(text):
+            add(m.start("v"), m.end("v"), "sure", "merket helsefelt")
+        # Tabellcelle under en kolonne som «Diagnose» eller «Legemiddel».
+        if b.column_header and _HEADER_RE.match(b.column_header.strip()) and text.strip():
+            s0 = len(text) - len(text.lstrip())
+            add(s0, len(text.rstrip()), "sure", f"helsefelt (kolonne «{b.column_header.strip()}»)")
+        named = i in person_blocks
+        person_word = bool(_PERSON_WORDS.search(text))
+        if not (named or person_word):
+            continue
+        for m in _HEALTH_RE.finditer(text):
+            if _TOPIC_AFTER.match(text[m.end():]):
+                continue
+            if named:
+                add(m.start(), m.end(), "sure", "helseopplysning om navngitt person")
+            else:
+                add(m.start(), m.end(), "possible", "helseopplysning om person (uten navn)")
+    return out

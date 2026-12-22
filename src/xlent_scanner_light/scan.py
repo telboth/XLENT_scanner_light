@@ -22,9 +22,11 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
 from xlent_scanner_light import risk
+from xlent_scanner_light.address import detect_addresses
 from xlent_scanner_light.business import CATEGORIES as BUSINESS_CATEGORIES
 from xlent_scanner_light.business import detect_business
 from xlent_scanner_light.extract import SUPPORTED_SUFFIXES, Document, extract
+from xlent_scanner_light.medical import detect_medical
 from xlent_scanner_light.names import detect_names
 from xlent_scanner_light.patterns import CATEGORIES, detect_patterns
 from xlent_scanner_light.settings import Settings
@@ -36,7 +38,7 @@ ZIP_MAX_FILES = 2_000
 ZIP_MAX_TOTAL_BYTES = 1024 * 1024 * 1024
 ZIP_MAX_RATIO = 200  # utpakket/pakket per fil; høyere tyder på en «ZIP-bombe»
 
-LABELS = {"person_name": "Navn", "blacklist": "Svarteliste", **CATEGORIES, **BUSINESS_CATEGORIES}
+LABELS = {"person_name": "Navn", "blacklist": "Svarteliste", "address": "Adresse", "medical": "Helseopplysning", **CATEGORIES, **BUSINESS_CATEGORIES}
 
 
 @dataclass
@@ -99,6 +101,21 @@ def find_all(doc: Document, settings: Settings | None = None) -> list[Finding]:
         taken.setdefault(h.block_index, []).append((h.start, h.end))
         out.append(Finding(h.category, h.text, h.level, h.location, h.block_index, h.start, h.end, reason=h.reason,
                            custom_label=h.label, custom_severity=h.severity))
+    if "address" in settings.enabled_groups():
+        person_blocks = {f.block_index for f in out if f.category == "person_name"}
+        company_blocks = {f.block_index for f in out if f.category in ("company", "org_nr_no", "org_nr_se", "cvr_dk")}
+        for a in detect_addresses(doc, person_blocks, company_blocks):
+            if free(a.block_index, a.start, a.end):
+                taken.setdefault(a.block_index, []).append((a.start, a.end))
+                out.append(Finding("address", a.text, a.level, doc.blocks[a.block_index].location, a.block_index,
+                                   a.start, a.end, reason=a.reason))
+    if "medical" in settings.enabled_groups():
+        person_blocks = {f.block_index for f in out if f.category == "person_name"}
+        for m in detect_medical(doc, person_blocks):
+            if free(m.block_index, m.start, m.end):
+                taken.setdefault(m.block_index, []).append((m.start, m.end))
+                out.append(Finding("medical", m.text, m.level, doc.blocks[m.block_index].location, m.block_index,
+                                   m.start, m.end, reason=m.reason))
     out = [f for f in out if not settings.is_allowed(f.text)]
     out.sort(key=lambda f: (f.block_index, f.start, -f.end))
     return out
@@ -357,7 +374,7 @@ class RedactOutcome:
 
 
 def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool = True,
-                 progress: Progress | None = None) -> list[RedactOutcome]:
+                 progress: Progress | None = None, redact_companies: bool = False) -> list[RedactOutcome]:
     """Lager sladdede kopier av alle skannede filer i ``out_dir`` med samme mappestruktur.
     Filer i ZIP-filer legges i en mappe med ZIP-filens navn. Kopier med rester slettes."""
     from xlent_scanner_light.redact import redact, targets_from_findings
@@ -381,7 +398,7 @@ def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool
             if Path(f.path).resolve() == dst.resolve():
                 raise ValueError("Utfilen kan ikke være den samme som originalen.")
             dst.parent.mkdir(parents=True, exist_ok=True)
-            rep = redact(f.path, dst, targets=targets_from_findings(f.findings, include_possible))
+            rep = redact(f.path, dst, targets=targets_from_findings(f.findings, include_possible, redact_companies))
         except Exception as exc:
             o.message = f"Sladding feilet ({type(exc).__name__})."
             continue
@@ -457,7 +474,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Rapport skrevet: {r}")
         if redact_to:
             include_possible = settings.redact_possible and "--bare-sikre" not in opts
-            outcomes = redact_batch(batch, redact_to, include_possible=include_possible)
+            outcomes = redact_batch(batch, redact_to, include_possible=include_possible,
+                                    redact_companies=settings.redact_companies)
             bad = [o for o in outcomes if not o.ok]
             for o in bad:
                 print(f"[ikke sladdet] {o.rel}: {o.message}")

@@ -16,6 +16,8 @@ SEVERITY = {
     "bank_account_no": "svart",
     "credit_card": "svart",
     "secret": "svart",
+    # Helseopplysninger er særlige kategorier (GDPR art. 9).
+    "medical": "svart",
     "iban": "rød",
     "blacklist": "rød",
     "confidential": "rød",
@@ -24,6 +26,10 @@ SEVERITY = {
     "phone": "gul",
     "org_nr_no": "gul",
     "org_nr_se": "gul",
+    "cvr_dk": "gul",
+    # Firmanavn er som regel offentlige: vises, men hever ikke risikonivået.
+    "company": "grønn",
+    "address": "gul",
     "client": "gul",
     "rate": "gul",
     "amount": "gul",

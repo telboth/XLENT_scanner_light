@@ -108,6 +108,7 @@ td.detail { background:#fafbfc; }
   <p class="note">Navn, ID-numre, kontonumre, e-post, telefon og hemmeligheter finnes alltid.</p>
   <div class="row" id="s-groups"></div>
   <div class="row"><label><input type="checkbox" id="s-possible"> Sladd også «mulige» funn som standard</label></div>
+  <div class="row"><label><input type="checkbox" id="s-companies"> Sladd firmanavn (de vises alltid som funn, men sladdes ikke som standard)</label></div>
   <div class="row"><button id="btn-save-settings">Lagre</button><span class="note" id="settings-note"></span></div>
 </section>
 <section>
@@ -217,7 +218,7 @@ async function sendFile(file) {
   catch (e) { render({ error: e.message }, file.name); return; }
   post("/analyze-file", lastFile, fileHeaders(lastFile), file.name).then(() => {
     if (!result.querySelector(".err")) result.insertAdjacentHTML("afterbegin",
-      `<p><button id="btn-redact">${APP ? "Sladd og lagre kopi" : "Sladd og last ned kopi"}</button> <span class="note" id="redact-note">Originalen endres ikke. ${!SETTINGS || SETTINGS.redact_possible ? "«Mulige» funn sladdes også." : "Bare sikre funn sladdes."} Konfidensialitetsmarkører sladdes ikke.</span></p>`);
+      `<p><button id="btn-redact">${APP ? "Sladd og lagre kopi" : "Sladd og last ned kopi"}</button> <span class="note" id="redact-note">Originalen endres ikke. ${!SETTINGS || SETTINGS.redact_possible ? "«Mulige» funn sladdes også." : "Bare sikre funn sladdes."} Konfidensialitetsmarkører sladdes ikke${!SETTINGS || !SETTINGS.redact_companies ? ", og heller ikke firmanavn" : ""}.</span></p>`);
     const b = document.getElementById("btn-redact"); if (b) b.onclick = redactFile;
   });
 }
@@ -379,6 +380,7 @@ function fillSettings(d) {
   for (const k of ["allow", "deny", "clients", "ignore"]) document.getElementById("s-" + k).value = d[k].join("\n");
   document.getElementById("s-patterns").value = d.patterns_text;
   document.getElementById("s-possible").checked = d.redact_possible;
+  document.getElementById("s-companies").checked = d.redact_companies;
   document.getElementById("fb-count").textContent = `${d.feedback} feiltreff`;
   document.getElementById("s-groups").innerHTML = Object.entries(d.groups).map(([k, label]) =>
     `<label><input type="checkbox" class="grp" value="${esc(k)}" ${d.disabled.includes(k) ? "" : "checked"}> ${esc(label)}</label>`).join("");
@@ -394,6 +396,7 @@ document.getElementById("btn-save-settings").onclick = async () => {
     allow: lines("s-allow"), deny: lines("s-deny"), clients: lines("s-clients"), ignore: lines("s-ignore"),
     patterns_text: document.getElementById("s-patterns").value, disabled,
     redact_possible: document.getElementById("s-possible").checked,
+    redact_companies: document.getElementById("s-companies").checked,
   }).catch(e => ({ error: offline(e) }));
   const note = document.getElementById("settings-note");
   if (d.error) { note.innerHTML = `<span class="neg">Ikke lagret: ${esc(d.error)}</span>`; return; }

@@ -260,7 +260,8 @@ class BatchState:
 
         def run():
             try:
-                outcomes = redact_batch(batch, out_dir, include_possible, progress=self._progress)
+                outcomes = redact_batch(batch, out_dir, include_possible, progress=self._progress,
+                                        redact_companies=load_settings().redact_companies)
                 ok = sum(1 for o in outcomes if o.ok)
                 self.job.update(state="done", result={
                     "out_dir": str(out_dir), "ok": ok, "total": len(outcomes),
@@ -458,7 +459,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def r_settings_save(self, body: dict):
         current = load_settings().to_dict()
-        current.update({k: body[k] for k in ("allow", "deny", "ignore", "clients", "disabled", "redact_possible")
+        current.update({k: body[k] for k in ("allow", "deny", "ignore", "clients", "disabled", "redact_possible", "redact_companies")
                         if k in body})
         if "patterns_text" in body:
             current["patterns"] = parse_patterns_text(str(body["patterns_text"]))

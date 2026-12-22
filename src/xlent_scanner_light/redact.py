@@ -38,6 +38,10 @@ LABELS = {
     "secret": "HEMMELIGHET",
     "blacklist": "SLADDET",
     "client": "KUNDE",
+    "company": "VIRKSOMHET",
+    "address": "ADRESSE",
+    "medical": "HELSEOPPLYSNING",
+    "cvr_dk": "ORG.NR.",
     "rate": "BELØP",
     "amount": "BELØP",
     "unit_price": "BELØP",
@@ -47,7 +51,7 @@ LABELS = {
     "ip_address": "IP-ADRESSE",
 }
 # Funn som beskriver dokumentet (f.eks. «Konfidensielt») og ikke er innhold som skal fjernes.
-from xlent_scanner_light.business import NOT_REDACTED  # noqa: E402
+from xlent_scanner_light.business import NOT_REDACTED, REDACT_ON_REQUEST  # noqa: E402
 
 # Tekst som må kunne erstattes i PDF krever minst så mange tegn, ellers sladdes for mye.
 _MIN_LEN = 2
@@ -73,11 +77,12 @@ class RedactionReport:
         return not self.residue
 
 
-def targets_from_findings(findings, include_possible: bool = True) -> list[Target]:
-    """Sladdemål fra funn (se scan.find_all), lengste først og uten duplikater."""
+def targets_from_findings(findings, include_possible: bool = True, redact_companies: bool = False) -> list[Target]:
+    """Sladdemål fra funn (se scan.find_all), lengste først og uten duplikater.
+    Firmanavn sladdes bare med ``redact_companies``."""
     found: dict[str, str] = {}
     for f in findings:
-        if f.category in NOT_REDACTED:
+        if f.category in NOT_REDACTED or (f.category in REDACT_ON_REQUEST and not redact_companies):
             continue
         if include_possible or f.level == "sure":
             found.setdefault(f.text, f.category)
@@ -90,7 +95,8 @@ def collect_targets(path: str | Path, include_possible: bool = True, settings=No
     ``settings`` gjelder; uten innstillinger brukes bare de innebygde detektorene."""
     from xlent_scanner_light.scan import find_all
 
-    return targets_from_findings(find_all(extract(path), settings), include_possible)
+    return targets_from_findings(find_all(extract(path), settings), include_possible,
+                                 redact_companies=bool(settings and settings.redact_companies))
 
 
 def _replacement(t: Target) -> str:

@@ -2,69 +2,126 @@
 <html lang="no"><head><meta charset="utf-8">
 <title>__TITLE__</title>
 <style>
-:root { --ink:#1d2330; --muted:#5d6675; --line:#d9dde4; --bg:#f6f7f9; --accent:#0b5cad; --name:#ffe08a; --possible:#fff3c9; --email:#cfe8ff; }
+/* Farger: grå topplinje og gult fra XLENT-logoen, ellers lyst tema fra XLENT Scanner. */
+:root {
+  --ink:#17202b; --muted:#566474; --line:#d2dbe6; --bg:#eef2f6; --panel:#fff; --panel2:#f5f7fa;
+  --accent:#1f6fbf; --accent-dark:#185c9d; --accent-soft:#e7f1fb; --gold:#fbba00;
+  --head:#5b6673; --head-text:#fff; --head-muted:#e6eaef;
+  --green:#237a35; --green-bg:#e8f5e9; --green-line:#91c99b;
+  --amber:#8a5600; --amber-bg:#fff4d6; --amber-line:#dbb85a;
+  --red:#b42318; --red-bg:#fdecec; --red-line:#e9a3a3;
+  --black:#1a1a1a;
+  --name:#ffe08a; --possible:#fff3c9; --email:#cfe8ff;
+  --font:"Segoe UI",system-ui,-apple-system,sans-serif; --mono:Consolas,ui-monospace,monospace;
+}
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
-body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
-header { padding:12px 28px 0; background:#fff; border-bottom:1px solid var(--line); }
-header .top { display:flex; align-items:baseline; gap:12px; }
-header h1 { margin:0; font-size:18px; } header span { color:var(--muted); font-size:13px; }
-nav { display:flex; gap:4px; margin-top:8px; }
-nav button { background:none; color:var(--muted); border:0; border-bottom:3px solid transparent; border-radius:0; padding:8px 14px; font-weight:600; }
-nav button.on { color:var(--accent); border-bottom-color:var(--accent); }
+body { margin:0; font:14px/1.5 var(--font); color:var(--ink); background:var(--bg); }
+.appbar { position:sticky; top:0; z-index:5; }
+header { display:flex; align-items:center; gap:16px; padding:11px 24px; background:var(--head); color:var(--head-text); }
+header img { height:30px; width:auto; display:block; }
+header .name { border-left:1px solid rgba(255,255,255,.35); padding-left:16px; }
+header h1 { margin:0; font-size:16px; line-height:1.25; font-weight:700; }
+header .sub { color:var(--head-muted); font-size:12px; line-height:1.35; }
+header .meta { margin-left:auto; text-align:right; font-size:12px; line-height:1.35; color:var(--head-muted); white-space:nowrap; }
+header .meta b { color:var(--head-text); font-weight:600; }
+nav { display:flex; gap:4px; padding:0 24px; background:var(--panel); border-bottom:1px solid var(--line); }
+nav button, nav button:hover { background:none; color:var(--muted); border:0; border-bottom:3px solid transparent; border-radius:0; padding:10px 14px 8px; }
+nav button:hover, nav button.on { color:var(--ink); }
+nav button.on { border-bottom-color:var(--gold); }
 .tab { display:none; } .tab.on { display:grid; }
-main.tab { grid-template-columns: minmax(320px, 1fr) minmax(420px, 1.3fr); gap:20px; padding:20px 28px; }
-div.tab { padding:20px 28px; gap:20px; }
-section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; }
-h2 { font-size:15px; margin:0 0 10px; }
-textarea { width:100%; min-height:260px; font:14px/1.45 ui-monospace,Consolas,monospace; border:1px solid var(--line); border-radius:6px; padding:10px; }
-textarea.list { min-height:180px; }
-input[type=text] { font:14px system-ui,"Segoe UI",sans-serif; border:1px solid var(--line); border-radius:6px; padding:7px 10px; min-width:320px; flex:1; }
-button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:8px 14px; font:600 14px system-ui,"Segoe UI",sans-serif; cursor:pointer; }
-button.ghost { background:#fff; color:var(--accent); border:1px solid var(--accent); }
-button.link { background:none; color:var(--accent); padding:0 4px; font-weight:500; font-size:12.5px; text-decoration:underline; white-space:nowrap; }
+main.tab, div.tab { padding:20px 24px 32px; gap:20px; align-items:start; }
+main.tab { grid-template-columns:minmax(300px, 5fr) minmax(0, 9fr); }
+section { min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px 20px; }
+h2 { font-size:16px; line-height:1.3; margin:0 0 12px; }
+h3 { font-size:14px; line-height:1.3; margin:0 0 4px; }
+p { margin:0 0 12px; }
+code { font-family:var(--mono); font-size:.95em; overflow-wrap:anywhere; }
+textarea { display:block; width:100%; min-height:220px; resize:vertical; font:13.5px/1.5 var(--mono); color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:10px; }
+textarea.list { min-height:150px; }
+input[type=text] { font:14px var(--font); color:inherit; border:1px solid var(--line); border-radius:6px; padding:7px 10px; min-width:260px; flex:1; }
+input[type=checkbox], input[type=radio] { accent-color:var(--accent); vertical-align:-2px; margin:0 4px 0 0; }
+button, .btn { background:var(--accent); color:#fff; border:1px solid var(--accent); border-radius:6px; padding:7px 14px; font:600 14px/1.4 var(--font); cursor:pointer; }
+button:hover, .btn:hover { background:var(--accent-dark); }
+button.ghost, .btn.ghost { background:var(--panel); color:var(--accent-dark); border-color:#91b9df; }
+button.ghost:hover, .btn.ghost:hover { background:var(--accent-soft); }
+button.link, .pick { background:none; border:0; color:var(--accent-dark); text-decoration:underline; cursor:pointer; }
+button.link { padding:0; font-weight:500; font-size:13px; white-space:nowrap; }
+button.link:hover { background:none; color:var(--ink); }
 button:disabled { opacity:.5; cursor:default; }
-.row { display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap; }
-.drop { margin-top:14px; border:2px dashed var(--line); border-radius:8px; padding:18px; text-align:center; color:var(--muted); }
-.drop.over { border-color:var(--accent); color:var(--accent); }
+:focus-visible, label:focus-within:has(input[type=file]) { outline:2px solid var(--accent); outline-offset:2px; }
+nav button:focus-visible { outline-offset:-3px; }
+/* Filvelgere skjules visuelt, men kan fortsatt nås med tastatur. */
+input[type=file] { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+.row { display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap; }
+.drop { border:2px dashed #a9b8c9; border-radius:8px; background:var(--panel2); padding:26px 16px; text-align:center; font-size:15px; }
+.drop.small { margin-top:14px; padding:14px 16px; font-size:14px; }
+.drop.over { border-color:var(--accent); background:var(--accent-soft); }
+.or { display:flex; align-items:center; gap:12px; margin:18px 0 8px; font-weight:600; }
+.or::after { content:""; flex:1; border-top:1px solid var(--line); }
 .note { color:var(--muted); font-size:13px; }
-.summary { display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; align-items:center; }
-.pill { border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-size:13px; }
-.risk { color:#fff; border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:600; white-space:nowrap; }
-.risk.grønn { background:#1f7a3a; } .risk.gul { background:#a86b00; } .risk.rød { background:#b42318; } .risk.svart { background:#111; }
-.warn { background:#fff4e5; border:1px solid #f0c27b; border-radius:6px; padding:8px 10px; margin-bottom:10px; font-size:14px; }
-.ok { background:#eaf6ee; border:1px solid #9fd3b0; border-radius:6px; padding:8px 10px; margin-bottom:10px; font-size:14px; }
-.err { background:#fdecec; border-color:#e9a3a3; }
-table { width:100%; border-collapse:collapse; font-size:14px; }
-th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
-tr.allowed td { text-decoration:line-through; color:var(--muted); }
+.verdict { display:flex; align-items:center; gap:12px; flex-wrap:wrap; border:1px solid; border-radius:8px; padding:12px 14px; margin-bottom:14px; }
+.verdict b { font-size:15px; } .verdict .note { margin-left:auto; color:inherit; overflow-wrap:anywhere; }
+.verdict.grønn { background:var(--green-bg); border-color:var(--green-line); }
+.verdict.gul { background:var(--amber-bg); border-color:var(--amber-line); }
+.verdict.rød { background:var(--red-bg); border-color:var(--red-line); }
+.verdict.svart { background:var(--black); border-color:var(--black); color:#fff; }
+.verdict.svart .risk { background:#fff; color:var(--black); }
+.actions { display:flex; align-items:center; gap:12px; margin-bottom:14px; } .actions button { flex:none; }
+.summary { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; align-items:center; }
+.pill { background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:2px 8px; font-size:13px; }
+.risk { display:inline-block; color:#fff; border-radius:5px; padding:1px 9px; font-size:12.5px; font-weight:600; white-space:nowrap; }
+.risk.grønn { background:var(--green); } .risk.gul { background:var(--amber); } .risk.rød { background:var(--red); } .risk.svart { background:var(--black); }
+.counts { display:flex; gap:16px; flex-wrap:wrap; }
+.warn, .ok { background:var(--amber-bg); border:1px solid var(--amber-line); border-radius:6px; padding:8px 12px; margin-bottom:12px; }
+.ok { background:var(--green-bg); border-color:var(--green-line); }
+.err { background:var(--red-bg); border-color:var(--red-line); }
+table { width:100%; border-collapse:collapse; }
+th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--muted); background:var(--panel2); font-weight:600; font-size:12.5px; padding-top:6px; padding-bottom:6px; }
+td b { overflow-wrap:anywhere; }
+td:last-child { text-align:right; }
+tr.allowed td { color:var(--muted); } tr.allowed td b { text-decoration:line-through; }
+.level { white-space:nowrap; }
 .sig { color:var(--muted); font-size:12.5px; }
-.pos { color:#1f7a3a; } .neg { color:#b42318; }
-mark.name { background:var(--name); padding:0 2px; border-radius:3px; }
+.neg { color:var(--red); }
+mark { color:inherit; padding:0 2px; border-radius:3px; }
+mark.name { background:var(--name); }
 mark.name.possible { background:var(--possible); outline:1px dashed #d4a72c; }
-mark.email { background:var(--email); padding:0 2px; border-radius:3px; }
-mark.other { background:#f8c9c4; padding:0 2px; border-radius:3px; }
+mark.email { background:var(--email); }
+mark.other { background:#f8c9c4; }
 mark.other.possible, mark.email.possible { outline:1px dashed #b5473a; }
-.doc { max-height:380px; overflow:auto; border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin-top:12px; font-size:14px; }
-.doc div { padding:1px 0; } .doc .loc { color:var(--muted); font-size:11px; margin-right:8px; }
+.doc { max-height:420px; overflow:auto; background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:10px 12px; }
+.doc div { padding:1px 0; overflow-wrap:anywhere; } .doc .loc { color:var(--muted); font-size:12px; margin-right:8px; }
 .empty { color:var(--muted); }
-progress { width:280px; }
-td.detail { background:#fafbfc; }
-.cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; }
+progress { width:280px; accent-color:var(--accent); }
+td.detail { background:var(--panel2); padding:12px; text-align:left; } td.detail table { background:var(--panel); }
+.cols { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px; }
+.cols > div { display:flex; flex-direction:column; } .cols textarea { margin-top:auto; }
+.cols + .cols, .group { margin-top:22px; }
+.wide { grid-column:span 2; }
+@media (max-width:980px) {
+  main.tab { grid-template-columns:minmax(0, 1fr); }
+  .cols { grid-template-columns:minmax(0, 1fr); } .wide { grid-column:auto; }
+}
 </style></head>
 <body>
+<div class="appbar">
 <header>
-  <div class="top"><h1>__TITLE__</h1><span>v__VERSION__ · alt kjøres lokalt på denne maskinen</span></div>
-  <nav><button data-tab="t-doc" class="on">Dokument</button><button data-tab="t-folder">Mappe</button><button data-tab="t-settings">Innstillinger</button></nav>
+  <img src="/logo.svg" alt="XLENT">
+  <div class="name"><h1>__HEADING__</h1><div class="sub">Finner og sladder sensitiv informasjon i dokumenter</div></div>
+  <div class="meta"><b>v__VERSION__</b><br>Alt kjøres lokalt på denne maskinen</div>
 </header>
+<nav><button data-tab="t-doc" class="on">Dokument</button><button data-tab="t-folder">Mappe</button><button data-tab="t-settings">Innstillinger</button></nav>
+</div>
 
 <main class="tab on" id="t-doc">
 <section>
-  <h2>Lim inn tekst</h2>
+  <h2>Sjekk et dokument</h2>
+  <div class="drop" id="drop">Slipp en fil her, eller <label class="pick">velg fil<input id="file" type="file"></label><br><span class="note">__SUFFIXES__</span></div>
+  <label class="or" for="text">Eller lim inn tekst</label>
   <textarea id="text" placeholder="Lim inn tekst her ..."></textarea>
-  <div class="row"><button id="btn-text">Analyser tekst</button><span class="note">Teksten sendes bare til denne maskinen (127.0.0.1).</span></div>
-  <div class="drop" id="drop">Slipp en fil her, eller <label style="color:var(--accent);cursor:pointer;text-decoration:underline">velg fil<input id="file" type="file" hidden></label><br><span class="note">Støttet: __SUFFIXES__</span></div>
+  <div class="row"><button id="btn-text">Analyser tekst</button><span class="note">Teksten forlater ikke denne maskinen.</span></div>
 </section>
 <section>
   <h2>Funn</h2>
@@ -82,7 +139,7 @@ td.detail { background:#fafbfc; }
     <button id="btn-scan">Skann mappe</button>
   </div>
   <div class="note" id="pick-note"></div>
-  <div class="drop" id="zipdrop">Eller slipp en ZIP-fil her, eller <label style="color:var(--accent);cursor:pointer;text-decoration:underline">velg ZIP-fil<input id="zipfile" type="file" accept=".zip" hidden></label><br><span class="note">ZIP-filer i mappen skannes også. Filer som ikke støttes, listes som hoppet over.</span></div>
+  <div class="drop small" id="zipdrop">Eller slipp en ZIP-fil her, eller <label class="pick">velg ZIP-fil<input id="zipfile" type="file" accept=".zip"></label><br><span class="note">ZIP-filer i mappen skannes også. Filer som ikke støttes, listes som hoppet over.</span></div>
   <div class="row" id="progress" hidden><progress id="bar" max="1" value="0"></progress><span class="note" id="progress-text"></span><button class="ghost" id="btn-cancel">Avbryt</button></div>
 </section>
 <section>
@@ -96,15 +153,15 @@ td.detail { background:#fafbfc; }
   <h2>Innstillinger</h2>
   <p class="note">Én oppføring per linje. Lagres bare på denne maskinen: <code id="settings-path"></code></p>
   <div class="cols">
-    <div><h2>Hviteliste</h2><p class="note">Tekst som aldri skal regnes som funn, f.eks. firmanavn som ligner personnavn.</p><textarea class="list" id="s-allow"></textarea></div>
-    <div><h2>Svarteliste</h2><p class="note">Ord og uttrykk som alltid skal regnes som sensitive, f.eks. interne prosjektnavn. Hele ord; store og små bokstaver spiller ingen rolle.</p><textarea class="list" id="s-deny"></textarea></div>
-    <div><h2>Kundeliste</h2><p class="note">Navn på kunder eller andre virksomheter som skal regnes som funn. Listen forlater aldri maskinen, men er med når du eksporterer innstillingene.</p><textarea class="list" id="s-clients"></textarea></div>
+    <div><h3>Hviteliste</h3><p class="note">Tekst som aldri skal regnes som funn, f.eks. firmanavn som ligner personnavn.</p><textarea class="list" id="s-allow"></textarea></div>
+    <div><h3>Svarteliste</h3><p class="note">Ord og uttrykk som alltid skal regnes som sensitive, f.eks. interne prosjektnavn. Hele ord; store og små bokstaver spiller ingen rolle.</p><textarea class="list" id="s-deny"></textarea></div>
+    <div><h3>Kundeliste</h3><p class="note">Navn på kunder eller andre virksomheter som skal regnes som funn. Listen forlater aldri maskinen, men er med når du eksporterer innstillingene.</p><textarea class="list" id="s-clients"></textarea></div>
   </div>
-  <div class="cols" style="margin-top:16px">
-    <div style="grid-column:span 2"><h2>Egne mønstre</h2><p class="note">Ett per linje: <code>Navn | regulært uttrykk | alvorlighet</code>. Alvorlighet er gul, rød eller svart (gul hvis den utelates). Eksempel: <code>Prosjektkode | PRJ-\d{4} | rød</code></p><textarea class="list" id="s-patterns" spellcheck="false"></textarea></div>
-    <div><h2>Ignorer i mappeskanning</h2><p class="note">Fil- eller mappenavn som hoppes over. * passer alt, f.eks. *.tmp eller Arkiv. Med / gjelder mønsteret hele stien.</p><textarea class="list" id="s-ignore"></textarea></div>
+  <div class="cols">
+    <div class="wide"><h3>Egne mønstre</h3><p class="note">Ett per linje: <code>Navn | regulært uttrykk | alvorlighet</code>. Alvorlighet er gul, rød eller svart (gul hvis den utelates). Eksempel: <code>Prosjektkode | PRJ-\d{4} | rød</code></p><textarea class="list" id="s-patterns" spellcheck="false"></textarea></div>
+    <div><h3>Ignorer i mappeskanning</h3><p class="note">Fil- eller mappenavn som hoppes over. * passer alt, f.eks. *.tmp eller Arkiv. Med / gjelder mønsteret hele stien.</p><textarea class="list" id="s-ignore"></textarea></div>
   </div>
-  <h2 style="margin-top:16px">Hva skal finnes</h2>
+  <h3 class="group">Hva skal finnes</h3>
   <p class="note">Navn, ID-numre, kontonumre, e-post, telefon og hemmeligheter finnes alltid.</p>
   <div class="row" id="s-groups"></div>
   <div class="row"><label><input type="checkbox" id="s-possible"> Sladd også «mulige» funn som standard</label></div>
@@ -120,7 +177,7 @@ td.detail { background:#fafbfc; }
   <p class="note">Del innstillingene med kolleger, eller ta dem med til en annen maskin. Filen er vanlig JSON.</p>
   <div class="row">
     <button class="ghost" id="btn-export">Eksporter ...</button>
-    <label class="ghost" style="cursor:pointer;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:7px 14px;font-weight:600;font-size:14px">Importer ...<input id="import-file" type="file" accept=".json,application/json" hidden></label>
+    <label class="btn ghost">Importer ...<input id="import-file" type="file" accept=".json,application/json"></label>
     <label class="note"><input type="radio" name="import-mode" value="merge" checked> Legg til i det jeg har</label>
     <label class="note"><input type="radio" name="import-mode" value="replace"> Erstatt alt</label>
   </div>
@@ -135,6 +192,7 @@ const result = document.getElementById("result");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RISK_TEXT = { "grønn": "Ingen sensitive funn", "gul": "Funn som bør vurderes", "rød": "Sensitive funn – ikke del uten sladding", "svart": "Kritisk sensitiv informasjon – ikke del" };
 const riskBadge = r => `<span class="risk ${esc(r)}">${esc(r)}</span>`;
+const verdict = (r, note) => `<div class="verdict ${esc(r)}">${riskBadge(r)}<b>${esc(RISK_TEXT[r])}</b><span class="note">${esc(note)}</span></div>`;
 const offline = e => APP ? `Fikk ikke kontakt med programmets motor (${e.message}). Start programmet på nytt.`
   : `Fikk ikke kontakt med testsiden (${e.message}). Kjører vinduet med testsiden fortsatt? Er den startet på nytt, bruk fanen som åpnet seg sist, eller last inn siden på nytt.`;
 
@@ -156,11 +214,11 @@ async function api(path, body) {
 // ---------------------------------------------------------------- funnlister
 function findingRows(findings, fmt) {
   return findings.map(f => {
-    const sig = f.signals.map(x => `<span class="${x.weight >= 0 ? "pos" : "neg"}">${esc(x.name)} (${x.weight > 0 ? "+" : ""}${x.weight})</span>`).join(", ");
-    return `<tr><td><b>${esc(f.text)}</b></td><td>${esc(f.category)}</td><td>${esc(f.level)}${f.score !== null ? ` (${f.score})` : ""}</td><td class="sig">${esc(f.location)}</td><td class="sig">${sig || esc(f.reason)}</td><td><button class="link allow" data-text="${esc(f.text)}" data-f="${esc(JSON.stringify({ key: f.key, level: f.level, score: f.score, reason: f.reason, signals: f.signals, location: f.location, format: fmt || "" }))}" title="Legg til i hvitelisten og registrer som feiltreff (uten dokumenttekst)">Ikke sensitivt</button></td></tr>`;
+    const sig = f.signals.map(x => `${esc(x.name)} (${x.weight > 0 ? "+" : ""}${x.weight})`).join(", ");
+    return `<tr><td><b>${esc(f.text)}</b><div class="sig">${sig || esc(f.reason)}</div></td><td>${esc(f.category)}</td><td class="level">${esc(f.level)}${f.score !== null ? ` (${f.score})` : ""}</td><td class="sig">${esc(f.location)}</td><td><button class="link allow" data-text="${esc(f.text)}" data-f="${esc(JSON.stringify({ key: f.key, level: f.level, score: f.score, reason: f.reason, signals: f.signals, location: f.location, format: fmt || "" }))}" title="Legg til i hvitelisten og registrer som feiltreff (uten dokumenttekst)">Ikke sensitivt</button></td></tr>`;
   }).join("");
 }
-const FINDINGS_HEAD = `<table><thead><tr><th>Funn</th><th>Type</th><th>Nivå</th><th>Hvor</th><th>Begrunnelse</th><th></th></tr></thead><tbody>`;
+const FINDINGS_HEAD = `<table><thead><tr><th>Funn</th><th>Type</th><th>Nivå</th><th>Hvor</th><th></th></tr></thead><tbody>`;
 document.addEventListener("click", async e => {
   const b = e.target.closest("button.allow");
   if (!b) return;
@@ -175,12 +233,18 @@ document.addEventListener("click", async e => {
 // ---------------------------------------------------------------- ett dokument
 function render(data, label) {
   if (data.error) { result.innerHTML = `<div class="warn err">${esc(data.error)}</div>`; return; }
-  const s = data.summary;
-  let h = `<div class="summary">${riskBadge(data.risk)}<span class="pill">${esc(label)}</span><span class="pill">Navn, sikre: ${s.names_sure}</span><span class="pill">Navn, mulige: ${s.names_possible}</span>` + Object.entries(s.other).map(([k, v]) => `<span class="pill">${esc(k)}: ${v}</span>`).join("") + `</div>`;
-  if (data.status === "not_checked") h += `<div class="warn">Ikke kontrollert.</div>`;
+  const counts = new Map();
+  for (const f of data.findings) {
+    const k = f.category + (f.level === "mulig" ? " (mulig)" : "");
+    counts.set(k, (counts.get(k) || 0) + 1);
+  }
+  // Uten kontroll finnes det ikke noe grunnlag for en konklusjon, heller ikke en grønn.
+  let h = data.status === "not_checked" ? "" : verdict(data.risk, label);
+  if (counts.size) h += `<div class="summary">` + [...counts].map(([k, v]) => `<span class="pill">${esc(k)} <b>${v}</b></span>`).join("") + `</div>`;
+  if (data.status === "not_checked") h += `<div class="warn"><b>Ikke kontrollert:</b> ${esc(label)}</div>`;
   for (const w of data.warnings) h += `<div class="warn">${esc(w)}</div>`;
   if (!data.findings.length) h += `<p class="empty">Ingen funn.</p>`;
-  else h += FINDINGS_HEAD + findingRows(data.findings, data.format) + `</tbody></table><p class="note">«Ikke sensitivt» legger teksten i hvitelisten (gjelder fra neste analyse) og registrerer et feiltreff du kan sende til utviklerne under Innstillinger. Feiltreffet lagres uten selve teksten.</p>`;
+  else h += FINDINGS_HEAD + findingRows(data.findings, data.format) + `</tbody></table><p class="note" style="margin-top:10px">«Ikke sensitivt» legger teksten i hvitelisten (gjelder fra neste analyse) og registrerer et feiltreff du kan sende til utviklerne under Innstillinger. Feiltreffet lagres uten selve teksten.</p>`;
   h += `<div class="doc">` + data.blocks.map(b => `<div><span class="loc">${esc(b.location)}</span>${b.html}</div>`).join("") + `</div>`;
   result.innerHTML = h;
 }
@@ -216,8 +280,10 @@ async function sendFile(file) {
   try { lastFile = await readFile(file); }
   catch (e) { render({ error: e.message }, file.name); return; }
   post("/analyze-file", lastFile, fileHeaders(lastFile), file.name).then(() => {
-    if (!result.querySelector(".err")) result.insertAdjacentHTML("afterbegin",
-      `<p><button id="btn-redact">${APP ? "Sladd og lagre kopi" : "Sladd og last ned kopi"}</button> <span class="note" id="redact-note">Originalen endres ikke. ${!SETTINGS || SETTINGS.redact_possible ? "«Mulige» funn sladdes også." : "Bare sikre funn sladdes."} Konfidensialitetsmarkører sladdes ikke.</span></p>`);
+    if (result.querySelector(".err")) return;
+    const v = result.querySelector(".verdict");
+    (v || result).insertAdjacentHTML(v ? "afterend" : "afterbegin",
+      `<div class="actions"><button id="btn-redact">${APP ? "Sladd og lagre kopi" : "Sladd og last ned kopi"}</button> <span class="note" id="redact-note">Originalen endres ikke. ${!SETTINGS || SETTINGS.redact_possible ? "«Mulige» funn sladdes også." : "Bare sikre funn sladdes."} Konfidensialitetsmarkører sladdes ikke.</span></div>`);
     const b = document.getElementById("btn-redact"); if (b) b.onclick = redactFile;
   });
 }
@@ -311,12 +377,12 @@ function jobDone(s) {
   document.getElementById("batch-note").innerHTML = `<div class="${r.failed.length ? "warn" : "ok"}">${r.ok} av ${r.total} sladdede kopier lagret i ${esc(r.out_dir)}.${fails ? `<ul>${fails}</ul>` : ""}</div>`;
 }
 function renderBatch(b) {
-  const counts = Object.entries(b.risk_counts).map(([k, v]) => `${riskBadge(k)} ${v}`).join(" &nbsp; ");
-  let h = `<div class="summary">${riskBadge(b.risk)}<b>${esc(RISK_TEXT[b.risk])}</b><span class="note">${esc(b.source)} · ${b.files.length} filer på ${b.seconds} s</span></div><p>${counts}</p>`;
+  const counts = Object.entries(b.risk_counts).map(([k, v]) => `<span>${riskBadge(k)} ${v}</span>`).join("");
+  let h = verdict(b.risk, `${b.source} · ${b.files.length} filer på ${b.seconds} s`) + `<div class="counts">${counts}</div>`;
   if (b.cancelled) h += `<div class="warn">Skanningen ble avbrutt. Resultatet gjelder bare filene som ble skannet.</div>`;
   h += `<div class="row"><span class="note">Rapport:</span><button class="ghost rep" data-f="html">HTML</button><button class="ghost rep" data-f="csv">CSV</button><button class="ghost rep" data-f="json">JSON</button><label class="note"><input type="checkbox" id="values"> Ta med funnverdier (ellers maskert)</label></div>`;
   h += `<div class="row">` + (APP ? "" : `<input type="text" id="outdir" placeholder="Mappe for sladdede kopier"><button class="ghost" id="btn-pick-out">Velg mappe ...</button>`) +
-    `<button id="btn-redact-all">${APP ? "Sladd alle til mappe ..." : "Sladd alle"}</button><label class="note"><input type="checkbox" id="possible" ${!SETTINGS || SETTINGS.redact_possible ? "checked" : ""}> Sladd også «mulige» funn</label></div><div id="batch-note" style="margin-top:10px"></div>`;
+    `<button id="btn-redact-all">${APP ? "Sladd alle til mappe ..." : "Sladd alle"}</button><label class="note"><input type="checkbox" id="possible" ${!SETTINGS || SETTINGS.redact_possible ? "checked" : ""}> Sladd også «mulige» funn</label></div><div id="batch-note" style="margin:12px 0"></div>`;
   if (!b.files.length) h += `<p class="empty">Fant ingen filer som kan skannes.</p>`;
   else {
     h += `<table><thead><tr><th>Fil</th><th>Risiko</th><th>Funn</th><th></th></tr></thead><tbody>`;

@@ -329,11 +329,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._host_ok():
             return self._send(HTTPStatus.FORBIDDEN, b"Forbidden", "text/plain")
-        if self.path.split("?")[0] != "/":
+        route = self.path.split("?")[0]
+        if route == "/logo.svg":
+            return self._send(HTTPStatus.OK, LOGO, "image/svg+xml")
+        if route != "/":
             return self._send(HTTPStatus.NOT_FOUND, b"Not found", "text/plain")
         page = PAGE.replace("__TOKEN__", self.token).replace("__VERSION__", __version__)
         page = page.replace("__APP__", "true" if self.app_mode else "false")
         page = page.replace("__TITLE__", "XLENT scanner light" if self.app_mode else "XLENT scanner light – testside")
+        page = page.replace("__HEADING__", "Scanner light" if self.app_mode else "Scanner light – testside")
         page = page.replace("__SUFFIXES__", ", ".join(sorted(SUPPORTED_SUFFIXES)))
         self._send(HTTPStatus.OK, page.encode("utf-8"), "text/html; charset=utf-8")
 
@@ -634,7 +638,9 @@ def main() -> int:
 
 
 # Siden ligger i web/index.html (følger med pakken og PyInstaller-bygget som datafil).
-PAGE = (resources.files("xlent_scanner_light") / "web" / "index.html").read_text(encoding="utf-8")
+WEB = resources.files("xlent_scanner_light") / "web"
+PAGE = (WEB / "index.html").read_text(encoding="utf-8")
+LOGO = (WEB / "logo.svg").read_bytes()
 
 if __name__ == "__main__":
     sys.exit(main())

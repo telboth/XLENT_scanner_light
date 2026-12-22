@@ -418,7 +418,7 @@ def _score_lists(c: _Cand) -> None:
 
 def _score_context(c: _Cand, blocks: list[Block], lex: dict, filt: dict) -> None:
     block = blocks[c.block_index]
-    before = block.text[: c.start]
+    before = block.text[max(0, c.start - 200) : c.start]  # nok for alle reglene; hele teksten gir kvadratisk tid
     after = block.text[max(c.end, c.genitive_end) :]
     norm = normalize(c.text)
     toks_n = [normalize(t) for t in c.tokens]

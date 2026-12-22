@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 
 from xlent_scanner_light import __version__, risk
+from xlent_scanner_light.feedback import without_quotes
 from xlent_scanner_light.scan import BatchResult, Finding
 
 LEVEL_TEXT = {"sure": "sikker", "possible": "mulig"}
@@ -32,6 +33,11 @@ def mask(text: str) -> str:
 
 def _value(f: Finding, include_values: bool) -> str:
     return f.text if include_values else mask(f.text)
+
+
+def _reason(f: Finding, include_values: bool) -> str:
+    text = f.reason or ", ".join(f"{n} ({w:+g})" for n, w in f.signals)
+    return text if include_values else without_quotes(text)
 
 
 def build(batch: BatchResult, include_values: bool = False) -> dict:
@@ -64,7 +70,7 @@ def build(batch: BatchResult, include_values: bool = False) -> dict:
                         "level": LEVEL_TEXT.get(x.level, x.level),
                         "severity": x.severity,
                         "location": x.location,
-                        "reason": x.reason or ", ".join(f"{n} ({w:+g})" for n, w in x.signals),
+                        "reason": _reason(x, include_values),
                     }
                     for x in f.findings
                 ],

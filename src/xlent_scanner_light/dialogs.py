@@ -10,9 +10,11 @@ Linux:   zenity eller kdialog hvis installert, ellers tkinter hvis Python har de
 """
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 TITLE = "Velg mappe"
 TIMEOUT = 15 * 60  # sekunder; dialogen lukkes ikke av seg selv før dette
@@ -47,7 +49,9 @@ _TK = (
 
 def _command() -> list[str]:
     if sys.platform == "win32":
-        ps = shutil.which("powershell") or shutil.which("pwsh")
+        # Full sti: Windows leter ellers i arbeidsmappen først, og der kan det ligge hva som helst.
+        system = Path(os.environ.get("SystemRoot") or r"C:\Windows") / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+        ps = str(system) if system.is_file() else shutil.which("pwsh")
         if ps:
             return [ps, "-NoProfile", "-STA", "-NonInteractive", "-Command", _PS.replace("__TITLE__", TITLE)]
     elif sys.platform == "darwin":

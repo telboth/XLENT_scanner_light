@@ -46,7 +46,7 @@ def test_binds_to_localhost_only(server):
 
 
 def test_page_contains_token_and_text_analysis_works(server):
-    with urllib.request.urlopen(_url(server)) as r:
+    with urllib.request.urlopen(testpage.page_url(server)) as r:
         page = r.read().decode()
     token = server.RequestHandlerClass.token
     assert token in page
@@ -59,7 +59,7 @@ def test_page_contains_token_and_text_analysis_works(server):
 
 
 def test_logo_is_served_locally(server):
-    with urllib.request.urlopen(_url(server)) as r:
+    with urllib.request.urlopen(testpage.page_url(server)) as r:
         page = r.read().decode()
     assert '<img src="/logo.svg" alt="XLENT">' in page
     assert not {"__HEADING__", "__TITLE__", "__VERSION__", "__SUFFIXES__"} & set(re.findall(r"__[A-Z]+__", page))
@@ -139,7 +139,7 @@ def test_unsupported_type_is_rejected(server):
 def test_stale_token_tells_user_to_reload(server):
     status, result = _post(server, "/analyze-text", b"{}", {"Content-Type": "application/json", "X-Token": "gammel"})
     assert status == 403
-    assert "Last inn siden på nytt" in result["error"]
+    assert "vinduet som åpnet seg sist" in result["error"]
 
 
 def test_server_logs_request_without_content(server, capsys):
@@ -172,7 +172,7 @@ def test_app_mode_saves_via_dialog(tmp_path):
     try:
         assert srv.server_address[1] != testpage.PREFERRED_PORT
         token = srv.RequestHandlerClass.token
-        with urllib.request.urlopen(_url(srv)) as r:
+        with urllib.request.urlopen(testpage.page_url(srv)) as r:
             page = r.read().decode()
         assert "const APP = true" in page and "<title>XLENT scanner light</title>" in page
         data = (ROOT / "testdata" / "dokumenter" / "03_avtale_sv_en.pdf").read_bytes()

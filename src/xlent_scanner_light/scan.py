@@ -25,7 +25,12 @@ from xlent_scanner_light import risk
 from xlent_scanner_light.address import detect_addresses
 from xlent_scanner_light.business import CATEGORIES as BUSINESS_CATEGORIES
 from xlent_scanner_light.business import detect_business
-from xlent_scanner_light.extract import SUPPORTED_SUFFIXES, Document, extract
+from xlent_scanner_light.extract import (
+    SUPPORTED_SUFFIXES,
+    Document,
+    UnsupportedFormat,
+    extract,
+)
 from xlent_scanner_light.medical import detect_medical
 from xlent_scanner_light.names import detect_names
 from xlent_scanner_light.patterns import CATEGORIES, detect_patterns
@@ -213,6 +218,9 @@ def scan_file(path: str | Path, rel: str | None = None, settings: Settings | Non
     except Exception as exc:  # én ødelagt fil skal ikke stoppe en mappeskanning
         tb = traceback.extract_tb(exc.__traceback__)
         res.status = "error"
+        if isinstance(exc, UnsupportedFormat):
+            res.error = str(exc)
+            return res
         res.error = f"Kunne ikke lese filen ({type(exc).__name__})."
         if tb:
             res.warnings.append(f"Teknisk: {type(exc).__name__} i {Path(tb[-1].filename).name}:{tb[-1].lineno}")
@@ -331,6 +339,10 @@ def extract_zip(zip_path: Path, dest: Path, settings: Settings, skipped: list[Sk
             total += info.file_size
             if total > ZIP_MAX_TOTAL_BYTES:
                 raise ZipError(f"ZIP-filen er større enn {ZIP_MAX_TOTAL_BYTES // 2**30} GB utpakket.")
+            if target.exists():
+                # Uten denne ville den siste overskrevet den første, som da aldri ble kontrollert.
+                skipped.append(Skipped(rel, "Filnavnet finnes flere ganger i ZIP-filen; bare den første er skannet."))
+                continue
             target.parent.mkdir(parents=True, exist_ok=True)
             with zf.open(info) as src, target.open("wb") as dst:
                 # Les i biter og stopp hvis innholdet er større enn oppgitt i arkivet.

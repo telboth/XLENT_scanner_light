@@ -52,9 +52,13 @@ if (-not $w.tray -or -not $w.autostart_available) { throw "Ikon eller autostart 
 Wait-For "mappevakten er klar" { (Api "/watch-get").ready }
 $auto = Api "/autostart-set" @{ on = $true }
 if (-not $auto.autostart) { throw "Start med Windows ble ikke slått på" }
-$p = (Running)[0]
-$p.CloseMainWindow() | Out-Null
-Wait-For "krysset skjuler vinduet uten å avslutte" { $q = Running; $q.Count -eq 1 -and $q[0].MainWindowHandle -eq 0 }
+# WM_SYSCOMMAND/SC_CLOSE er det krysset sender. (CloseMainWindow sender WM_CLOSE, som Windows Forms
+# regner som at Oppgavebehandling lukker programmet, og da skal det avslutte.)
+Add-Type -Namespace Win -Name Api -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);'
+[Win.Api]::PostMessage((Running)[0].MainWindowHandle, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero) | Out-Null
+Wait-For "krysset skjuler vinduet" { $q = Running; $q.Count -eq 0 -or $q[0].MainWindowHandle -eq 0 }
+Start-Sleep -Seconds 3
+if ((Running).Count -ne 1) { throw "Krysset avsluttet programmet selv om mappevakten er på" }
 Set-Content -LiteralPath (Join-Path $work "nytt.txt") -Value "Fødselsnummer 14038540069 for Kari Nordmann." -Encoding utf8
 Wait-For "ny fil skannet og sladdet mens vinduet var skjult" {
   $r = (Api "/watch-get").results; $r.Count -ge 1 -and $r[0].risk -eq "svart" -and $r[0].copy.ok }

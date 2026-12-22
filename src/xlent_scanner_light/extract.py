@@ -71,7 +71,7 @@ OFFICE_MAX_RATIO = 200  # gjelder deler over 10 MB
 MAX_SPANNED_CELLS = 1_000_000  # Word-tabeller: python-docx lager én celle per spennt kolonne
 
 
-def check_office(path: Path, suffix: str) -> None:
+def check_office(path: Path | io.BytesIO, suffix: str) -> None:
     try:
         with zipfile.ZipFile(path) as zf:
             infos = zf.infolist()
@@ -129,6 +129,7 @@ def extract(path: str | Path, name: str | None = None) -> Document:
 
 def extract_bytes(data: bytes, fmt: str, depth: int = 0) -> Document:
     """En Office-fil som ligger inne i en annen fil."""
+    check_office(io.BytesIO(data), f".{fmt}")
     doc = Document(path="", format=fmt)
     {"docx": _docx, "xlsx": _xlsx, "pptx": _pptx}[fmt](io.BytesIO(data), doc)
     _office_hidden(data, doc, depth)

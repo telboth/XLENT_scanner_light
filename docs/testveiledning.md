@@ -14,7 +14,7 @@ ting det overser.
 
 ## Installere
 
-1. Kjør `XLENT-scanner-light-0.4.0-setup.exe` (du får filen av den som har gitt deg
+1. Kjør `XLENT-scanner-light-0.4.1-setup.exe` (du får filen av den som har gitt deg
    programmet). Den installerer bare for din bruker og krever ikke administratorrettigheter.
    Har du 0.2 fra før, installerer du bare over: innstillinger og lister beholdes.
 2. **Windows SmartScreen** viser trolig «Windows beskyttet PC-en din». Det skjer fordi

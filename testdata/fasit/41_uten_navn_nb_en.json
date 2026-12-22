@@ -1,0 +1,59 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/41_uten_navn_nb_en.md",
+  "format": "md",
+  "language": "mixed",
+  "split": "tune",
+  "complete": [
+    "person_name"
+  ],
+  "description": "Bare negative: flertall på -s, gatenavn, firma og 's etter vanlige ord.",
+  "findings": [],
+  "must_not_flag": [
+    {
+      "text": "Henrik Ibsens",
+      "must_not_be": "person_name",
+      "reason": "Gatenavn"
+    },
+    {
+      "text": "Carl Berners",
+      "must_not_be": "person_name",
+      "reason": "Plassnavn"
+    },
+    {
+      "text": "Random Forests",
+      "must_not_be": "person_name",
+      "reason": "Fagbegrep i flertall"
+    },
+    {
+      "text": "Grant Rights",
+      "must_not_be": "person_name",
+      "reason": "Verb og flertall"
+    },
+    {
+      "text": "Mark Tasks",
+      "must_not_be": "person_name",
+      "reason": "Verb og flertall"
+    },
+    {
+      "text": "Bill Hours",
+      "must_not_be": "person_name",
+      "reason": "Verb og flertall"
+    },
+    {
+      "text": "Johnson Controls",
+      "must_not_be": "person_name",
+      "reason": "Firma"
+    },
+    {
+      "text": "Summer Camps",
+      "must_not_be": "person_name",
+      "reason": "Vanlige ord i flertall"
+    },
+    {
+      "text": "Rose Gardens",
+      "must_not_be": "person_name",
+      "reason": "Vanlige ord i flertall"
+    }
+  ]
+}

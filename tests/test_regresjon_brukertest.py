@@ -58,15 +58,14 @@ def test_real_names_with_word_like_surnames_are_kept(text, expected):
     assert expected in names(text)
 
 
-@pytest.mark.xfail(reason="Versaler uten kontekst og ukjent etternavn: for lite bevis", strict=False)
 @pytest.mark.parametrize(
     "text, expected",
     [
         ("OLA NORDMANN", "OLA NORDMANN"),
     ],
 )
-def test_known_misses(text, expected):
-    # Bevisst akseptert: uten kontekst er et ukjent etternavn i versaler ikke nok.
+def test_former_misses(text, expected):
+    # Ble tidligere ikke funnet: etternavn på -mann regnes nå som etternavn også uten treff i listen.
     assert expected in names(text)
 
 

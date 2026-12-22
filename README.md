@@ -4,7 +4,8 @@ Lett, lokal variant av XLENT Scanner. Finner sensitiv informasjon (navn, fødsel
 telefon, e-post, kontonummer, IBAN, hemmeligheter m.m.) i dokumenter før innhold deles
 med nettbaserte AI-tjenester, og kan anonymisere dem.
 
-**Status:** tidlig utvikling. Testsett, fasit, måleverktøy og ordlister finnes; detektorene kommer.
+**Status:** tidlig utvikling. Navn og mønstre (ID-numre, konto, kort, IBAN, e-post, telefon,
+hemmeligheter) finnes, sammen med sladding, mappeskanning, rapporter og et programvindu med Windows-installer.
 
 ## Prinsipper
 
@@ -60,6 +61,33 @@ uv run xlent-scanner-light-test
 Den siste kommandoen starter en lokal testside i nettleseren der du kan lime inn tekst eller slippe en fil og se hvilke navn som blir funnet, og hvorfor.
 
 **Windows og OneDrive:** Ligger mappen i en OneDrive-synket mappe (for eksempel under Dokumenter eller Skrivebord), kan uv feile med `os error 396` fordi OneDrive ikke tåler hardlenker. Prosjektet ber uv kopiere filer i stedet (`link-mode = "copy"` i `pyproject.toml`), men en eldre uv eller global innstilling kan overstyre det. Da hjelper det å slette `.venv` og kjøre `$env:UV_LINK_MODE="copy"; uv sync` i PowerShell, eller å legge repoet utenfor OneDrive, for eksempel i `C:\dev`.
+
+## Mappeskanning og rapporter
+
+I programmet (fanen «Mappe») eller fra kommandolinjen:
+
+```
+uv run xlent-scanner-light-scan MAPPE --rapport rapport.html --rapport funn.csv
+uv run xlent-scanner-light-scan arkiv.zip --sladd-til sladdet
+```
+
+- Undermapper og ZIP-filer i mappen skannes også (`--ikke-rekursiv` slår av undermapper).
+  ZIP-filer pakkes ut i en midlertidig mappe som slettes etterpå; stier som peker ut av
+  arkivet avvises, og det er grenser for antall filer og størrelse.
+- Hver fil får et risikonivå: grønn, gul, rød eller svart (`risk.py`). Fødselsnummer,
+  personnummer, CPR, kontonummer, kortnummer og hemmeligheter gir svart; IBAN og
+  svartelistetreff gir rød; navn, e-post, telefon og org.nr. gir gul. «Mulige» funn får ett
+  nivå lavere.
+- Rapporter i HTML, CSV (semikolon, åpnes riktig i Excel) og JSON. Funnverdiene maskeres
+  som standard («K*** No******»); `--med-verdier` tar dem med. Full sti til mappen står ikke i rapporten.
+- `--sladd-til MAPPE` lager sladdede kopier med samme mappestruktur. Originalene endres ikke.
+
+## Innstillinger
+
+Hviteliste (tekst som aldri er funn), svarteliste (ord som alltid er sensitive) og
+ignoreringsmønstre for mappeskanning redigeres i fanen «Innstillinger», eller med knappen
+«Ikke sensitivt» ved et funn. De lagres bare lokalt, i `%APPDATA%\xlent-scanner-light\innstillinger.json`
+(macOS: `~/Library/Application Support/xlent-scanner-light/`, Linux: `~/.config/xlent-scanner-light/`).
 
 ## Utvikling
 

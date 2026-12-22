@@ -20,19 +20,36 @@ import traceback
 import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib import resources
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-from xlent_scanner_light import __version__
+from xlent_scanner_light import __version__, dialogs, risk
+from xlent_scanner_light.dialogs import NoDialog
 from xlent_scanner_light.extract import (
     SUPPORTED_SUFFIXES,
     UnsupportedFormat,
     extract,
     extract_text,
 )
-from xlent_scanner_light.names import detect_names
-from xlent_scanner_light.patterns import CATEGORIES, detect_patterns
+from xlent_scanner_light.patterns import CATEGORIES
 from xlent_scanner_light.redact import redact
+from xlent_scanner_light.report import render as render_report
+from xlent_scanner_light.scan import (
+    LABELS,
+    ZIP_SUFFIX,
+    BatchResult,
+    Finding,
+    Scanner,
+    find_all,
+    redact_batch,
+)
+from xlent_scanner_light.settings import (
+    Settings,
+    load_settings,
+    save_settings,
+    settings_path,
+)
 
 MAX_UPLOAD = 250 * 1024 * 1024
 # Så mange tekstblokker vises i dokumentvisningen; alle analyseres uansett.
@@ -43,41 +60,27 @@ HOST = "127.0.0.1"
 PREFERRED_PORT = 8765
 
 
-def analyze_document(doc) -> dict:
-    names = detect_names(doc)
-    patterns = detect_patterns(doc)
-    findings = [
-        {
-            "category": "Navn",
-            "kind": "name",
-            "text": f.text,
-            "level": "sikker" if f.level == "sure" else "mulig",
-            "score": f.score,
-            "location": f.location,
-            "signals": [{"name": n, "weight": w} for n, w in f.signals],
-            "reason": "",
-            "block": f.block_index,
-            "start": f.start,
-            "end": f.end,
-        }
-        for f in names
-    ] + [
-        {
-            "category": CATEGORIES[p.category],
-            "kind": "email" if p.category == "email" else "other",
-            "text": p.text,
-            "level": "sikker" if p.level == "sure" else "mulig",
-            "score": None,
-            "location": p.location,
-            "signals": [],
-            "reason": p.reason,
-            "block": p.block_index,
-            "start": p.start,
-            "end": p.end,
-        }
-        for p in patterns
-    ]
-    findings.sort(key=lambda f: (f["block"], f["start"]))
+def finding_json(f: Finding) -> dict:
+    return {
+        "category": f.label,
+        "key": f.category,
+        "kind": "name" if f.category == "person_name" else "email" if f.category == "email" else "other",
+        "text": f.text,
+        "level": "sikker" if f.level == "sure" else "mulig",
+        "severity": f.severity,
+        "score": f.score,
+        "location": f.location,
+        "signals": [{"name": n, "weight": w} for n, w in f.signals],
+        "reason": f.reason,
+        "block": f.block_index,
+        "start": f.start,
+        "end": f.end,
+    }
+
+
+def analyze_document(doc, settings: Settings | None = None) -> dict:
+    found = find_all(doc, settings)
+    findings = [finding_json(f) for f in found]
     blocks = []
     for i, block in enumerate(doc.blocks[:MAX_SHOWN_BLOCKS]):
         # Mønsterfunn markeres foran navn når de overlapper (f.eks. navn inne i en e-postadresse).
@@ -109,16 +112,176 @@ def analyze_document(doc) -> dict:
         "format": doc.format,
         "findings": findings,
         "blocks": blocks,
+        "risk": risk.overall(f.severity for f in found),
         "summary": {
-            "names_sure": sum(1 for f in names if f.level == "sure"),
-            "names_possible": sum(1 for f in names if f.level == "possible"),
+            "names_sure": sum(1 for f in found if f.category == "person_name" and f.level == "sure"),
+            "names_possible": sum(1 for f in found if f.category == "person_name" and f.level == "possible"),
             "other": {
-                label: sum(1 for p in patterns if CATEGORIES[p.category] == label)
-                for label in CATEGORIES.values()
-                if any(CATEGORIES[p.category] == label for p in patterns)
+                label: n
+                for label in [LABELS[c] for c in (*CATEGORIES, "blacklist")]
+                if (n := sum(1 for f in found if f.label == label))
             },
         },
     }
+
+
+# Så mange funn per fil sendes med i mappeoversikten; resten hentes ved behov.
+MAX_FINDINGS_PER_FILE = 200
+
+JSON_ROUTES = {
+    "/analyze-text": "r_analyze_text",
+    "/pick-folder": "r_pick_folder",
+    "/scan-start": "r_scan_start",
+    "/job-status": "r_job_status",
+    "/job-cancel": "r_job_cancel",
+    "/batch-file": "r_batch_file",
+    "/report": "r_report",
+    "/redact-batch": "r_redact_batch",
+    "/settings-get": "r_settings_get",
+    "/settings-save": "r_settings_save",
+    "/allow-add": "r_allow_add",
+}
+TIMED_ROUTES = {"/analyze-text", "/analyze-file", "/redact-file", "/scan-upload"}
+
+
+def _friendly(exc: Exception) -> str:
+    if isinstance(exc, FileNotFoundError):
+        return "Finner ikke mappen eller filen. Sjekk stien."
+    if isinstance(exc, PermissionError):
+        return "Programmet har ikke tilgang til mappen eller filen."
+    if isinstance(exc, NotADirectoryError):
+        return "Stien er ikke en mappe."
+    return str(exc)
+
+
+def batch_json(batch: BatchResult) -> dict:
+    files = []
+    for i, f in enumerate(batch.files):
+        files.append({
+            "index": i,
+            "file": f.rel,
+            "risk": f.risk,
+            "status": f.status,
+            "error": f.error,
+            "warnings": f.warnings,
+            "counts": f.counts(),
+            "total": len(f.findings),
+            "findings": [finding_json(x) for x in f.findings[:MAX_FINDINGS_PER_FILE]],
+        })
+    return {
+        "source": batch.source,
+        "risk": batch.risk,
+        "risk_summary": risk.SUMMARY[batch.risk],
+        "risk_counts": batch.risk_counts(),
+        "seconds": batch.seconds,
+        "cancelled": batch.cancelled,
+        "files": files,
+        "skipped": [{"file": s.rel, "reason": s.reason} for s in batch.skipped],
+    }
+
+
+class BatchState:
+    """Siste mappeskanning og jobben som kjører (skanning eller sladding).
+    Én jobb om gangen; en ny skanning rydder bort midlertidige filer fra forrige."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.scanner: Scanner | None = None
+        self.batch: BatchResult | None = None
+        self.extra_tmp: list[Path] = []
+        self.job: dict = {"kind": None, "state": "idle"}
+        self._cancel = threading.Event()
+
+    def close(self) -> None:
+        with self.lock:
+            self._cancel.set()
+            self._reset()
+
+    def _reset(self) -> None:
+        if self.scanner:
+            self.scanner.close()
+        for d in self.extra_tmp:
+            shutil.rmtree(d, ignore_errors=True)
+        self.scanner, self.batch, self.extra_tmp = None, None, []
+
+    def _busy(self) -> bool:
+        return self.job.get("state") == "running"
+
+    def _progress(self, done: int, total: int, current: str) -> None:
+        self.job.update(done=done, total=total, current=current)
+
+    def start_scan(self, source: Path, recursive: bool, extra_tmp: Path | None = None) -> dict:
+        with self.lock:
+            if self._busy():
+                if extra_tmp:
+                    shutil.rmtree(extra_tmp, ignore_errors=True)
+                raise UnsupportedFormat("En jobb kjører allerede. Vent eller avbryt den først.")
+            self._reset()
+            if extra_tmp:
+                self.extra_tmp.append(extra_tmp)
+            if not source.exists():
+                raise FileNotFoundError(str(source))
+            self.scanner = Scanner(load_settings())
+            self._cancel = threading.Event()
+            self.job = {"kind": "scan", "state": "running", "done": 0, "total": 0, "current": "", "source": source.name}
+            scanner, cancel = self.scanner, self._cancel
+
+        def run():
+            started = time.monotonic()
+            try:
+                batch = scanner.scan(source, recursive, progress=self._progress, cancel=cancel.is_set)
+                with self.lock:
+                    self.batch = batch
+                    self.job.update(state="done", result=batch_json(batch))
+                _log(f"Mappeskanning: {len(batch.files)} filer på {time.monotonic() - started:.1f} s")
+            except Exception as exc:
+                _log(f"Mappeskanning: FEIL {type(exc).__name__}")
+                self.job.update(state="error", error=_friendly(exc))
+
+        threading.Thread(target=run, daemon=True).start()
+        return self.status()
+
+    def start_redact(self, out_dir: Path, include_possible: bool) -> dict:
+        with self.lock:
+            if self._busy():
+                raise UnsupportedFormat("En jobb kjører allerede. Vent eller avbryt den først.")
+            if self.batch is None:
+                raise UnsupportedFormat("Skann en mappe først.")
+            batch = self.batch
+            self.job = {"kind": "redact", "state": "running", "done": 0, "total": len(batch.files), "current": ""}
+
+        def run():
+            try:
+                outcomes = redact_batch(batch, out_dir, include_possible, progress=self._progress)
+                ok = sum(1 for o in outcomes if o.ok)
+                self.job.update(state="done", result={
+                    "out_dir": str(out_dir), "ok": ok, "total": len(outcomes),
+                    "failed": [{"file": o.rel, "reason": o.message} for o in outcomes if not o.ok],
+                })
+                _log(f"Sladding av mappe: {ok} av {len(outcomes)} filer")
+            except Exception as exc:
+                _log(f"Sladding av mappe: FEIL {type(exc).__name__}")
+                self.job.update(state="error", error=_friendly(exc))
+
+        threading.Thread(target=run, daemon=True).start()
+        return self.status()
+
+    def cancel(self) -> None:
+        self._cancel.set()
+
+    def status(self) -> dict:
+        return dict(self.job)
+
+    def batch_for_report(self) -> BatchResult:
+        if self.batch is None:
+            raise UnsupportedFormat("Skann en mappe først.")
+        return self.batch
+
+    def file_detail(self, index: int) -> dict:
+        batch = self.batch_for_report()
+        if not 0 <= index < len(batch.files):
+            raise UnsupportedFormat("Ukjent fil.")
+        return {"findings": [finding_json(x) for x in batch.files[index].findings]}
 
 
 def _log(msg: str) -> None:
@@ -130,7 +293,10 @@ class Handler(BaseHTTPRequestHandler):
     token: str = ""
     # I programvinduet: funksjon som viser en lagre-dialog og returnerer valgt sti (eller None).
     save_dialog = None
+    # I programvinduet: funksjon som viser en mappevelger og returnerer valgt sti (eller None).
+    folder_dialog = None
     app_mode: bool = False
+    state: BatchState
 
     def log_message(self, fmt, *args):  # ingen logging av innhold
         pass
@@ -180,38 +346,134 @@ class Handler(BaseHTTPRequestHandler):
             )
         started = time.monotonic()
         try:
-            if self.path == "/analyze-text":
-                body = self.rfile.read(length)
+            if self.path in JSON_ROUTES:
                 if not (self.headers.get("Content-Type") or "").startswith("application/json"):
+                    self._drain(length)
                     return self._json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "Forventet JSON."})
-                text = json.loads(body.decode("utf-8")).get("text", "")
-                return self._json(HTTPStatus.OK, analyze_document(extract_text(text)))
+                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                if not isinstance(body, dict):
+                    raise UnsupportedFormat("Forventet et JSON-objekt.")
+                return getattr(self, JSON_ROUTES[self.path])(body)
             if self.path in {"/analyze-file", "/redact-file"}:
                 # Filen strømmes rett til en midlertidig mappe og slettes når svaret er sendt.
                 with tempfile.TemporaryDirectory(prefix="xlent-light-", ignore_cleanup_errors=True) as tmp:
                     name, src = self._receive_file(Path(tmp), length)
                     if self.path == "/redact-file":
                         return self._send_redacted(name, src, Path(tmp))
-                    result = analyze_document(extract(src))
+                    result = analyze_document(extract(src), load_settings())
                     result["file_name"] = name
                 # Svaret sendes først når den midlertidige mappen er slettet.
                 return self._json(HTTPStatus.OK, result)
+            if self.path == "/scan-upload":
+                # En ZIP-fil skannes som en mappe. Filen ligger i en midlertidig mappe til neste skanning.
+                tmp = Path(tempfile.mkdtemp(prefix="xlent-light-upload-"))
+                try:
+                    _name, src = self._receive_file(tmp, length, suffixes={ZIP_SUFFIX}, keep_name=True)
+                except Exception:
+                    shutil.rmtree(tmp, ignore_errors=True)
+                    raise
+                return self._json(HTTPStatus.OK, self.state.start_scan(src, True, extra_tmp=tmp))
             self._drain(length)
-        except UnsupportedFormat as exc:
+        except (UnsupportedFormat, NoDialog) as exc:
             _log(f"{self.path}: {exc}")
             return self._json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+        except (FileNotFoundError, NotADirectoryError, PermissionError, ValueError) as exc:
+            _log(f"{self.path}: {type(exc).__name__}")
+            return self._json(HTTPStatus.BAD_REQUEST, {"error": _friendly(exc)})
         except Exception as exc:  # vis feilen i siden, ikke krasj serveren
             # Bare feiltype og sted logges, aldri innhold fra dokumentet.
             tb = traceback.extract_tb(exc.__traceback__)[-1]
             _log(f"{self.path}: FEIL {type(exc).__name__} i {Path(tb.filename).name}:{tb.lineno} ({length / 1e6:.1f} MB)")
             return self._json(
                 HTTPStatus.INTERNAL_SERVER_ERROR,
-                {"error": f"Kunne ikke lese filen ({type(exc).__name__}). Se vinduet der testsiden kjører."},
+                {"error": f"Noe gikk galt ({type(exc).__name__}). Se vinduet der programmet kjører."},
             )
         finally:
-            if self.path in {"/analyze-text", "/analyze-file", "/redact-file"}:
+            if self.path in TIMED_ROUTES:
                 _log(f"{self.path}: {length / 1e6:.1f} MB på {time.monotonic() - started:.2f} s")
         return self._json(HTTPStatus.NOT_FOUND, {"error": "Ukjent adresse."})
+
+    # ------------------------------------------------------------ JSON-ruter
+    def r_analyze_text(self, body: dict):
+        text = body.get("text", "")
+        if not isinstance(text, str):
+            raise UnsupportedFormat("Forventet tekst.")
+        return self._json(HTTPStatus.OK, analyze_document(extract_text(text), load_settings()))
+
+    def r_pick_folder(self, body: dict):
+        if self.folder_dialog is None:
+            return self._json(HTTPStatus.BAD_REQUEST, {"error": "Skriv inn stien til mappen."})
+        path = self.folder_dialog()
+        return self._json(HTTPStatus.OK, {"path": path or "", "cancelled": not path})
+
+    def r_scan_start(self, body: dict):
+        path = str(body.get("path") or "").strip().strip('"')
+        if not path:
+            raise UnsupportedFormat("Velg eller skriv inn en mappe.")
+        return self._json(HTTPStatus.OK, self.state.start_scan(Path(path), bool(body.get("recursive", True))))
+
+    def r_job_status(self, body: dict):
+        return self._json(HTTPStatus.OK, self.state.status())
+
+    def r_job_cancel(self, body: dict):
+        self.state.cancel()
+        return self._json(HTTPStatus.OK, self.state.status())
+
+    def r_batch_file(self, body: dict):
+        """Alle funn for én fil i siste skanning (listen i oversikten er forkortet)."""
+        return self._json(HTTPStatus.OK, self.state.file_detail(int(body.get("index", -1))))
+
+    def r_report(self, body: dict):
+        fmt = str(body.get("format", "html")).lower().lstrip(".")
+        include_values = bool(body.get("include_values"))
+        batch = self.state.batch_for_report()
+        content = render_report(batch, fmt, include_values).encode("utf-8")
+        name = f"skannerapport_{time.strftime('%Y%m%d_%H%M')}.{fmt}"
+        if self.save_dialog is not None:
+            target = self.save_dialog(name)
+            if not target:
+                return self._json(HTTPStatus.OK, {"cancelled": True})
+            Path(target).write_bytes(content)
+            return self._json(HTTPStatus.OK, {"saved": str(target)})
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quote(name)}")
+        self.end_headers()
+        self.wfile.write(content)
+
+    def r_redact_batch(self, body: dict):
+        out_dir = str(body.get("out_dir") or "").strip().strip('"')
+        if not out_dir and self.folder_dialog is not None:
+            out_dir = self.folder_dialog() or ""
+            if not out_dir:
+                return self._json(HTTPStatus.OK, {"cancelled": True})
+        if not out_dir:
+            raise UnsupportedFormat("Skriv inn mappen der de sladdede kopiene skal lagres.")
+        return self._json(HTTPStatus.OK, self.state.start_redact(Path(out_dir), bool(body.get("include_possible", True))))
+
+    def r_settings_get(self, body: dict):
+        return self._json(HTTPStatus.OK, {**load_settings().to_dict(), "path": str(settings_path())})
+
+    def r_settings_save(self, body: dict):
+        current = load_settings().to_dict()
+        current.update({k: body[k] for k in ("allow", "deny", "ignore") if k in body})
+        s = Settings.from_dict(current)
+        save_settings(s)
+        _log("Innstillinger lagret.")
+        return self._json(HTTPStatus.OK, {**s.to_dict(), "path": str(settings_path())})
+
+    def r_allow_add(self, body: dict):
+        text = str(body.get("text") or "").strip()
+        if not text:
+            raise UnsupportedFormat("Mangler tekst.")
+        s = load_settings()
+        s = Settings.from_dict({**s.to_dict(), "allow": [*s.allow, text]})
+        save_settings(s)
+        _log("Hvitelisten er oppdatert.")
+        return self._json(HTTPStatus.OK, {"allow": len(s.allow)})
 
     def _drain(self, length: int) -> None:
         remaining = length
@@ -221,15 +483,16 @@ class Handler(BaseHTTPRequestHandler):
                 break
             remaining -= len(chunk)
 
-    def _receive_file(self, folder: Path, length: int) -> tuple[str, Path]:
+    def _receive_file(self, folder: Path, length: int, suffixes=SUPPORTED_SUFFIXES,
+                      keep_name: bool = False) -> tuple[str, Path]:
         """Leser en rå filopplasting (application/octet-stream) til disk i biter.
-        Filnavnet kommer URL-kodet i X-File-Name; bare endelsen brukes på disk."""
-        name = Path(unquote(self.headers.get("X-File-Name") or "")).name
+        Filnavnet kommer URL-kodet i X-File-Name; ellers brukes bare endelsen på disk."""
+        name = Path(unquote(self.headers.get("X-File-Name") or "").replace("\\", "/")).name
         suffix = Path(name).suffix.lower()
-        if suffix not in SUPPORTED_SUFFIXES:
+        if suffix not in suffixes:
             self._drain(length)
             raise UnsupportedFormat(f"Filtypen {suffix or '(ingen)'} støttes ikke.")
-        path = folder / f"opplastet{suffix}"
+        path = folder / (name if keep_name and name not in {".", ".."} else f"opplastet{suffix}")
         remaining = length
         with path.open("wb") as fh:
             while remaining > 0:
@@ -244,7 +507,7 @@ class Handler(BaseHTTPRequestHandler):
         """Sladder filen og sender kopien tilbake. Ingenting lagres etter svaret."""
         suffix = src.suffix
         dst = folder / f"sladdet{suffix}"
-        rep = redact(src, dst)
+        rep = redact(src, dst, settings=load_settings())
         report = {
             "replaced": rep.replaced,
             "targets": len(rep.targets),
@@ -280,18 +543,28 @@ class Handler(BaseHTTPRequestHandler):
             shutil.copyfileobj(fh, self.wfile, 1 << 20)
 
 
-def serve(port: int = 0, open_browser: bool = True, save_dialog=None) -> ThreadingHTTPServer:
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def server_close(self) -> None:
+        super().server_close()
+        self.RequestHandlerClass.state.close()  # slett midlertidige filer fra ZIP-skanning
+
+
+def serve(port: int = 0, open_browser: bool = True, save_dialog=None, folder_dialog=None) -> Server:
     """Starter den lokale serveren. Med ``save_dialog`` kjører siden som programvindu:
-    tilfeldig port, og sladdede kopier lagres via en lagre-dialog i stedet for nedlasting."""
-    attrs = {"token": secrets.token_urlsafe(24), "app_mode": save_dialog is not None}
+    tilfeldig port, og filer lagres via dialoger i stedet for nedlasting."""
+    attrs = {"token": secrets.token_urlsafe(24), "app_mode": save_dialog is not None, "state": BatchState()}
     if save_dialog is not None:
         attrs["save_dialog"] = staticmethod(save_dialog)
+    # I nettleseren åpner serveren systemets mappevelger (nettsiden kan ikke få vite stien selv).
+    attrs["folder_dialog"] = staticmethod(folder_dialog or (lambda: dialogs.choose_folder()))
     handler = type("TokenHandler", (Handler,), attrs)
     preferred = port or (0 if save_dialog is not None else PREFERRED_PORT)
     try:
-        server = ThreadingHTTPServer((HOST, preferred), handler)
+        server = Server((HOST, preferred), handler)
     except OSError:  # porten er opptatt: la systemet velge
-        server = ThreadingHTTPServer((HOST, 0), handler)
+        server = Server((HOST, 0), handler)
     url = f"http://{HOST}:{server.server_address[1]}/"
     if save_dialog is None:
         print(f"XLENT scanner light testside: {url}  (Ctrl+C for å avslutte)")
@@ -315,147 +588,8 @@ def main() -> int:
     return 0
 
 
-PAGE = """<!DOCTYPE html>
-<html lang="no"><head><meta charset="utf-8">
-<title>__TITLE__</title>
-<style>
-:root { --ink:#1d2330; --muted:#5d6675; --line:#d9dde4; --bg:#f6f7f9; --accent:#0b5cad; --name:#ffe08a; --possible:#fff3c9; --email:#cfe8ff; }
-* { box-sizing:border-box; }
-body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
-header { padding:16px 28px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:12px; }
-header h1 { margin:0; font-size:18px; } header span { color:var(--muted); font-size:13px; }
-main { display:grid; grid-template-columns: minmax(320px, 1fr) minmax(420px, 1.3fr); gap:20px; padding:20px 28px; }
-section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; }
-h2 { font-size:15px; margin:0 0 10px; }
-textarea { width:100%; min-height:260px; font:14px/1.45 ui-monospace,Consolas,monospace; border:1px solid var(--line); border-radius:6px; padding:10px; }
-button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:8px 14px; font-weight:600; cursor:pointer; }
-.row { display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap; }
-.drop { margin-top:14px; border:2px dashed var(--line); border-radius:8px; padding:18px; text-align:center; color:var(--muted); }
-.drop.over { border-color:var(--accent); color:var(--accent); }
-.note { color:var(--muted); font-size:13px; }
-.summary { display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
-.pill { border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-size:13px; }
-.warn { background:#fff4e5; border:1px solid #f0c27b; border-radius:6px; padding:8px 10px; margin-bottom:10px; font-size:14px; }
-.err { background:#fdecec; border-color:#e9a3a3; }
-table { width:100%; border-collapse:collapse; font-size:14px; }
-th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
-.sig { color:var(--muted); font-size:12.5px; }
-.pos { color:#1f7a3a; } .neg { color:#b42318; }
-mark.name { background:var(--name); padding:0 2px; border-radius:3px; }
-mark.name.possible { background:var(--possible); outline:1px dashed #d4a72c; }
-mark.email { background:var(--email); padding:0 2px; border-radius:3px; }
-mark.other { background:#f8c9c4; padding:0 2px; border-radius:3px; }
-mark.other.possible, mark.email.possible { outline:1px dashed #b5473a; }
-.doc { max-height:380px; overflow:auto; border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin-top:12px; font-size:14px; }
-.doc div { padding:1px 0; } .doc .loc { color:var(--muted); font-size:11px; margin-right:8px; }
-.empty { color:var(--muted); }
-</style></head>
-<body>
-<header><h1>__TITLE__</h1><span>v__VERSION__ · alt kjøres lokalt på denne maskinen</span></header>
-<main>
-<section>
-  <h2>Lim inn tekst</h2>
-  <textarea id="text" placeholder="Lim inn tekst her ..."></textarea>
-  <div class="row"><button id="btn-text">Analyser tekst</button><span class="note">Teksten sendes bare til denne maskinen (127.0.0.1).</span></div>
-  <div class="drop" id="drop">Slipp en fil her, eller <label style="color:var(--accent);cursor:pointer;text-decoration:underline">velg fil<input id="file" type="file" hidden></label><br><span class="note">Støttet: __SUFFIXES__</span></div>
-</section>
-<section>
-  <h2>Funn</h2>
-  <div id="result"><p class="empty">Ingen analyse ennå.</p></div>
-</section>
-</main>
-<script>
-const TOKEN = "__TOKEN__";
-const APP = __APP__;
-const result = document.getElementById("result");
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function render(data, label) {
-  if (data.error) { result.innerHTML = `<div class="warn err">${esc(data.error)}</div>`; return; }
-  const s = data.summary;
-  let h = `<div class="summary"><span class="pill">${esc(label)}</span><span class="pill">Navn, sikre: ${s.names_sure}</span><span class="pill">Navn, mulige: ${s.names_possible}</span>` + Object.entries(s.other).map(([k, v]) => `<span class="pill">${esc(k)}: ${v}</span>`).join("") + `</div>`;
-  if (data.status === "not_checked") h += `<div class="warn">Ikke kontrollert.</div>`;
-  for (const w of data.warnings) h += `<div class="warn">${esc(w)}</div>`;
-  if (!data.findings.length) h += `<p class="empty">Ingen funn.</p>`;
-  else {
-    h += `<table><thead><tr><th>Funn</th><th>Type</th><th>Nivå</th><th>Hvor</th><th>Begrunnelse</th></tr></thead><tbody>`;
-    for (const f of data.findings) {
-      const sig = f.signals.map(x => `<span class="${x.weight >= 0 ? "pos" : "neg"}">${esc(x.name)} (${x.weight > 0 ? "+" : ""}${x.weight})</span>`).join(", ");
-      h += `<tr><td><b>${esc(f.text)}</b></td><td>${esc(f.category)}</td><td>${esc(f.level)}${f.score !== null ? ` (${f.score})` : ""}</td><td class="sig">${esc(f.location)}</td><td class="sig">${sig || esc(f.reason)}</td></tr>`;
-    }
-    h += `</tbody></table>`;
-  }
-  h += `<div class="doc">` + data.blocks.map(b => `<div><span class="loc">${esc(b.location)}</span>${b.html}</div>`).join("") + `</div>`;
-  result.innerHTML = h;
-}
-async function post(path, body, headers, label) {
-  result.innerHTML = `<p class="empty">Analyserer ...</p>`;
-  let r;
-  try {
-    r = await fetch(path, { method: "POST", body, headers: { "X-Token": TOKEN, ...headers } });
-  } catch (e) {
-    render({ error: APP ? `Fikk ikke kontakt med programmets motor (${e.message}). Start programmet på nytt.`
-      : `Fikk ikke kontakt med testsiden (${e.message}). Kjører vinduet med testsiden fortsatt? Er den startet på nytt, bruk fanen som åpnet seg sist, eller last inn siden på nytt.` }, label);
-    return false;
-  }
-  let data;
-  try { data = await r.json(); }
-  catch (e) { data = { error: `Uventet svar (HTTP ${r.status}).` }; }
-  render(data, label);
-  return r.ok;
-}
-document.getElementById("btn-text").onclick = () =>
-  post("/analyze-text", JSON.stringify({ text: document.getElementById("text").value }), { "Content-Type": "application/json" }, "Innlimt tekst");
-let lastFile = null;
-const MAX_MB = 250;
-async function readFile(file) {
-  // Les filen før sending. Filer i OneDrive som ikke er lastet ned, eller som endres mens de
-  // lastes opp, gir ellers en uforståelig nettverksfeil i nettleseren.
-  if (file.size > MAX_MB * 1024 * 1024) throw new Error(`Filen er ${(file.size / 1048576).toFixed(1)} MB. Grensen er ${MAX_MB} MB.`);
-  try { await file.slice(0, 1).arrayBuffer(); await file.slice(Math.max(0, file.size - 1)).arrayBuffer(); return file; }
-  catch (e) { throw new Error(`Nettleseren fikk ikke lest filen (${e.name}). Ligger den i OneDrive eller SharePoint uten å være lastet ned? Høyreklikk filen og velg «Behold alltid på denne enheten», eller kopier den til en lokal mappe. Er den åpen i Word eller Excel, lukk den først.`); }
-}
-const fileHeaders = f => ({ "Content-Type": "application/octet-stream", "X-File-Name": encodeURIComponent(f.name) });
-async function sendFile(file) {
-  try { lastFile = await readFile(file); }
-  catch (e) { render({ error: e.message }, file.name); return; }
-  post("/analyze-file", lastFile, fileHeaders(lastFile), file.name).then(() => {
-    if (!result.querySelector(".err")) result.insertAdjacentHTML("afterbegin",
-      `<p><button id="btn-redact">${APP ? "Sladd og lagre kopi" : "Sladd og last ned kopi"}</button> <span class="note" id="redact-note">Originalen endres ikke. «Mulige» funn sladdes også.</span></p>`);
-    const b = document.getElementById("btn-redact"); if (b) b.onclick = redactFile;
-  });
-}
-async function redactFile() {
-  const note = document.getElementById("redact-note");
-  note.textContent = "Sladder ...";
-  try {
-    const r = await fetch("/redact-file", { method: "POST", body: lastFile, headers: { "X-Token": TOKEN, ...fileHeaders(lastFile) } });
-    // I programvinduet åpnes en lagre-dialog; svaret kommer når brukeren har valgt.
-    if (!r.ok) { note.textContent = (await r.json()).error; return; }
-    if (APP) {
-      const rep = await r.json();
-      note.textContent = rep.cancelled ? "Avbrutt. Ingen fil er lagret."
-        : `Lagret: ${rep.saved}. ${rep.replaced} erstatninger, kontrollert uten rester.` + (rep.warnings || []).map(w => " " + w).join("");
-      return;
-    }
-    const rep = JSON.parse(decodeURIComponent(r.headers.get("X-Redaction-Report") || "%7B%7D"));
-    const blob = await r.blob();
-    const a = document.createElement("a");
-    const dot = lastFile.name.lastIndexOf(".");
-    a.href = URL.createObjectURL(blob);
-    a.download = lastFile.name.slice(0, dot) + "_sladdet" + lastFile.name.slice(dot);
-    a.click();
-    note.textContent = `Ferdig: ${rep.replaced} erstatninger, kontrollert uten rester.` + (rep.warnings || []).map(w => " " + w).join("");
-  } catch (e) { note.textContent = "Sladdingen feilet."; }
-}
-document.getElementById("file").onchange = e => e.target.files[0] && sendFile(e.target.files[0]);
-const drop = document.getElementById("drop");
-drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
-drop.ondragleave = () => drop.classList.remove("over");
-drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && sendFile(e.dataTransfer.files[0]); };
-</script>
-</body></html>
-"""
+# Siden ligger i web/index.html (følger med pakken og PyInstaller-bygget som datafil).
+PAGE = (resources.files("xlent_scanner_light") / "web" / "index.html").read_text(encoding="utf-8")
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -111,3 +111,40 @@ def test_function_words_and_rare_single_names(text):
 
 def test_rare_single_name_still_found_with_strong_context():
     assert "Geo" in names("Rapporten er skrevet av Geo.")
+
+
+# ---------------------------------------------------------------- brukertest 22.12: URL-er og filstier som «hemmelighet»
+@pytest.mark.parametrize("text", [
+    # URL brutt over to linjer i en PDF-referanseliste: andre del har verken skråstrek eller domene.
+    "openaccess.thecvf.com/content_CVPR_2019/html/Krull_Noise2Void_-_Learni",
+    "ng_Denoising_From_Single_Noisy_Images_CVPR_2019_paper",
+    "www.example.ca/wp-content/uploads/2014-03-RECORDER-Five-dimensional_interpola",
+    "C:/Prosjekter/Kunde2024/Leveranse_Arkitektur_Versjon3_2024-11-05_Endelig",
+])
+def test_paths_and_urls_are_not_secrets(text):
+    from xlent_scanner_light.extract import extract_text
+    from xlent_scanner_light.patterns import detect_patterns
+
+    assert not [p for p in detect_patterns(extract_text(text)) if p.category == "secret"]
+
+
+def _fake_key(seed: int, n: int = 32) -> str:
+    # Lages ved kjøring: oppdiktede nøkler skal ikke ligge i repoet (hemmelighetsskannere reagerer).
+    import random
+
+    rnd = random.Random(seed)
+    return "".join(rnd.choice("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789") for _ in range(n))
+
+
+@pytest.mark.parametrize("template", [
+    "nøkkel: {k}",
+    "https://files.example.com/a.pdf?id=7&s={k}",
+    "Vedlegg {k} fra kunden",
+])
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_random_keys_are_still_secrets(template, seed):
+    text = template.format(k=_fake_key(seed))
+    from xlent_scanner_light.extract import extract_text
+    from xlent_scanner_light.patterns import detect_patterns
+
+    assert [p for p in detect_patterns(extract_text(text)) if p.category == "secret"], text

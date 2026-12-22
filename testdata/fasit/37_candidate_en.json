@@ -1,0 +1,49 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/37_candidate_en.md",
+  "format": "md",
+  "language": "en",
+  "split": "holdout",
+  "complete": [
+    "birth_date",
+    "ethnicity"
+  ],
+  "description": "Holdout: engelsk kandidatsammendrag med DOB og herkomst.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Samuel Okafor",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "birth_date",
+      "text": "1990-02-03",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "ethnicity",
+      "text": "Nigerian descent",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Nigerian subsidiary",
+      "must_not_be": "ethnicity",
+      "reason": "Datterselskap"
+    },
+    {
+      "text": "3 February 2001",
+      "must_not_be": "birth_date",
+      "reason": "Stiftelsesdato"
+    },
+    {
+      "text": "2026-05-04",
+      "must_not_be": "birth_date",
+      "reason": "Oppstartsdato"
+    }
+  ]
+}

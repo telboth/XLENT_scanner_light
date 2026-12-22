@@ -91,6 +91,7 @@ mark.name.possible { background:var(--possible); outline:1px dashed #d4a72c; }
 mark.email { background:var(--email); }
 mark.other { background:#f8c9c4; }
 mark.other.possible, mark.email.possible { outline:1px dashed #b5473a; }
+.denybar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:16px 0 8px; }
 .doc { max-height:420px; overflow:auto; background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:10px 12px; }
 .doc div { padding:1px 0; overflow-wrap:anywhere; } .doc .loc { color:var(--muted); font-size:12px; margin-right:8px; }
 .empty { color:var(--muted); }
@@ -246,9 +247,38 @@ function render(data, label) {
   for (const w of data.warnings) h += `<div class="warn">${esc(w)}</div>`;
   if (!data.findings.length) h += `<p class="empty">Ingen funn.</p>`;
   else h += FINDINGS_HEAD + findingRows(data.findings, data.format) + `</tbody></table><p class="note" style="margin-top:10px">«Ikke sensitivt» legger teksten i hvitelisten (gjelder fra neste analyse) og registrerer et feiltreff du kan sende til utviklerne under Innstillinger. Feiltreffet lagres uten selve teksten.</p>`;
+  h += `<div class="denybar"><button id="btn-deny" class="ghost" disabled>Legg markert tekst i svartelisten</button> <span class="note" id="deny-note">Mangler et funn? Marker teksten i dokumentet under, og legg den i svartelisten.</span></div>`;
   h += `<div class="doc">` + data.blocks.map(b => `<div><span class="loc">${esc(b.location)}</span>${b.html}</div>`).join("") + `</div>`;
   result.innerHTML = h;
 }
+// Markert tekst i forhåndsvisningen kan legges i svartelisten (gjelder fra neste analyse).
+function selectedDocText() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return "";
+  const doc = result.querySelector(".doc");
+  if (!doc || !doc.contains(sel.getRangeAt(0).commonAncestorContainer)) return "";
+  return sel.toString().replace(/\s+/g, " ").trim();
+}
+document.addEventListener("selectionchange", () => {
+  const b = document.getElementById("btn-deny");
+  if (!b) return;
+  const t = selectedDocText();
+  b.disabled = t.length < 2 || t.length > 100;
+  b.dataset.text = t;
+  b.textContent = b.disabled ? "Legg markert tekst i svartelisten" : `Legg «${t.length > 40 ? t.slice(0, 40) + "…" : t}» i svartelisten`;
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("#btn-deny");
+  if (!b || !b.dataset.text) return;
+  b.disabled = true;
+  const note = document.getElementById("deny-note");
+  const data = await api("/deny-add", { text: b.dataset.text }).catch(err => ({ error: err.message }));
+  note.textContent = data.error ? data.error : `«${data.text}» er lagt i svartelisten. Analyser på nytt for å se funnet.`;
+  // Hold innstillingsfanen oppdatert, så en senere lagring der ikke fjerner ordet igjen.
+  const ta = document.getElementById("s-deny");
+  if (!data.error && ta && !lines("s-deny").some(x => x.toLowerCase() === data.text.toLowerCase()))
+    ta.value = [...lines("s-deny"), data.text].join("\n");
+});
 async function post(path, body, headers, label) {
   result.innerHTML = `<p class="empty">Analyserer ...</p>`;
   let r;

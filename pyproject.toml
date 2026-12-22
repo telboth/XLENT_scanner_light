@@ -1,6 +1,6 @@
 [project]
 name = "xlent-scanner-light"
-version = "0.3.0"
+version = "0.4.0"
 description = "Lett, lokal scanner som finner sensitiv informasjon i dokumenter før deling med AI-tjenester"
 readme = "README.md"
 license = "Apache-2.0"

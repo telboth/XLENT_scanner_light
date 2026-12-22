@@ -41,6 +41,8 @@ LABELS = {
     "company": "VIRKSOMHET",
     "address": "ADRESSE",
     "medical": "HELSEOPPLYSNING",
+    "birth_date": "FØDSELSDATO",
+    "ethnicity": "ETNISITET",
     "cvr_dk": "ORG.NR.",
     "rate": "BELØP",
     "amount": "BELØP",

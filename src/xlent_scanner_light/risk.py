@@ -18,6 +18,7 @@ SEVERITY = {
     "secret": "svart",
     # Helseopplysninger er særlige kategorier (GDPR art. 9).
     "medical": "svart",
+    "ethnicity": "svart",
     "iban": "rød",
     "blacklist": "rød",
     "confidential": "rød",
@@ -30,6 +31,7 @@ SEVERITY = {
     # Firmanavn er som regel offentlige: vises, men hever ikke risikonivået.
     "company": "grønn",
     "address": "gul",
+    "birth_date": "gul",
     "client": "gul",
     "rate": "gul",
     "amount": "gul",

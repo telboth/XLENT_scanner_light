@@ -144,6 +144,7 @@ JSON_ROUTES = {
     "/settings-get": "r_settings_get",
     "/settings-save": "r_settings_save",
     "/allow-add": "r_allow_add",
+    "/deny-add": "r_deny_add",
     "/settings-import": "r_settings_import",
     "/settings-export": "r_settings_export",
     "/feedback-export": "r_feedback_export",
@@ -516,6 +517,18 @@ class Handler(BaseHTTPRequestHandler):
             feedback.record({**body["finding"], "text": text})
         _log("Hvitelisten er oppdatert.")
         return self._json(HTTPStatus.OK, {"allow": len(s.allow), "feedback": len(feedback.entries())})
+
+    def r_deny_add(self, body: dict):
+        """Legger markert tekst i svartelisten. Teksten lagres bare i de lokale innstillingene."""
+        text = " ".join(str(body.get("text") or "").split())
+        if len(text) < 2 or len(text) > 100:
+            raise UnsupportedFormat("Marker mellom 2 og 100 tegn.")
+        s = load_settings()
+        if text.casefold() not in {d.casefold() for d in s.deny}:
+            s = Settings.from_dict({**s.to_dict(), "deny": [*s.deny, text]})
+            save_settings(s)
+        _log("Svartelisten er oppdatert.")
+        return self._json(HTTPStatus.OK, {"deny": len(s.deny), "text": text})
 
     def r_feedback_export(self, body: dict):
         return self._deliver(feedback.export().encode("utf-8"), f"feiltreff_{time.strftime('%Y%m%d')}.json")

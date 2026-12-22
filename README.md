@@ -116,7 +116,18 @@ I tillegg til personopplysninger finner programmet (`business.py`):
   «maternity leave», «antibiotics», vanlige legemidler) teller bare når en person nevnes i samme avsnitt:
   med navn sikkert, med «pasienten», «den ansatte», «hun» eller første person («I», «my», «jeg») mulig. Helse som fagtema («kreftdiagnostikk», «cancer detection») er ikke funn.
 
-Gruppene for markører, firmanavn, adresser, helseopplysninger, beløp og nettadresser kan slås av i innstillingene.
+- Fødselsdato (`personal.py`, gul): bare med ledetekst rett foran («født», «f.», «född», «born on»,
+  «DOB», «Fødselsdato:») eller i en kolonne med slik overskrift. Datoer alene gir aldri funn.
+- Etnisk opprinnelse (`personal.py`, svart): merket felt («Ethnic origin:») er sikkert; uttrykk som
+  «av somalisk opprinnelse» eller «of Nigerian descent» er mulige og krever en person i samme setning.
+  Nasjonalitet og språk i forretningstekst («norsk selskap», «French translations») gir ikke funn.
+
+Gruppene for markører, firmanavn, adresser, helseopplysninger, fødselsdato, etnisitet, beløp og
+nettadresser kan slås av i innstillingene.
+
+Reglene er bevisst strenge for å holde falske treff nede. Ord som programmet ikke finner selv
+(firmanavn uten AS, interne prosjektnavn), legges i svartelisten: marker teksten i forhåndsvisningen
+og velg «Legg i svartelisten», eller lim inn flere ord, ett per linje, under Innstillinger.
 
 ## Innstillinger
 

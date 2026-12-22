@@ -115,6 +115,7 @@ TOPICS = {
     "mønster.prøv": "Ta med både tekst som skal gi treff, og vanlige tall og ord som ikke skal det. Da ser du om mønsteret er for vidt før det gir falske treff i dokumentene dine.",
     "valg.mulige": "La den stå på hvis det er verst at noe slipper gjennom. Slå den av hvis det sladdes for mye. Da bør du lese ekstra nøye gjennom kopien.",
     "valg.firma": "Slå på når det er hemmelig hvem dere jobber med. Kunder i kundelisten og ord på svartelisten sladdes uansett.",
+    "valg.oppdatering": "Spør GitHub om det finnes en nyere versjon, høyst én gang i døgnet. Ingenting om deg eller dokumentene sendes med, og ingenting lastes ned av seg selv: du får et varsel med lenke. Slå av hvis du ikke vil at programmet skal koble seg til internett.",
     "valg.feiltreff": "Gjør at reglene kan bli bedre uten at noen ser dokumentene dine. Ingenting sendes av seg selv.",
     "valg.eksport": "Filen inneholder alle listene dine, også kundelisten. Del den bare med noen som kan se kundene.",
     "valg.import": "«Legg til» beholder listene du har. «Erstatt alt» sletter dem, så eksporter først hvis du er i tvil.",

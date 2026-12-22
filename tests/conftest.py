@@ -22,3 +22,15 @@ def no_real_folder_dialog(request, monkeypatch):
         raise dialogs.NoDialog("Fant ingen mappevelger på denne maskinen. Skriv inn stien i stedet.")
 
     monkeypatch.setattr(dialogs, "choose_folder", refuse)
+
+
+@pytest.fixture(autouse=True)
+def no_update_check_over_the_network(request, monkeypatch):
+    """Ingen test skal spørre GitHub om ny versjon. test_update.py gir en oppdiktet releaseliste."""
+    from xlent_scanner_light import testpage, update
+
+    def offline():
+        raise OSError("ikke nett i tester")
+
+    monkeypatch.setattr(update, "_fetch", offline)
+    monkeypatch.setattr(testpage.Handler, "update_fetch", staticmethod(offline))

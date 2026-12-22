@@ -24,7 +24,15 @@ from importlib import resources
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-from xlent_scanner_light import APP_NAME, __version__, desktop, dialogs, feedback, risk
+from xlent_scanner_light import (
+    APP_NAME,
+    __version__,
+    desktop,
+    dialogs,
+    feedback,
+    risk,
+    update,
+)
 from xlent_scanner_light.dialogs import NoDialog
 from xlent_scanner_light.extract import (
     SUPPORTED_SUFFIXES,
@@ -212,6 +220,8 @@ JSON_ROUTES = {
     "/watch-open": "r_watch_open",
     "/watch-existing": "r_watch_existing",
     "/autostart-set": "r_autostart_set",
+    "/update-check": "r_update_check",
+    "/update-open": "r_update_open",
 }
 TIMED_ROUTES = {"/analyze-text", "/analyze-file", "/redact-file", "/scan-upload", "/ai-encode", "/ai-encode-file", "/ai-restore"}
 
@@ -390,6 +400,8 @@ class Handler(BaseHTTPRequestHandler):
     quit_app = None
     # I programvinduet: oppdater menyen ved klokken og annet utenfor siden når språket byttes.
     language_changed = None
+    # Henter releaselisten fra GitHub (byttes ut i tester).
+    update_fetch = staticmethod(update._fetch)
 
     def log_message(self, fmt, *args):  # ingen logging av innhold
         pass
@@ -621,8 +633,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def r_settings_save(self, body: dict):
         current = load_settings().to_dict()
-        current.update({k: body[k] for k in ("allow", "deny", "ignore", "clients", "disabled", "redact_possible", "redact_companies")
-                        if k in body})
+        current.update({k: body[k] for k in ("allow", "deny", "ignore", "clients", "disabled", "redact_possible", "redact_companies",
+                                             "check_updates") if k in body})
         if "patterns_text" in body:
             current["patterns"] = parse_patterns_text(str(body["patterns_text"]))
         s = Settings.from_dict(current)
@@ -826,6 +838,22 @@ class Handler(BaseHTTPRequestHandler):
 
     def r_watch_existing(self, body: dict):
         return self._json(HTTPStatus.OK, {"files": self.watch.include_existing()})
+
+    def r_update_check(self, body: dict):
+        """Ser etter ny versjon (update.py). Ved oppstart bare når det er slått på; knappen på
+        Om-siden spør alltid. Siden venter ikke på svaret før den vises."""
+        force = bool(body.get("force"))
+        if not force and not load_settings().check_updates:
+            return self._json(HTTPStatus.OK, {"off": True, "update": None})
+        return self._json(HTTPStatus.OK, update.check(force=force, fetch=self.update_fetch))
+
+    def r_update_open(self, body: dict):
+        """Åpner releasesiden i nettleseren. Bare sider for dette repoet."""
+        url = str(body.get("url") or "")
+        if not update.is_release_page(url):
+            raise UnsupportedFormat(msg("Ugyldig lenke."))
+        webbrowser.open(url)
+        return self._json(HTTPStatus.OK, {})
 
     def r_autostart_set(self, body: dict):
         desktop.set_autostart(bool(body.get("on")))

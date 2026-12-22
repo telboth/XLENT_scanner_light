@@ -354,6 +354,11 @@
   "da": "Slå til, når det er hemmeligt, hvem I arbejder med. Kunder på kundelisten og ord på sortlisten maskeres uanset hvad.",
   "en": "Turn on when it is secret who you work with. Clients in the client list and words on the blocklist are redacted regardless."
  },
+ "Spør GitHub om det finnes en nyere versjon, høyst én gang i døgnet. Ingenting om deg eller dokumentene sendes med, og ingenting lastes ned av seg selv: du får et varsel med lenke. Slå av hvis du ikke vil at programmet skal koble seg til internett.": {
+  "sv": "Frågar GitHub om det finns en nyare version, högst en gång per dygn. Inget om dig eller dokumenten skickas med, och inget laddas ner av sig självt: du får ett meddelande med en länk. Stäng av om du inte vill att programmet ska ansluta till internet.",
+  "da": "Spørger GitHub, om der findes en nyere version, højst én gang i døgnet. Intet om dig eller dokumenterne sendes med, og intet downloades af sig selv: du får en besked med et link. Slå fra, hvis du ikke vil have, at programmet forbinder sig til internettet.",
+  "en": "Asks GitHub whether a newer version exists, at most once a day. Nothing about you or the documents is sent, and nothing is downloaded by itself: you get a notice with a link. Turn off if you do not want the program to connect to the internet."
+ },
  "Studiested eller grad knyttet til en person, som «studerte ved Universitetet i Bergen» eller «har en mastergrad». Kan gjøre det lettere å se hvem det gjelder. Vises, men er ikke krysset av fra start.": {
   "sv": "Lärosäte eller examen kopplade till en person, som “studerade vid Lunds universitet” eller “har en masterexamen”. Kan göra det lättare att se vem det gäller. Visas men är inte förbockad från start.",
   "da": "Uddannelsessted eller grad knyttet til en person, som “læste jura på Københavns Universitet” eller “har en kandidatgrad”. Kan gøre det lettere at se, hvem det drejer sig om. Vises, men er ikke krydset af fra start.",

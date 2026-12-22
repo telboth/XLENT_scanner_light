@@ -1,4 +1,4 @@
-# Redaction Scanner 0.8 – veiledning for testere
+# Redaction Scanner 0.9 – veiledning for testere
 
 Takk for at du tester! Redaction Scanner finner sensitiv informasjon i dokumenter før
 du deler dem med en AI-tjeneste, og kan lage en sladdet kopi. Denne testrunden handler
@@ -7,8 +7,11 @@ ting det overser.
 
 ## Personvern
 
-- Alt skjer på din maskin. Programmet sender ingenting på nett, har ingen telemetri og
-  lagrer ikke dokumentene dine.
+- Alt skjer på din maskin. Dokumenter, funn og innstillinger sendes aldri noe sted, programmet
+  har ingen telemetri og lagrer ikke dokumentene dine.
+- Det eneste programmet selv sender ut, er et spørsmål til GitHub om det finnes en nyere versjon,
+  høyst én gang i døgnet når det starter. Finnes det en, får du et varsel med lenke; ingenting
+  lastes ned av seg selv. Slå det av under **Innstillinger** hvis du vil.
 - Innstillinger og registrerte feiltreff ligger i `%APPDATA%\xlent-scanner-light\`.
 - Originalfilene endres aldri. Sladding lager alltid en ny kopi.
 - Bruker du mappevakten, lagres stien til mappen og navnene på filer som venter eller har fått
@@ -16,7 +19,7 @@ ting det overser.
 
 ## Installere
 
-1. Kjør `Redaction-Scanner-0.8.0-setup.exe` (du får filen av den som har gitt deg
+1. Kjør `Redaction-Scanner-0.9.0-setup.exe` (du får filen av den som har gitt deg
    programmet). Den installerer bare for din bruker og krever ikke administratorrettigheter.
    Har du en eldre versjon fra før, også «XLENT scanner light», installerer du bare over:
    innstillinger og lister beholdes, og det gamle navnet forsvinner fra Start-menyen.

@@ -287,6 +287,39 @@ def _random_token(s: str) -> bool:
     return classes >= 3 and sum(c.isdigit() for c in s) >= 4 and _entropy(s) >= 4.0 and not _readable(s)
 
 
+# Delings- og dokumentlenker: ID-en i stien er tilfeldig, men er en adresse, ikke en nøkkel.
+# Lenken rapporteres som nettadresse (delingslenke) i stedet.
+SHARE_PATH = re.compile(
+    r"(?:^|/)(?:file|document|spreadsheets|presentation|forms|drawings)/d/|/drive/(?:u/\d+/)?folders/|"
+    r"(?:^|/)(?:s|scl/fi|scl/fo|sh)/[A-Za-z0-9_-]{8,}|/:[a-z]:/[a-z]/|/open\?id=",
+    re.IGNORECASE,
+)
+_URL_START = re.compile(r"^(?:[a-z][a-z0-9+.-]*://|www\.|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/|(?:com|net|org|no|se|dk|io|ms|me|be)/)",
+                        re.IGNORECASE)
+# Nettadresser der nøkkelen står i stien med vilje (webhooks): stien er en hemmelighet.
+_SECRET_URL = re.compile(
+    r"hooks\.slack\.com|/api/webhooks/|webhook\.office\.com|outlook\.office\.com/webhook|api\.telegram\.org/bot",
+    re.IGNORECASE,
+)
+
+
+def _url_path_id(text: str, start: int, end: int) -> bool:
+    """Sann når den tilfeldige strengen er en del av stien i en nettadresse eller delingslenke
+    (også når domenet er kuttet bort av et linjeskift i en PDF). Verdier i spørreparametere
+    (?sig=, &token=) og webhook-adresser regnes fortsatt som mulige nøkler."""
+    ws = max(text.rfind(c, 0, start) for c in " \t\n\"'(<[") + 1
+    we = min((i for i in (text.find(c, end) for c in " \t\n\"')>]") if i >= 0), default=len(text))
+    word = text[ws:we]
+    if not (_URL_START.match(word) or SHARE_PATH.search(word)):
+        return False
+    if _SECRET_URL.search(word):
+        return False
+    before = text[ws:start]
+    token = text[start:end]
+    in_query = "?" in before or "=" in token or "&" in before
+    return not in_query
+
+
 # ------------------------------------------------------------------ hovedfunksjon
 def _scan_block(text: str) -> list[tuple[str, int, int, str, str]]:
     """Returnerer (kategori, start, slutt, nivå, begrunnelse) for én tekstblokk."""
@@ -296,7 +329,7 @@ def _scan_block(text: str) -> list[tuple[str, int, int, str, str]]:
         for m in rx.finditer(text):
             out.append(("secret", m.start(), m.end(), "sure", label))
     for m in _ENTROPY_RE.finditer(text):
-        if _random_token(m.group(1)):
+        if _random_token(m.group(1)) and not _url_path_id(text, m.start(1), m.end(1)):
             out.append(("secret", m.start(1), m.end(1), "possible", "lang tilfeldig streng (mulig nøkkel)"))
 
     for m in _CARD_RE.finditer(text):

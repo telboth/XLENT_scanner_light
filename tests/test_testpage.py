@@ -135,7 +135,15 @@ def test_server_logs_request_without_content(server, capsys):
     body = json.dumps({"text": "Kari Nordmann ringte 912 34 567"}).encode()
     status, _ = _post(server, "/analyze-text", body, {"Content-Type": "application/json", "X-Token": token})
     assert status == 200
-    out = capsys.readouterr().out
+    # Logglinjen skrives etter at svaret er sendt; vent litt på den.
+    import time
+
+    out = ""
+    for _ in range(50):
+        out += capsys.readouterr().out
+        if "/analyze-text" in out:
+            break
+        time.sleep(0.02)
     assert "/analyze-text" in out and "Kari" not in out and "912" not in out
 
 
@@ -290,3 +298,27 @@ def test_browser_mode_folder_picker(server, monkeypatch, tmp_path):
     monkeypatch.setattr(dialogs, "choose_folder", lambda: None)
     status, d = _api(server, "/pick-folder")
     assert status == 200 and d["cancelled"] is True
+
+
+def test_settings_patterns_import_export(server, tmp_path):
+    status, d = _api(server, "/settings-save", {"patterns_text": "Kode | PRJ-\\d{4} | rød", "clients": ["Nordlys Energi"],
+                                                 "disabled": ["url"]})
+    assert status == 200 and d["patterns"][0]["severity"] == "rød" and "url" in d["groups"]
+    _, a = _api(server, "/analyze-text", {"text": "Nordlys Energi og PRJ-1234, se www.example.org"})
+    got = {(f["category"], f["text"]) for f in a["findings"]}
+    assert ("Egendefinert: Kode", "PRJ-1234") in got and ("Kunde", "Nordlys Energi") in got
+    assert a["risk"] == "rød" and not any(f["key"] == "url" for f in a["findings"])
+    status, d = _api(server, "/settings-save", {"patterns_text": "Kode | ("})
+    assert status == 400 and "Linje 1" in d["error"]
+    token = server.RequestHandlerClass.token
+    req = urllib.request.Request(_url(server, "/settings-export"), data=b"{}", method="POST",
+                                 headers={"Content-Type": "application/json", "X-Token": token})
+    with urllib.request.urlopen(req) as r:
+        exported = r.read().decode("utf-8")
+    assert json.loads(exported)["clients"] == ["Nordlys Energi"]
+    status, d = _api(server, "/settings-import", {"content": json.dumps({"clients": ["Fjellbyen kommune"]}), "mode": "merge"})
+    assert status == 200 and d["clients"] == ["Nordlys Energi", "Fjellbyen kommune"] and d["patterns"]
+    status, d = _api(server, "/settings-import", {"content": "ikke json", "mode": "merge"})
+    assert status == 400 and "JSON" in d["error"]
+    status, d = _api(server, "/settings-import", {"content": exported, "mode": "replace"})
+    assert status == 200 and d["clients"] == ["Nordlys Energi"]

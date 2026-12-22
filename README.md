@@ -82,11 +82,26 @@ uv run xlent-scanner-light-scan arkiv.zip --sladd-til sladdet
   som standard («K*** No******»); `--med-verdier` tar dem med. Full sti til mappen står ikke i rapporten.
 - `--sladd-til MAPPE` lager sladdede kopier med samme mappestruktur. Originalene endres ikke.
 
+## Forretningsinformasjon
+
+I tillegg til personopplysninger finner programmet (`business.py`):
+
+- konfidensialitetsmarkører («Konfidensielt», «Strengt fortrolig», «Internal use only»,
+  «Gradering: Intern»). Sikre i overskrift, topptekst eller på egen linje, ellers mulige.
+  De påvirker risikonivået, men sladdes ikke.
+- time- og dagspriser, prosjektsummer og budsjetter, enhetspriser, marginer og rabatter, og lønn.
+  Det kreves et nøkkelord eller en enhet («Timepris:», «/time»), så vanlige tall blir ikke funn.
+- nettadresser og IP-adresser. Interne adresser og lenker med tilgangsnøkkel er sikre funn.
+- kunder fra en lokal kundeliste og egne mønstre (regulære uttrykk) med valgfri alvorlighet.
+
+Gruppene for markører, beløp og nettadresser kan slås av i innstillingene.
+
 ## Innstillinger
 
-Hviteliste (tekst som aldri er funn), svarteliste (ord som alltid er sensitive) og
-ignoreringsmønstre for mappeskanning redigeres i fanen «Innstillinger», eller med knappen
-«Ikke sensitivt» ved et funn. De lagres bare lokalt, i `%APPDATA%\xlent-scanner-light\innstillinger.json`
+Hviteliste (tekst som aldri er funn), svarteliste (ord som alltid er sensitive), kundeliste,
+egne mønstre, ignoreringsmønstre for mappeskanning og hvilke grupper som er slått på,
+redigeres i fanen «Innstillinger». Knappen «Ikke sensitivt» ved et funn legger det i hvitelisten.
+Innstillingene kan eksporteres og importeres som JSON (legg til eller erstatt). De lagres bare lokalt, i `%APPDATA%\xlent-scanner-light\innstillinger.json`
 (macOS: `~/Library/Application Support/xlent-scanner-light/`, Linux: `~/.config/xlent-scanner-light/`).
 
 ## Utvikling

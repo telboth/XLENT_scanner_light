@@ -20,7 +20,7 @@ h2 { font-size:15px; margin:0 0 10px; }
 textarea { width:100%; min-height:260px; font:14px/1.45 ui-monospace,Consolas,monospace; border:1px solid var(--line); border-radius:6px; padding:10px; }
 textarea.list { min-height:180px; }
 input[type=text] { font:14px system-ui,"Segoe UI",sans-serif; border:1px solid var(--line); border-radius:6px; padding:7px 10px; min-width:320px; flex:1; }
-button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:8px 14px; font-weight:600; cursor:pointer; }
+button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:8px 14px; font:600 14px system-ui,"Segoe UI",sans-serif; cursor:pointer; }
 button.ghost { background:#fff; color:var(--accent); border:1px solid var(--accent); }
 button.link { background:none; color:var(--accent); padding:0 4px; font-weight:500; font-size:12.5px; text-decoration:underline; white-space:nowrap; }
 button:disabled { opacity:.5; cursor:default; }
@@ -98,9 +98,28 @@ td.detail { background:#fafbfc; }
   <div class="cols">
     <div><h2>Hviteliste</h2><p class="note">Tekst som aldri skal regnes som funn, f.eks. firmanavn som ligner personnavn.</p><textarea class="list" id="s-allow"></textarea></div>
     <div><h2>Svarteliste</h2><p class="note">Ord og uttrykk som alltid skal regnes som sensitive, f.eks. interne prosjektnavn. Hele ord; store og små bokstaver spiller ingen rolle.</p><textarea class="list" id="s-deny"></textarea></div>
+    <div><h2>Kundeliste</h2><p class="note">Navn på kunder eller andre virksomheter som skal regnes som funn. Listen forlater aldri maskinen, men er med når du eksporterer innstillingene.</p><textarea class="list" id="s-clients"></textarea></div>
+  </div>
+  <div class="cols" style="margin-top:16px">
+    <div style="grid-column:span 2"><h2>Egne mønstre</h2><p class="note">Ett per linje: <code>Navn | regulært uttrykk | alvorlighet</code>. Alvorlighet er gul, rød eller svart (gul hvis den utelates). Eksempel: <code>Prosjektkode | PRJ-\d{4} | rød</code></p><textarea class="list" id="s-patterns" spellcheck="false"></textarea></div>
     <div><h2>Ignorer i mappeskanning</h2><p class="note">Fil- eller mappenavn som hoppes over. * passer alt, f.eks. *.tmp eller Arkiv. Med / gjelder mønsteret hele stien.</p><textarea class="list" id="s-ignore"></textarea></div>
   </div>
+  <h2 style="margin-top:16px">Hva skal finnes</h2>
+  <p class="note">Navn, ID-numre, kontonumre, e-post, telefon og hemmeligheter finnes alltid.</p>
+  <div class="row" id="s-groups"></div>
+  <div class="row"><label><input type="checkbox" id="s-possible"> Sladd også «mulige» funn som standard</label></div>
   <div class="row"><button id="btn-save-settings">Lagre</button><span class="note" id="settings-note"></span></div>
+</section>
+<section>
+  <h2>Eksporter og importer</h2>
+  <p class="note">Del innstillingene med kolleger, eller ta dem med til en annen maskin. Filen er vanlig JSON.</p>
+  <div class="row">
+    <button class="ghost" id="btn-export">Eksporter ...</button>
+    <label class="ghost" style="cursor:pointer;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:7px 14px;font-weight:600;font-size:14px">Importer ...<input id="import-file" type="file" accept=".json,application/json" hidden></label>
+    <label class="note"><input type="radio" name="import-mode" value="merge" checked> Legg til i det jeg har</label>
+    <label class="note"><input type="radio" name="import-mode" value="replace"> Erstatt alt</label>
+  </div>
+  <div id="import-note" style="margin-top:10px"></div>
 </section>
 </div>
 
@@ -193,7 +212,7 @@ async function sendFile(file) {
   catch (e) { render({ error: e.message }, file.name); return; }
   post("/analyze-file", lastFile, fileHeaders(lastFile), file.name).then(() => {
     if (!result.querySelector(".err")) result.insertAdjacentHTML("afterbegin",
-      `<p><button id="btn-redact">${APP ? "Sladd og lagre kopi" : "Sladd og last ned kopi"}</button> <span class="note" id="redact-note">Originalen endres ikke. «Mulige» funn sladdes også.</span></p>`);
+      `<p><button id="btn-redact">${APP ? "Sladd og lagre kopi" : "Sladd og last ned kopi"}</button> <span class="note" id="redact-note">Originalen endres ikke. ${!SETTINGS || SETTINGS.redact_possible ? "«Mulige» funn sladdes også." : "Bare sikre funn sladdes."} Konfidensialitetsmarkører sladdes ikke.</span></p>`);
     const b = document.getElementById("btn-redact"); if (b) b.onclick = redactFile;
   });
 }
@@ -292,7 +311,7 @@ function renderBatch(b) {
   if (b.cancelled) h += `<div class="warn">Skanningen ble avbrutt. Resultatet gjelder bare filene som ble skannet.</div>`;
   h += `<div class="row"><span class="note">Rapport:</span><button class="ghost rep" data-f="html">HTML</button><button class="ghost rep" data-f="csv">CSV</button><button class="ghost rep" data-f="json">JSON</button><label class="note"><input type="checkbox" id="values"> Ta med funnverdier (ellers maskert)</label></div>`;
   h += `<div class="row">` + (APP ? "" : `<input type="text" id="outdir" placeholder="Mappe for sladdede kopier"><button class="ghost" id="btn-pick-out">Velg mappe ...</button>`) +
-    `<button id="btn-redact-all">${APP ? "Sladd alle til mappe ..." : "Sladd alle"}</button><label class="note"><input type="checkbox" id="possible" checked> Sladd også «mulige» funn</label></div><div id="batch-note" style="margin-top:10px"></div>`;
+    `<button id="btn-redact-all">${APP ? "Sladd alle til mappe ..." : "Sladd alle"}</button><label class="note"><input type="checkbox" id="possible" ${!SETTINGS || SETTINGS.redact_possible ? "checked" : ""}> Sladd også «mulige» funn</label></div><div id="batch-note" style="margin-top:10px"></div>`;
   if (!b.files.length) h += `<p class="empty">Fant ingen filer som kan skannes.</p>`;
   else {
     h += `<table><thead><tr><th>Fil</th><th>Risiko</th><th>Funn</th><th></th></tr></thead><tbody>`;
@@ -348,20 +367,54 @@ async function saveReport(fmt) {
 
 // ---------------------------------------------------------------- innstillinger
 const lines = id => document.getElementById(id).value.split("\n").map(x => x.trim()).filter(Boolean);
+let SETTINGS = null;
+function fillSettings(d) {
+  SETTINGS = d;
+  document.getElementById("settings-path").textContent = d.path;
+  for (const k of ["allow", "deny", "clients", "ignore"]) document.getElementById("s-" + k).value = d[k].join("\n");
+  document.getElementById("s-patterns").value = d.patterns_text;
+  document.getElementById("s-possible").checked = d.redact_possible;
+  document.getElementById("s-groups").innerHTML = Object.entries(d.groups).map(([k, label]) =>
+    `<label><input type="checkbox" class="grp" value="${esc(k)}" ${d.disabled.includes(k) ? "" : "checked"}> ${esc(label)}</label>`).join("");
+}
 async function loadSettings() {
   const d = await api("/settings-get").catch(e => ({ error: offline(e) }));
   if (d.error) { document.getElementById("settings-note").textContent = d.error; return; }
-  document.getElementById("settings-path").textContent = d.path;
-  document.getElementById("s-allow").value = d.allow.join("\n");
-  document.getElementById("s-deny").value = d.deny.join("\n");
-  document.getElementById("s-ignore").value = d.ignore.join("\n");
+  fillSettings(d);
 }
 document.getElementById("btn-save-settings").onclick = async () => {
-  const d = await api("/settings-save", { allow: lines("s-allow"), deny: lines("s-deny"), ignore: lines("s-ignore") }).catch(e => ({ error: offline(e) }));
+  const disabled = [...document.querySelectorAll("input.grp")].filter(x => !x.checked).map(x => x.value);
+  const d = await api("/settings-save", {
+    allow: lines("s-allow"), deny: lines("s-deny"), clients: lines("s-clients"), ignore: lines("s-ignore"),
+    patterns_text: document.getElementById("s-patterns").value, disabled,
+    redact_possible: document.getElementById("s-possible").checked,
+  }).catch(e => ({ error: offline(e) }));
   const note = document.getElementById("settings-note");
-  if (d.error) { note.textContent = d.error; return; }
+  if (d.error) { note.innerHTML = `<span class="neg">Ikke lagret: ${esc(d.error)}</span>`; return; }
+  fillSettings(d);
   note.textContent = `Lagret ${new Date().toLocaleTimeString("no")}. Gjelder fra neste analyse.`;
-  loadSettings();
 };
+document.getElementById("btn-export").onclick = async () => {
+  const note = document.getElementById("import-note");
+  try {
+    const r = await fetch("/settings-export", { method: "POST", body: "{}", headers: { "X-Token": TOKEN, "Content-Type": "application/json" } });
+    if (!r.ok) { note.innerHTML = `<div class="warn err">${esc((await r.json()).error)}</div>`; return; }
+    if (APP) { const d = await r.json(); note.textContent = d.cancelled ? "Avbrutt." : `Eksportert til ${d.saved}`; return; }
+    download(await r.blob(), "xlent-scanner-light-innstillinger.json");
+    note.textContent = "Innstillingene er lastet ned.";
+  } catch (e) { note.innerHTML = `<div class="warn err">${esc(offline(e))}</div>`; }
+};
+document.getElementById("import-file").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  const note = document.getElementById("import-note");
+  if (f.size > 5 * 1024 * 1024) { note.innerHTML = `<div class="warn err">Filen er for stor til å være en innstillingsfil.</div>`; return; }
+  const mode = document.querySelector('input[name="import-mode"]:checked').value;
+  const d = await api("/settings-import", { content: await f.text(), mode }).catch(err => ({ error: offline(err) }));
+  if (d.error) { note.innerHTML = `<div class="warn err">Ikke importert: ${esc(d.error)}</div>`; return; }
+  fillSettings(d);
+  note.innerHTML = `<div class="ok">Importert fra ${esc(f.name)} (${mode === "merge" ? "lagt til" : "erstattet"}).</div>`;
+};
+loadSettings();
 </script>
 </body></html>

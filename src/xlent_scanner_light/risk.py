@@ -18,11 +18,20 @@ SEVERITY = {
     "secret": "svart",
     "iban": "rød",
     "blacklist": "rød",
+    "confidential": "rød",
     "person_name": "gul",
     "email": "gul",
     "phone": "gul",
     "org_nr_no": "gul",
     "org_nr_se": "gul",
+    "client": "gul",
+    "rate": "gul",
+    "amount": "gul",
+    "unit_price": "gul",
+    "margin": "gul",
+    "salary": "gul",
+    "url": "gul",
+    "ip_address": "gul",
 }
 
 SUMMARY = {

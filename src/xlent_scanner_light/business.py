@@ -1,0 +1,300 @@
+"""Forretningssensitiv informasjon: konfidensialitetsmarkører, priser og beløp,
+lønn, nettadresser, IP-adresser, lokal kundeliste og egendefinerte mønstre.
+
+Detektorene krever et tydelig nøkkelord eller en enhet («/time», «Timepris:»), slik at
+vanlige tall i løpende tekst ikke blir funn. Kundelisten og de egendefinerte mønstrene
+kommer fra brukerens lokale innstillinger og ligger aldri i koden.
+"""
+from __future__ import annotations
+
+import ipaddress
+import re
+from dataclasses import dataclass
+from urllib.parse import urlparse
+
+from xlent_scanner_light.extract import HEADING, PAGE_FOOTER, PAGE_HEADER, Document
+from xlent_scanner_light.patterns import SHARE_PATH
+
+CATEGORIES = {
+    "confidential": "Konfidensialitetsmarkør",
+    "client": "Kunde",
+    "rate": "Time- eller dagspris",
+    "amount": "Prosjektsum eller budsjett",
+    "unit_price": "Enhetspris",
+    "margin": "Margin eller rabatt",
+    "salary": "Lønn",
+    "url": "Nettadresse",
+    "ip_address": "IP-adresse",
+}
+# Funn som beskriver dokumentet, ikke innhold som kan fjernes: sladdes ikke.
+NOT_REDACTED = {"confidential"}
+
+# Grense per egendefinert mønster, som vern mot mønstre som treffer nesten alt.
+MAX_CUSTOM_MATCHES = 200
+
+
+@dataclass
+class Hit:
+    category: str
+    text: str
+    level: str  # "sure" eller "possible"
+    reason: str
+    block_index: int
+    start: int
+    end: int
+    location: str = ""
+    severity: str | None = None  # bare for egendefinerte mønstre
+    label: str | None = None
+
+
+def _rx(words: list[str]) -> str:
+    return "|".join(re.escape(w).replace(r"\ ", r"\s+") for w in sorted(words, key=len, reverse=True))
+
+
+# ------------------------------------------------------------------ konfidensialitet
+_MARKERS = [
+    # norsk og dansk
+    "konfidensielt", "konfidentielt", "strengt konfidensielt", "fortrolig", "strengt fortrolig",
+    "kun til intern bruk", "kun for intern bruk", "kun til internt brug", "ikke for distribusjon",
+    "unntatt offentlighet", "unntatt fra offentlighet", "begrenset tilgang",
+    "underlagt taushetsplikt", "taushetsbelagt", "taushetsbelagte opplysninger",
+    # svensk
+    "konfidentiellt", "strikt konfidentiellt", "sekretessbelagd", "sekretessbelagt",
+    "under sekretess", "endast för internt bruk", "ej för distribution",
+    # engelsk
+    "confidential", "strictly confidential", "internal use only", "for internal use only",
+    "not for distribution", "top secret", "trade secret", "privileged and confidential",
+    "commercial in confidence", "restricted distribution",
+]
+_MARKER_RE = re.compile(r"(?<!\w)(?:" + _rx(_MARKERS) + r")(?!\w)", re.IGNORECASE)
+# Ord som bare er markører når de står alene på en linje eller som etikett («Gradering: Intern»).
+_LABEL_ONLY = re.compile(
+    r"^\s*(?:(?:gradering|klassifisering|classification|sikkerhetsklasse|klassning)\s*:\s*)?"
+    r"(?:intern|internal|internt|begrenset|restricted|hemmelig|hemlig|secret|sensitive|sensitiv)\s*$",
+    re.IGNORECASE,
+)
+_CLASSIFICATION_LABEL = re.compile(r"^\s*(?:gradering|klassifisering|classification|sikkerhetsklasse|klassning)\s*:", re.IGNORECASE)
+
+
+def _confidential(doc: Document) -> list[Hit]:
+    out = []
+    for i, b in enumerate(doc.blocks):
+        prominent = b.kind in (HEADING, PAGE_HEADER, PAGE_FOOTER)
+        for m in _MARKER_RE.finditer(b.text):
+            alone = len(b.text.strip()) <= len(m.group(0)) + 25 or bool(_CLASSIFICATION_LABEL.match(b.text))
+            if prominent or alone:
+                out.append(Hit("confidential", m.group(0), "sure",
+                               "markering i overskrift, topptekst eller egen linje", i, m.start(), m.end()))
+            else:
+                out.append(Hit("confidential", m.group(0), "possible", "markering i brødtekst", i, m.start(), m.end()))
+        if not _MARKER_RE.search(b.text):
+            m = _LABEL_ONLY.match(b.text)
+            if m:
+                s = len(b.text) - len(b.text.lstrip())
+                out.append(Hit("confidential", b.text.strip(), "sure", "graderingsetikett", i, s, s + len(b.text.strip())))
+    return out
+
+
+# ------------------------------------------------------------------ priser og beløp
+_CCY = r"(?:NOK|SEK|DKK|EUR|USD|GBP|CHF|kroner|kronor|kr\.?|euro|€|\$|£)"
+_NUM = r"(?P<v>\d{1,3}(?:[ \u00a0.,]\d{3})+(?:[.,]\d{1,2})?|\d{2,7}(?:[.,]\d{1,2})?)"
+_SCALE = r"(?:\s*(?:mill(?:ioner|ion)?\.?|mrd\.?|milliarder|MNOK|MSEK|MDKK|MEUR|tusen|k)(?!\w))"
+# Beløp med skala («4,5 mill.») tillater ett siffer; uten skala kreves minst to.
+_NUM_SCALED = (
+    r"(?P<v>(?:\d{1,3}(?:[ \u00a0.,]\d{3})+|\d{1,7})(?:[.,]\d{1,2})?" + _SCALE
+    + r"|\d{1,3}(?:[ \u00a0.,]\d{3})+(?:[.,]\d{1,2})?|\d{2,7}(?:[.,]\d{1,2})?)"
+)
+_YEAR = re.compile(r"^(?:19|20)\d\d$")
+_TIME = r"(?:time|timen|timer|t|h|hr|hour|tim|timme|timmen)"
+_DAY = r"(?:dag|dagen|dager|dygn|day|d)"
+
+_RATE_UNIT_RE = re.compile(
+    rf"(?<![\w.,/])(?:{_CCY}\s*)?{_NUM}\s*(?:{_CCY}|,-)?\s*(?:/|per\s+|pr\.?\s*)(?P<unit>{_TIME}|{_DAY})\b",
+    re.IGNORECASE,
+)
+_RATE_KW_RE = re.compile(
+    r"(?<!\w)(?P<kw>timepris|timesats|timerate|konsulentpris|timkostnad|timpris|timtaxa|konsulttaxa|timepris(?:en)?"
+    r"|dagspris|dagsats|dagpris|dagsrate|hourly\s+rate|day\s+rate|daily\s+rate|billing\s+rate)"
+    rf"\s*(?:er|är|is|på|of)?\s*:?\s*(?:{_CCY}\s*)?{_NUM}",
+    re.IGNORECASE,
+)
+_SUM_KW_RE = re.compile(
+    r"(?<!\w)(?:budsjett(?:et)?|budget(?:en)?|prosjektsum(?:men)?|tilbudssum(?:men)?|kontraktsverdi(?:en)?"
+    r"|prosjektkostnad(?:er|en)?|totalkostnad(?:en)?|total\s+kostnad|samlet\s+(?:pris|sum|kostnad)|anbudssum"
+    r"|fakturabeløp|offertsumma|kontraktsvärde|projektbudget|projektkostnad|kontraktsum|tilbudspris"
+    r"|contract\s+value|project\s+(?:budget|cost|value)|total\s+(?:cost|value|price|fee|amount)|invoice\s+(?:total|amount))"
+    rf"\s*(?:er|är|is|på|of|:)?\s*:?\s*(?:{_CCY}\s*)?{_NUM_SCALED}",
+    re.IGNORECASE,
+)
+_UNIT_PRICE_RE = re.compile(
+    rf"(?<!\w)(?:enhetspris|stykkpris|styckpris|enhedspris|unit\s+price|price\s+per\s+unit)\s*:?\s*(?:{_CCY}\s*)?{_NUM}",
+    re.IGNORECASE,
+)
+_MARGIN_RE = re.compile(
+    r"(?<!\w)(?:margin(?:en)?|bruttomargin|dekningsbidrag|fortjeneste|påslag(?:et)?|rabatt(?:en)?|avslag(?:et)?"
+    r"|täckningsbidrag|discount|markup|gross\s+margin|profit\s+margin)"
+    r"\s*(?:er|är|is|på|of|:)?\s*:?\s*(?P<v>\d{1,2}(?:[.,]\d{1,2})?\s*%)",
+    re.IGNORECASE,
+)
+_SALARY_RE = re.compile(
+    r"(?<!\w)(?:årslønn(?:en)?|månedslønn(?:en)?|grunnlønn(?:en)?|lønn(?:en)?|årslön(?:en)?|månadslön(?:en)?|lön(?:en)?"
+    r"|årsløn(?:nen)?|månedsløn(?:nen)?|løn(?:nen)?|salary|annual\s+pay|base\s+pay)"
+    rf"(?:\s+(?:per|pr\.?)\s+(?:år|måned|månad|year|month))?\s*(?:er|är|is|på|of|:)?\s*:?\s*(?:{_CCY}\s*)?"
+    r"(?P<v>\d{1,3}(?:[ \u00a0.,]\d{3})+|\d{4,7})",
+    re.IGNORECASE,
+)
+_BIBLIO = re.compile(r"\b(?:doi|isbn|issn)\b|doi\.org|\bpp?\.\s*$", re.IGNORECASE)
+
+
+def _amount_hits(doc: Document) -> list[Hit]:
+    out: list[Hit] = []
+    rules = [
+        (_RATE_KW_RE, "rate", "pris med nøkkelord"),
+        (_RATE_UNIT_RE, "rate", "beløp per time eller dag"),
+        (_SUM_KW_RE, "amount", "beløp etter nøkkelord"),
+        (_UNIT_PRICE_RE, "unit_price", "enhetspris"),
+        (_MARGIN_RE, "margin", "prosentsats etter nøkkelord"),
+        (_SALARY_RE, "salary", "beløp etter lønnsord"),
+    ]
+    for i, b in enumerate(doc.blocks):
+        taken: list[tuple[int, int]] = []
+        for rx, cat, reason in rules:
+            for m in rx.finditer(b.text):
+                s, e = m.span("v")
+                value = b.text[s:e].rstrip(" .,")
+                e = s + len(value)
+                if _BIBLIO.search(b.text[max(0, m.start() - 40):m.start()]):
+                    continue
+                if _YEAR.match(value) and not re.match(rf"\s*{_CCY}", b.text[e:]):
+                    continue  # «budsjett 2025» er et år, ikke et beløp
+                if any(s < te and ts < e for ts, te in taken):
+                    continue
+                taken.append((s, e))
+                out.append(Hit(cat, value, "sure", reason, i, s, e))
+    return out
+
+
+# ------------------------------------------------------------------ nettadresser og IP
+_URL_RE = re.compile(r"(?i)\b(?:https?://|www\.)[^\s<>\"'(){}\[\]]{3,}")
+_TRAIL = re.compile(r"[.,;:!?)\]]+$")
+_INTERNAL_HOST = re.compile(
+    r"(?:^|\.)(?:local|lan|internal|intern|corp|intranet|home\.arpa)$|sharepoint\.com$|^intranet\.|^localhost$",
+    re.IGNORECASE,
+)
+_SECRET_QUERY = re.compile(r"[?&](?:token|key|sig|signature|code|password|passwd|secret|sv)=", re.IGNORECASE)
+_SHARE_HOST = re.compile(
+    r"(?:^|\.)(?:drive\.google\.com|docs\.google\.com|1drv\.ms|onedrive\.live\.com|dropbox\.com|box\.com|"
+    r"wetransfer\.com|we\.tl)$",
+    re.IGNORECASE,
+)
+# Del av en delingslenke uten domene, f.eks. når en PDF har brutt lenken over to linjer.
+_SHARE_FRAGMENT_RE = re.compile(
+    r"(?<![\w/.])(?:[\w-]+\.)*[a-z]{2,}/(?:file|document|spreadsheets|presentation|forms|drawings)/d/[\w-]{10,}[^\s<>\"')\]]*",
+    re.IGNORECASE,
+)
+_SHARE_REASON = "delingslenke (kan gi tilgang til alle som har lenken)"
+_IPV4_RE = re.compile(r"(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.]|\.\d)")
+_VERSION_BEFORE = re.compile(r"(?:versjon|version|release|build|v)\s*[:=]?\s*$", re.IGNORECASE)
+
+
+def _url_hits(doc: Document) -> list[Hit]:
+    out: list[Hit] = []
+    for i, b in enumerate(doc.blocks):
+        url_spans: list[tuple[int, int]] = []
+        for m in _URL_RE.finditer(b.text):
+            url = _TRAIL.sub("", m.group(0))
+            if "@" in url.split("/")[2 if "://" in url else 0]:
+                continue  # e-post eller brukerinfo håndteres andre steder
+            host = (urlparse(url if "://" in url else "https://" + url).hostname or "").lower()
+            if host == "doi.org" or host.endswith(".doi.org"):
+                continue
+            internal = bool(_INTERNAL_HOST.search(host)) or _is_ip(host)
+            secret = bool(_SECRET_QUERY.search(url))
+            share = bool(_SHARE_HOST.search(host)) or bool(SHARE_PATH.search(url))
+            if secret:
+                reason = "lenke med tilgangsnøkkel i adressen"
+            elif share:
+                reason = _SHARE_REASON
+            elif internal:
+                reason = "intern adresse"
+            else:
+                reason = "nettadresse"
+            level = "sure" if internal or secret or share else "possible"
+            out.append(Hit("url", url, level, reason, i, m.start(), m.start() + len(url)))
+            url_spans.append((m.start(), m.start() + len(url)))
+        for m in _SHARE_FRAGMENT_RE.finditer(b.text):
+            if any(s <= m.start() < e for s, e in url_spans):
+                continue
+            frag = _TRAIL.sub("", m.group(0))
+            out.append(Hit("url", frag, "sure", _SHARE_REASON, i, m.start(), m.start() + len(frag)))
+            url_spans.append((m.start(), m.start() + len(frag)))
+        for m in _IPV4_RE.finditer(b.text):
+            if any(s <= m.start() < e for s, e in url_spans):
+                continue
+            if _VERSION_BEFORE.search(b.text[max(0, m.start() - 20):m.start()]):
+                continue
+            ip = ipaddress.ip_address(m.group(0))
+            if ip.is_unspecified or ip.is_loopback or str(ip) == "255.255.255.255":
+                continue
+            level = "sure" if ip.is_private else "possible"
+            reason = "privat (intern) IP-adresse" if ip.is_private else "IP-adresse"
+            out.append(Hit("ip_address", m.group(0), level, reason, i, m.start(), m.end()))
+    return out
+
+
+def _is_ip(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        return False
+
+
+# ------------------------------------------------------------------ kunder og egendefinerte mønstre
+def _list_hits(doc: Document, rx: re.Pattern | None, category: str, reason: str) -> list[Hit]:
+    if rx is None:
+        return []
+    return [
+        Hit(category, m.group(0), "sure", reason, i, m.start(), m.end())
+        for i, b in enumerate(doc.blocks)
+        for m in rx.finditer(b.text)
+    ]
+
+
+def _custom_hits(doc: Document, patterns) -> list[Hit]:
+    out: list[Hit] = []
+    for p in patterns:
+        n = 0
+        for i, b in enumerate(doc.blocks):
+            for m in p.compiled.finditer(b.text):
+                if not m.group(0).strip():
+                    continue
+                out.append(Hit(f"custom:{p.name}", m.group(0), "sure", "egendefinert mønster", i, m.start(), m.end(),
+                               severity=p.severity, label=f"Egendefinert: {p.name}"))
+                n += 1
+                if n >= MAX_CUSTOM_MATCHES:
+                    break
+            if n >= MAX_CUSTOM_MATCHES:
+                break
+    return out
+
+
+def detect_business(doc: Document, settings=None, groups: set[str] | None = None) -> list[Hit]:
+    """Alle forretningsfunn. ``groups`` begrenser til «confidential», «financial»,
+    «url», «clients» og «custom» (standard: alle)."""
+    on = groups if groups is not None else {"confidential", "financial", "url", "clients", "custom"}
+    hits: list[Hit] = []
+    if "confidential" in on:
+        hits += _confidential(doc)
+    if "financial" in on:
+        hits += _amount_hits(doc)
+    if "url" in on:
+        hits += _url_hits(doc)
+    if settings is not None:
+        if "clients" in on:
+            hits += _list_hits(doc, settings.client_regex(), "client", "står i kundelisten")
+        if "custom" in on:
+            hits += _custom_hits(doc, settings.compiled_patterns())
+    for h in hits:
+        h.location = doc.blocks[h.block_index].location
+    return hits

@@ -59,6 +59,10 @@ def selftest() -> int:
     assert "Kari Nordmann" in names, names
     assert {"phone", "fodselsnummer_no"} <= cats, cats
     assert len(load_wordlists().first_names) > 50_000
+    from xlent_scanner_light.scan import find_all
+
+    biz = {f.category for f in find_all(extract_text("KONFIDENSIELT\nTimepris: 1 450 kr, se https://intranet.example.local"))}
+    assert {"confidential", "rate", "url"} <= biz, biz
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "a.txt"
         src.write_text(text, encoding="utf-8")

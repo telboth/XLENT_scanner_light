@@ -10,7 +10,9 @@ Kommandolinje:
 """
 from __future__ import annotations
 
+import dataclasses
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -28,6 +30,7 @@ from xlent_scanner_light.business import detect_business
 from xlent_scanner_light.conduct import detect_conduct
 from xlent_scanner_light.extract import (
     SUPPORTED_SUFFIXES,
+    Block,
     Document,
     UnsupportedFormat,
     extract,
@@ -78,8 +81,78 @@ class Finding:
         return risk.severity(self.category, self.level)
 
 
+# ------------------------------------------------------------------ linjer brutt midt i avsnitt
+@dataclass
+class _Piece:
+    start: int  # i den sammenslåtte teksten
+    end: int
+    block: int  # blokken i originalen
+    offset: int  # der biten starter i blokken
+
+
+def join_wrapped_lines(doc: Document) -> tuple[Document, list[list[_Piece]]]:
+    """Slår sammen linjer som er brutt midt i et avsnitt (PDF, e-post og tekst med faste linjeskift),
+    slik at et navn, et nummer eller en setning som fortsetter på neste linje, leses i ett.
+    Orddeling («Elbo-» + «th») tas bort; bindestrek foran stor bokstav («Rentch-» + «Smith») beholdes.
+    Returnerer det sammenslåtte dokumentet og hvor hver bit kommer fra."""
+    blocks: list[Block] = []
+    pieces: list[list[_Piece]] = []
+    i = 0
+    while i < len(doc.blocks):
+        b = doc.blocks[i]
+        text, parts = b.text, [_Piece(0, len(b.text), i, 0)]
+        while doc.blocks[i].joins_next and i + 1 < len(doc.blocks) and not doc.blocks[i + 1].hidden \
+                and doc.blocks[i + 1].kind == b.kind:
+            nxt = doc.blocks[i + 1].text
+            if re.search(r"[^\W\d_]-$", text) and nxt[:1].islower():
+                text = text[:-1]  # orddeling
+                parts[-1].end -= 1
+                sep = ""
+            elif text.endswith(("-", "/")):
+                sep = ""
+            else:
+                sep = " "
+            text += sep
+            parts.append(_Piece(len(text), len(text) + len(nxt), i + 1, 0))
+            text += nxt
+            i += 1
+        if len(parts) == 1:
+            blocks.append(b)
+        else:
+            blocks.append(dataclasses.replace(b, text=text, joins_next=False))
+        pieces.append(parts)
+        i += 1
+    return Document(doc.path, doc.format, blocks, doc.status, doc.warnings), pieces
+
+
 def find_all(doc: Document, settings: Settings | None = None) -> list[Finding]:
-    """Alle funn i dokumentet: navn, mønstre og svarteliste, uten hvitelistede treff."""
+    """Alle funn i dokumentet: navn, mønstre og svarteliste, uten hvitelistede treff.
+    Linjer som er brutt midt i et avsnitt, leses i ett. Et funn som går over et linjeskift,
+    deles i én bit per linje, slik at hver bit kan vises og sladdes der den står."""
+    if not any(b.joins_next for b in doc.blocks):
+        return _find_all(doc, settings)
+    joined, pieces = join_wrapped_lines(doc)
+    out: list[Finding] = []
+    for f in _find_all(joined, settings):
+        for p in pieces[f.block_index]:
+            s, e = max(f.start, p.start), min(f.end, p.end)
+            if s >= e:
+                continue
+            orig = doc.blocks[p.block]
+            bs, be = p.offset + s - p.start, p.offset + e - p.start
+            raw = orig.text[bs:be]
+            lead = len(raw) - len(raw.lstrip(" -"))
+            part = raw.strip(" -")
+            if not part:
+                continue
+            bs += lead
+            out.append(dataclasses.replace(f, text=part, block_index=p.block, start=bs, end=bs + len(part),
+                                           location=orig.location))
+    out.sort(key=lambda f: (f.block_index, f.start, -f.end))
+    return out
+
+
+def _find_all(doc: Document, settings: Settings | None = None) -> list[Finding]:
     settings = settings or Settings()
     out: list[Finding] = [
         Finding("person_name", f.text, f.level, f.location, f.block_index, f.start, f.end,

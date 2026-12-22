@@ -46,6 +46,9 @@ class Block:
     column_header: str | None = None
     header_field: str | None = None  # for e-posthoder: From, To, Cc ...
     hidden: bool = False  # vises ikke når dokumentet åpnes på vanlig måte
+    # Linjen er brutt midt i et avsnitt (PDF, tekst og e-post med faste linjeskift), så neste
+    # blokk fortsetter samme avsnitt. Se scan.join_wrapped_lines.
+    joins_next: bool = False
 
 
 @dataclass
@@ -178,10 +181,39 @@ def _add(doc: Document, text: str, kind: str, location: str, **kw) -> None:
         doc.blocks.append(Block(text=text, kind=kind, location=location, **kw))
 
 
+WRAP_SHARE = 0.75  # en linje som er minst så lang som en typisk full linje, regnes som brutt
+
+
+def wrapped_lines(lines: list[str]) -> list[bool]:
+    """Om hver linje fortsetter på neste: den er nesten like lang som en full linje i teksten,
+    og neste linje er ikke tom. Korte linjer (overskrifter, tabellrader, siste linje i et avsnitt)
+    og linjer før en tom linje avslutter avsnittet."""
+    lengths = sorted(len(x.strip()) for x in lines if x.strip())
+    if len(lengths) < 3:
+        return [False] * len(lines)
+    full = lengths[int(0.8 * (len(lengths) - 1))]
+    if full < 40:
+        return [False] * len(lines)
+
+    def wraps(i: int) -> bool:
+        line, nxt = lines[i].strip(), lines[i + 1].strip() if i + 1 < len(lines) else ""
+        return (bool(line) and bool(nxt) and len(line) >= WRAP_SHARE * full
+                # Slutt på setning eller felt, og felt som «Adresse: …» på en av linjene, avslutter.
+                and not line.endswith((".", "!", "?", ":", ";"))
+                and not line.isupper()  # overskrift i store bokstaver
+                and not _FIELD_LINE.match(line) and not _FIELD_LINE.match(nxt))
+
+    return [wraps(i) for i in range(len(lines))]
+
+
+_FIELD_LINE = re.compile(r"^[^\W\d][\w .()/-]{0,30}:\s")
+
+
 def _lines(text: str, doc: Document, where: str, **args) -> None:
     """``where`` er malen for plasseringen, med {n} for linjenummeret."""
-    for i, line in enumerate(text.splitlines(), start=1):
-        _add(doc, line, LINE, msg(where, n=i, **args))
+    lines = text.splitlines()
+    for i, (line, wrapped) in enumerate(zip(lines, wrapped_lines(lines)), start=1):
+        _add(doc, line, LINE, msg(where, n=i, **args), joins_next=wrapped)
 
 
 def _table(rows: list[list[str]], doc: Document, where: str) -> None:

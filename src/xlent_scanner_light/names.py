@@ -53,7 +53,7 @@ _INITIAL = rf"[{_UP}]\."
 # Kandidat: 1-6 ledd skilt med ett mellomrom, med partikler og initialer inni.
 # Lange sekvenser deles senere hvis de inneholder to navn etter hverandre.
 CANDIDATE_RE = re.compile(
-    rf"(?<![\w@.'’-])(?:{_INITIAL} )*{_TOKEN}(?: (?:{_PARTICLE} |{_INITIAL} )*{_TOKEN}){{0,5}}(?![\w@'’-])"
+    rf"(?<![\w@.'’-])(?:{_INITIAL} )*{_TOKEN}(?: (?:{_PARTICLE} |{_INITIAL} )*{_TOKEN}){{0,5}}(?![\w@-]|['’](?!s?(?!\w)))"  # «Carter's» og «Moss'» er navn i genitiv
 )
 # Ord som ikke kan innlede et navn; de skrelles av starten på en kandidat.
 _LEAD_STOP = frozenset(
@@ -73,6 +73,7 @@ _SURNAME_ENDINGS = (
     "ström", "gren", "lin", "nes", "eide", "seth", "ness", "moen", "seter", "sæter",
     # Danske etternavnsendelser (Danmarks Statistik har ingen åpen etternavnsliste).
     "strup", "bjerg", "kjær", "skov", "toft", "holt", "mose", "bæk", "høj", "dorf",
+    "mann",
 )
 
 _TRIGGER_BEFORE = re.compile(
@@ -162,6 +163,7 @@ class _Cand:
     block_index: int
     start: int
     end: int
+    genitive_end: int = 0  # slutten med genitiv-s («Nordmanns»); ``end`` er slutten på selve navnet
     reversed: bool = False
     listed: bool = False  # minst ett ledd står i en navneliste
     signals: list[tuple[str, float]] = field(default_factory=list)
@@ -306,6 +308,70 @@ def _split_names(text: str, tokens: list[str]):
     return [(0, tokens, text)]
 
 
+def _surname_genitive(first: str, token: str) -> str | None:
+    """«Nordmanns» -> «Nordmann» når ordet er et etternavn med genitiv-s, ellers None.
+    Etternavn som selv ender på -s (Moss, Evans, Fossnes) røres ikke. Engelske flertallsord
+    kan også ligne («Summer Camps»), så fornavnet må være vanlig, og etternavnet enten vanlig
+    eller ha en tydelig nordisk endelse."""
+    if len(token) < 4 or token[-1] not in "sS" or token[-2] in "sS":
+        return None
+    wl = load_wordlists()
+    base = token[:-1]
+    whole, stem, given = wl.surname(token), wl.surname(base), wl.first(first)
+    if given is None or given.bucket < 3:
+        return None
+    if whole is not None:  # «Bergs» finnes som etternavn, men Berg er langt vanligere
+        return base if stem is not None and stem.bucket >= whole.bucket + 2 else None
+    if _in_first(token) or normalize(token).endswith(("nes", "ness")):
+        return None
+    filt = _filters()
+    if any(normalize(t) in filt[k] for t in (token, base) for k in ("stopwords", "generic_title_case_words")):
+        return None
+    if stem is None:
+        return base if any(normalize(base).endswith(e) for e in _GENITIVE_ENDINGS) else None
+    return base if stem.bucket >= 3 else None
+
+
+# Etternavnsendelser som er tydelige nok til å stole på uten treff i listen.
+_GENITIVE_ENDINGS = ("sen", "sson", "dahl", "stad", "gaard", "gård", "ström", "qvist", "kvist", "bjerg", "kjær", "strup",
+                     "mann")
+
+
+def _strip_genitives(cands: list[_Cand]) -> None:
+    """Fjerner genitiv-s, slik at «Ola Nordmanns team» gir funnet «Ola Nordmann». Står det
+    flere ord med stor forbokstav etter («Marte Lunds Tesla»), hører de ikke til navnet.
+    Et navn alene («Karis») regnes som genitiv bare når «Kari» er del av et fullt navn."""
+    known: set[str] = set()
+    for c in cands:
+        if c.reversed or len(c.tokens) < 2:
+            continue
+        pos = 0
+        for i, token in enumerate(c.tokens):
+            pos = c.text.index(token, pos)
+            base = _surname_genitive(c.tokens[0], token) if i else None
+            if base is not None:
+                c.genitive_end = c.start + pos + len(token)
+                c.text = c.text[: pos + len(base)]
+                c.tokens = [*c.tokens[:i], base]
+                c.end = c.start + len(c.text)
+                break
+            pos += len(token)
+        if _in_first(c.tokens[0]) and (_in_last(c.tokens[-1]) or _surname_shape(c.tokens[-1])):
+            known.update(normalize(t) for t in c.tokens)
+    wl = load_wordlists()
+    for c in cands:
+        if len(c.tokens) != 1 or c.text != c.tokens[0] or c.text[-1] not in "sS":
+            continue
+        word, base = normalize(c.text), c.text[:-1]
+        if word in known or normalize(base) not in known:
+            continue
+        longer, short = wl.first(word), wl.first(base)
+        if longer is not None and longer.bucket > (short.bucket if short else 0):
+            continue  # «Jonas» er et eget fornavn, ikke genitiv av «Jona»
+        c.genitive_end, c.end = c.end, c.end - 1
+        c.text, c.tokens = base, [base]
+
+
 def _score_lists(c: _Cand) -> None:
     toks = c.tokens
     first = [_in_first(t) for t in toks]
@@ -353,7 +419,7 @@ def _score_lists(c: _Cand) -> None:
 def _score_context(c: _Cand, blocks: list[Block], lex: dict, filt: dict) -> None:
     block = blocks[c.block_index]
     before = block.text[: c.start]
-    after = block.text[c.end :]
+    after = block.text[max(c.end, c.genitive_end) :]
     norm = normalize(c.text)
     toks_n = [normalize(t) for t in c.tokens]
     wl = load_wordlists()
@@ -372,6 +438,7 @@ def _score_context(c: _Cand, blocks: list[Block], lex: dict, filt: dict) -> None
 
     nxt = re.match(r"\s*([\w/.&]+)", after)
     nxt_word = normalize(nxt.group(1)) if nxt else ""
+    street_word = nxt_word if nxt_word in lex["address"]["street_suffixes"] else nxt_word.rstrip(".")
     org = lex["organization"]
     # Korte endelser med små bokstaver er vanlige ord (sa, as, ab), ikke AS/SA/AB.
     raw_next = nxt.group(1) if nxt else ""
@@ -380,7 +447,7 @@ def _score_context(c: _Cand, blocks: list[Block], lex: dict, filt: dict) -> None
         c.add("firmaendelse", -6)
     if any(t in org["head_words"] for t in toks_n) or nxt_word in org["head_words"]:
         c.add("firmaord", -3)
-    if nxt_word in lex["address"]["street_suffixes"] or any(
+    if street_word in lex["address"]["street_suffixes"] or any(
         t.endswith(tuple(lex["address"]["street_suffixes"])) and len(t) > 6 for t in toks_n
     ):
         c.add("gatenavn", -5)
@@ -486,9 +553,9 @@ def _score_enumerations(cands: list[_Cand], blocks: list[Block]) -> None:
         text = blocks[i].text
         for k, c in enumerate(group):
             neighbours = []
-            if k > 0 and _ENUM_SEP.match(text[group[k - 1].end : c.start]):
+            if k > 0 and _ENUM_SEP.match(text[max(group[k - 1].end, group[k - 1].genitive_end) : c.start]):
                 neighbours.append(group[k - 1])
-            if k + 1 < len(group) and _ENUM_SEP.match(text[c.end : group[k + 1].start]):
+            if k + 1 < len(group) and _ENUM_SEP.match(text[max(c.end, c.genitive_end) : group[k + 1].start]):
                 neighbours.append(group[k + 1])
             if any(not n.listed for n in neighbours):
                 c.add("oppramset sammen med ikke-navn", -2)
@@ -501,6 +568,7 @@ def detect_names(doc: Document) -> list[NameFinding]:
     local_parts = email_local_parts(doc.text)
     closing = _closing_followers(blocks)
     cands = find_candidates(blocks)
+    _strip_genitives(cands)
     for c in cands:
         _score_lists(c)
         _score_structure(c, blocks, closing)

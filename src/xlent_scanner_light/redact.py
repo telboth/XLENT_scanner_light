@@ -109,7 +109,9 @@ def _replace_all(text: str, targets: list[Target]) -> tuple[str, int]:
     """Erstatter hele forekomster (ikke inne i lengre ord) av hvert mål."""
     n = 0
     for t in targets:
-        rx = re.compile(r"(?<!\w)" + re.escape(t.text) + r"(?!\w)")
+        # Navn i genitiv («Ola Nordmanns») er funnet uten s-en: «[NAVN]s».
+        genitive = r"(?=s?(?!\w))" if t.category == "person_name" else r"(?!\w)"
+        rx = re.compile(r"(?<!\w)" + re.escape(t.text) + genitive)
         text, k = rx.subn(_replacement(t), text)
         n += k
     return text, n

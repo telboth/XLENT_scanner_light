@@ -1,5 +1,6 @@
 """Lokal testside: sikkerhet og analyse."""
 import json
+import re
 import threading
 import urllib.error
 import urllib.request
@@ -55,6 +56,17 @@ def test_page_contains_token_and_text_analysis_works(server):
     cats = {(f["category"], f["text"]) for f in data["findings"]}
     assert ("Navn", "Ingrid Solberg Haugen") in cats and ("E-post", "ingrid@example.org") in cats
     assert '<mark class="name">Ingrid Solberg Haugen</mark>' in data["blocks"][0]["html"]
+
+
+def test_logo_is_served_locally(server):
+    with urllib.request.urlopen(_url(server)) as r:
+        page = r.read().decode()
+    assert '<img src="/logo.svg" alt="XLENT">' in page
+    assert not {"__HEADING__", "__TITLE__", "__VERSION__", "__SUFFIXES__"} & set(re.findall(r"__[A-Z]+__", page))
+    assert not re.search(r"""(?:src|href)=["']https?:|url\(""", page)  # ingen eksterne ressurser
+    with urllib.request.urlopen(_url(server, "/logo.svg")) as r:
+        assert r.headers["Content-Type"] == "image/svg+xml"
+        assert b"<svg" in r.read()
 
 
 def test_requests_without_token_are_refused(server):

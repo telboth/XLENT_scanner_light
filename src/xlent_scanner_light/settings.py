@@ -29,6 +29,9 @@ SEVERITIES = ("gul", "rød", "svart")
 # Detektorgrupper som kan slås av. Navn og ID-numre kan ikke slås av.
 OPTIONAL_GROUPS = {
     "confidential": "Konfidensialitetsmarkører",
+    "company": "Firmanavn (AS, AB, ApS, Ltd …)",
+    "address": "Postadresser (gate, postnummer, postboks)",
+    "medical": "Helseopplysninger (diagnose, legemiddel, sykmelding …)",
     "financial": "Priser, beløp og lønn",
     "url": "Nettadresser og IP-adresser",
 }
@@ -116,6 +119,8 @@ class Settings:
     disabled: list[str] = field(default_factory=list)
     # Standardvalg i programmet.
     redact_possible: bool = True
+    # Firmanavn vises som funn, men sladdes bare når dette er slått på.
+    redact_companies: bool = False
 
     def __post_init__(self) -> None:
         self.allow = _clean(self.allow)
@@ -130,6 +135,7 @@ class Settings:
             raise ValueError("To mønstre har samme navn.")
         self.disabled = [g for g in _clean(self.disabled) if g in OPTIONAL_GROUPS]
         self.redact_possible = bool(self.redact_possible)
+        self.redact_companies = bool(self.redact_companies)
         self._allow_keys = {_key(t) for t in self.allow}
         self._deny_re = _deny_regex(self.deny)
         self._client_re = _deny_regex(self.clients)
@@ -141,7 +147,7 @@ class Settings:
         return self.patterns
 
     def enabled_groups(self) -> set[str]:
-        return {"confidential", "financial", "url", "clients", "custom"} - set(self.disabled)
+        return {"confidential", "company", "address", "medical", "financial", "url", "clients", "custom"} - set(self.disabled)
 
     # ------------------------------------------------------------ bruk
     def is_allowed(self, text: str) -> bool:
@@ -180,6 +186,7 @@ class Settings:
             "patterns": [p.to_dict() for p in self.patterns],
             "disabled": list(self.disabled),
             "redact_possible": self.redact_possible,
+            "redact_companies": self.redact_companies,
         }
 
     @classmethod
@@ -197,10 +204,11 @@ class Settings:
                 if not isinstance(data[name], list):
                     raise ValueError(f"«{name}» må være en liste.")
                 kwargs[name] = data[name]
-        if "redact_possible" in data:
-            if not isinstance(data["redact_possible"], bool):
-                raise ValueError("«redact_possible» må være true eller false.")
-            kwargs["redact_possible"] = data["redact_possible"]
+        for flag in ("redact_possible", "redact_companies"):
+            if flag in data:
+                if not isinstance(data[flag], bool):
+                    raise ValueError(f"«{flag}» må være true eller false.")
+                kwargs[flag] = data[flag]
         return cls(**kwargs)
 
 
@@ -252,6 +260,7 @@ def merge(base: Settings, incoming: Settings) -> Settings:
         patterns=list(by_name.values()),
         disabled=incoming.disabled,
         redact_possible=incoming.redact_possible,
+        redact_companies=incoming.redact_companies,
     )
 
 

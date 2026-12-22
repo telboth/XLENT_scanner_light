@@ -29,6 +29,7 @@ CATEGORIES = {
     "bank_account_no": "Kontonummer (NO)",
     "org_nr_no": "Org.nr. (NO)",
     "org_nr_se": "Org.nr. (SE)",
+    "cvr_dk": "CVR-nr. (DK)",
     "email": "E-post",
     "phone": "Telefon",
 }
@@ -146,6 +147,20 @@ def valid_orgnr_no(s: str) -> bool:
 
 # ------------------------------------------------------------------ Sverige og Danmark
 # 6+4 med bindestrek eller pluss (ÅÅMMDD-NNNK), eller 12 siffer (ÅÅÅÅMMDDNNNK).
+# Dansk CVR: 8 sifre, mod 11 med vekter 2,7,6,5,4,3,2,1. Danske telefonnumre har også 8 sifre,
+# så CVR krever en ledetekst (CVR, CVR-nr., SE-nr.) eller DK-prefiks som i momsnummer.
+_CVR_RE = re.compile(
+    r"(?i)(?:\b(?:cvr|se)(?:[ -]?(?:nr|nummer|no)\.?)?\s*[:.]?\s*(?:DK[ -]?)?|\bDK[ -]?)"
+    r"(?P<n>\d{2} ?\d{2} ?\d{2} ?\d{2})(?![\d])"
+)
+_CVR_W = [2, 7, 6, 5, 4, 3, 2, 1]
+
+
+def valid_cvr(s: str) -> bool:
+    d = _digits(s)
+    return len(d) == 8 and d[0] != "0" and sum(int(c) * w for c, w in zip(d, _CVR_W)) % 11 == 0
+
+
 _SE_DK_RE = re.compile(r"(?<![\d.,-])(?:(\d{2})?(\d{6})([-+])(\d{4})|((?:19|20)\d{10}))(?!\d|[.,]\d)")
 _CPR_W = [4, 3, 2, 7, 6, 5, 4, 3, 2, 1]
 
@@ -212,6 +227,9 @@ _PHONE_RE = re.compile(
     r"|07\d[- ]?\d{3} ?\d{2} ?\d{2}|08[- ]?\d{3} ?\d{2} ?\d{2}|0[1-9]\d[- ]\d{2} ?\d{2} ?\d{2}"
     r")(?![\w-])"
 )
+# Nordamerikansk format: (234) 567-8901, eventuelt med +1 foran.
+_PHONE_NANP_RE = re.compile(r"(?<![\w+])(?:\+?0?1[ -]?)?\([2-9]\d{2}\)[ -]?\d{3}[ -]\d{4}(?![\w-])")
+_KONTO_CONTEXT = re.compile(r"(?i)(?:konto|account|bank|kontonr|kontonummer|IBAN)\w*\b(?:[^.\n]|\.(?=\d)){0,140}$")
 _PHONE_CONTEXT = re.compile(
     r"(?i)\b(?:tlf|tel|telefon|phone|mobil|mobile|mob|fax|ring|call|sms|direkte|direct)\b\.?:?\s*$"
 )
@@ -352,6 +370,13 @@ def _scan_block(text: str) -> list[tuple[str, int, int, str, str]]:
             out.append(("fodselsnummer_no", m.start(), m.end(), "possible",
                         "format som fødselsnummer, men feil kontrollsiffer"))
 
+    for m in _CVR_RE.finditer(text):
+        n = m.group("n")
+        if valid_cvr(n):
+            out.append(("cvr_dk", m.start("n"), m.end("n"), "sure", "dansk CVR-nr., gyldig mod 11"))
+        elif m.group(0)[:2].lower() == "cv":
+            out.append(("cvr_dk", m.start("n"), m.end("n"), "possible", "CVR-ledetekst, men feil kontrollsiffer"))
+
     for m in _SE_DK_RE.finditer(text):
         if m.group(5):
             ten = m.group(5)[2:]
@@ -375,6 +400,9 @@ def _scan_block(text: str) -> list[tuple[str, int, int, str, str]]:
         d = _digits(m.group(0))
         if valid_konto(d) and not valid_fnr(d):
             out.append(("bank_account_no", m.start(), m.end(), "sure", "gyldig kontrollsiffer (mod 11)"))
+        elif _KONTO_CONTEXT.search(text[max(0, m.start() - 160):m.start()]) and not _looks_like_date(d[:8]):
+            out.append(("bank_account_no", m.start(), m.end(), "possible",
+                        "kontonummerformat etter «konto/account», men feil kontrollsiffer"))
 
     for m in _ORGNR_RE.finditer(text):
         if valid_orgnr_no(_digits(m.group(0))):
@@ -406,6 +434,8 @@ def _scan_block(text: str) -> list[tuple[str, int, int, str, str]]:
         else:
             reason = "nordisk telefonformat"
         out.append(("phone", m.start(), m.end(), "sure", reason))
+    for m in _PHONE_NANP_RE.finditer(text):
+        out.append(("phone", m.start(), m.end(), "sure", "nordamerikansk telefonformat"))
     return out
 
 

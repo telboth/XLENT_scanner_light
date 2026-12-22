@@ -1,0 +1,6 @@
+Nyt fra familien
+
+Min søster Freja bor på Lindevej i Odense, og hendes mand Rasmus arbejder hos Havtorn,
+et lille rederi. Vores kunde Nordlyn har bestilt en ny rapport.
+
+Dataene ligger i Kafka-klyngen, og sprint 9 sluttede i går.

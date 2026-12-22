@@ -1,0 +1,64 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/18_epost_sjukskrivning_sv.eml",
+  "format": "eml",
+  "language": "sv",
+  "split": "tune",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Svensk e-post: sykmelding, merket legemiddel, firmaadresse.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Johan Ek",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Maria Lund",
+      "count": 2,
+      "required": false
+    },
+    {
+      "category": "medical",
+      "text": "sjukskriven",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "Alvedon",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "company",
+      "text": "Fjällbris Konsult AB",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "address",
+      "text": "Storgatan 8, 252 21 Helsingborg",
+      "count": 1,
+      "required": true,
+      "note": "Firmaadresse"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Kungsgatan",
+      "must_not_be": "address",
+      "reason": "Gate uten husnummer"
+    },
+    {
+      "text": "Sjukfrånvaron",
+      "must_not_be": "medical",
+      "reason": "Statistikk, ingen person"
+    }
+  ]
+}

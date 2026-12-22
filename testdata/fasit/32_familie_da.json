@@ -1,0 +1,55 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/32_familie_da.txt",
+  "format": "txt",
+  "language": "da",
+  "split": "holdout",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Holdout: dansk tekst med søster og ektefelle, bosted uten nummer, firma uten ApS.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Freja",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Rasmus",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "address",
+      "text": "Lindevej",
+      "count": 1,
+      "required": true,
+      "known_gap": "Danske steder (Odense) mangler i stedslisten"
+    },
+    {
+      "category": "company",
+      "text": "Havtorn",
+      "count": 1,
+      "required": false,
+      "note": "Uten selskapsform: dekkes av kundeliste/svarteliste"
+    },
+    {
+      "category": "company",
+      "text": "Nordlyn",
+      "count": 1,
+      "required": false,
+      "note": "Uten selskapsform: dekkes av kundeliste/svarteliste"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Odense",
+      "must_not_be": "address",
+      "reason": "Bare stedsnavn"
+    }
+  ]
+}

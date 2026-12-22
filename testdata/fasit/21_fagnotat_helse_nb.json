@@ -1,0 +1,49 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/21_fagnotat_helse_nb.md",
+  "format": "md",
+  "language": "nb",
+  "split": "tune",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Norsk fagnotat om helse-IT med navn: ingen helseopplysninger, adresser eller firma.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Kari Lunde",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "person_name",
+      "text": "Ola Brekke",
+      "count": 1,
+      "required": false
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "diabetes",
+      "must_not_be": "medical",
+      "reason": "Fagtema"
+    },
+    {
+      "text": "medisinering",
+      "must_not_be": "medical",
+      "reason": "Del av et produktnavn"
+    },
+    {
+      "text": "API Gateway 2",
+      "must_not_be": "address",
+      "reason": "Teknologi"
+    },
+    {
+      "text": "Kapittel 4",
+      "must_not_be": "address",
+      "reason": "Kapittel"
+    }
+  ]
+}

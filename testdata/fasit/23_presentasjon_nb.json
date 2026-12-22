@@ -1,0 +1,51 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/23_presentasjon_nb.pptx",
+  "format": "pptx",
+  "language": "nb",
+  "split": "tune",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Presentasjon: firma og møteadresse, graviditet, helsetjenester som tema.",
+  "findings": [
+    {
+      "category": "company",
+      "text": "Nordkyst Energi AS",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "address",
+      "text": "Rådhusgata 5, 9008 Tromsø",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "gravid",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Line Strand",
+      "count": 1,
+      "required": false
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Sprint 12",
+      "must_not_be": "address",
+      "reason": "Sprint"
+    },
+    {
+      "text": "Hjemmesykepleie",
+      "must_not_be": "medical",
+      "reason": "Tjenesteområde, ingen person"
+    }
+  ]
+}

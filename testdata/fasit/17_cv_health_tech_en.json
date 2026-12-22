@@ -1,0 +1,73 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/17_cv_health_tech_en.pdf",
+  "format": "pdf",
+  "language": "en",
+  "split": "tune",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Engelsk CV fra helse-IT: mange helseord som fagtema, én egen helseopplysning.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Daniel Whitmore",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "address",
+      "text": "14 Harbour Road, Bristol BS1 5TY",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "company",
+      "text": "Northwind Analytics Ltd",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "company",
+      "text": "Bluefjord Consulting AS",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "surgery",
+      "count": 1,
+      "required": true,
+      "note": "Første person om egen helse"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "cancer screening",
+      "must_not_be": "medical",
+      "reason": "Fagtema"
+    },
+    {
+      "text": "diabetes prediction",
+      "must_not_be": "medical",
+      "reason": "Fagtema"
+    },
+    {
+      "text": "medication",
+      "must_not_be": "medical",
+      "reason": "Produkt («medication tracking service»)"
+    },
+    {
+      "text": "dementia",
+      "must_not_be": "medical",
+      "reason": "Forskningsplattform"
+    },
+    {
+      "text": "Building 4, Level 2",
+      "must_not_be": "address",
+      "reason": "Bygning og etasje, ikke postadresse"
+    }
+  ]
+}

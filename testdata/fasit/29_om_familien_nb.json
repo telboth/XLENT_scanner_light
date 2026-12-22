@@ -1,0 +1,89 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/29_om_familien_nb.docx",
+  "format": "docx",
+  "language": "nb",
+  "split": "tune",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Norsk personlig tekst: barn, ektefelle og søsken med fornavn, bosted uten husnummer.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Ingrid",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Jonas",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Emil",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Kristin",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Øyvind",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Liv",
+      "count": 1,
+      "required": true,
+      "note": "«heter» + fornavn som også er et ord"
+    },
+    {
+      "category": "address",
+      "text": "Granåsvegen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "company",
+      "text": "Fjellvent",
+      "count": 1,
+      "required": false,
+      "note": "Uten selskapsform: dekkes av kundeliste/svarteliste; «jobber hos»"
+    },
+    {
+      "category": "company",
+      "text": "Tindra",
+      "count": 1,
+      "required": false,
+      "note": "Uten selskapsform: dekkes av kundeliste/svarteliste; «jobber i» + «rådgivningsselskap»"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Storgata",
+      "must_not_be": "address",
+      "reason": "«i nærheten av», ikke bosted"
+    },
+    {
+      "text": "Torget",
+      "must_not_be": "address",
+      "reason": "Plass uten bosted"
+    },
+    {
+      "text": "Trondheim",
+      "must_not_be": "address",
+      "reason": "Bare stedsnavn"
+    }
+  ]
+}

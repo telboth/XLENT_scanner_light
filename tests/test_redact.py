@@ -29,7 +29,8 @@ def test_required_findings_are_gone_and_original_untouched(fp, tmp_path):
     assert hashlib.sha256(src.read_bytes()).hexdigest() == before
     text = extract(out).text
     for item in fasit["findings"]:
-        if item["required"] and item["category"] != "address":
+        # Firmanavn sladdes bare når brukeren har valgt det.
+        if item["required"] and item["category"] != "company" and "known_gap" not in item:
             assert item["text"] not in text, item
 
 

@@ -1,0 +1,52 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/27_mail_indlagt_da.eml",
+  "format": "eml",
+  "language": "da",
+  "split": "holdout",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Holdout: dansk e-post med innleggelse, legemiddel, adresse og firma.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Peter Holm",
+      "count": 1,
+      "required": false
+    },
+    {
+      "category": "medical",
+      "text": "indlagt på hospital",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "Panodil",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "address",
+      "text": "Vestergade 7, 1456 København K",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "company",
+      "text": "Kystlys IT ApS",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Sygefraværet",
+      "must_not_be": "medical",
+      "reason": "Statistikk, ingen person"
+    }
+  ]
+}

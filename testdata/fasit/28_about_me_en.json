@@ -1,0 +1,78 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/28_about_me_en.txt",
+  "format": "txt",
+  "language": "en",
+  "split": "tune",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Engelsk personlig tekst: fornavn alene med slektsord, gate uten nummer, firma uten AS.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Hilde",
+      "count": 1,
+      "required": true,
+      "note": "Fornavn etter «my wife»"
+    },
+    {
+      "category": "person_name",
+      "text": "Sander",
+      "count": 1,
+      "required": true,
+      "note": "Fornavn i liste etter «kids»; også et engelsk ord",
+      "known_gap": "Også et norsk stedsnavn; stedsstraffen veier tyngre enn slektsordet"
+    },
+    {
+      "category": "person_name",
+      "text": "Maja",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Torstein",
+      "count": 1,
+      "required": true,
+      "note": "Fornavn etter «my brother»"
+    },
+    {
+      "category": "address",
+      "text": "Bjerkeveien",
+      "count": 1,
+      "required": true,
+      "note": "Gate uten husnummer etter «lives in», sted etter"
+    },
+    {
+      "category": "company",
+      "text": "Seabright",
+      "count": 1,
+      "required": false,
+      "note": "Uten selskapsform: dekkes av kundeliste/svarteliste; «work at» + navn"
+    },
+    {
+      "category": "company",
+      "text": "Kestrel Marine",
+      "count": 1,
+      "required": false,
+      "note": "Uten selskapsform: dekkes av kundeliste/svarteliste; «employed by»"
+    },
+    {
+      "category": "company",
+      "text": "Northgate",
+      "count": 1,
+      "required": false,
+      "note": "Uten selskapsform: dekkes av kundeliste/svarteliste; «Our client»"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Drammen",
+      "must_not_be": "address",
+      "reason": "Bare stedsnavn"
+    }
+  ]
+}

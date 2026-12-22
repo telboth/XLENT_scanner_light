@@ -17,6 +17,7 @@ from xlent_scanner_light.patterns import SHARE_PATH
 
 CATEGORIES = {
     "confidential": "Konfidensialitetsmarkør",
+    "company": "Virksomhet",
     "client": "Kunde",
     "rate": "Time- eller dagspris",
     "amount": "Prosjektsum eller budsjett",
@@ -28,6 +29,8 @@ CATEGORIES = {
 }
 # Funn som beskriver dokumentet, ikke innhold som kan fjernes: sladdes ikke.
 NOT_REDACTED = {"confidential"}
+# Funn som bare sladdes når brukeren har valgt det i innstillingene.
+REDACT_ON_REQUEST = {"company"}
 
 # Grense per egendefinert mønster, som vern mot mønstre som treffer nesten alt.
 MAX_CUSTOM_MATCHES = 200
@@ -96,7 +99,7 @@ def _confidential(doc: Document) -> list[Hit]:
 
 
 # ------------------------------------------------------------------ priser og beløp
-_CCY = r"(?:NOK|SEK|DKK|EUR|USD|GBP|CHF|kroner|kronor|kr\.?|euro|€|\$|£)"
+_CCY = r"(?:NOK|SEK|DKK|EUR|USD|GBP|CHF|kroner|kronor|NKr\.?|nkr\.?|kr\.?|euro|US\$|€|\$|£)"
 _NUM = r"(?P<v>\d{1,3}(?:[ \u00a0.,]\d{3})+(?:[.,]\d{1,2})?|\d{2,7}(?:[.,]\d{1,2})?)"
 _SCALE = r"(?:\s*(?:mill(?:ioner|ion)?\.?|mrd\.?|milliarder|MNOK|MSEK|MDKK|MEUR|tusen|k)(?!\w))"
 # Beløp med skala («4,5 mill.») tillater ett siffer; uten skala kreves minst to.
@@ -114,7 +117,8 @@ _RATE_UNIT_RE = re.compile(
 )
 _RATE_KW_RE = re.compile(
     r"(?<!\w)(?P<kw>timepris|timesats|timerate|konsulentpris|timkostnad|timpris|timtaxa|konsulttaxa|timepris(?:en)?"
-    r"|dagspris|dagsats|dagpris|dagsrate|hourly\s+rate|day\s+rate|daily\s+rate|billing\s+rate)"
+    r"|dagspris|dagsats|dagpris|dagsrate|hourly\s+rate|day\s+rate|daily\s+rate|billing\s+rate"
+    r"|(?:pris|kostnad|kost|price|cost|rate)\s+(?:per|pr\.?)\s+(?:time|timme|hour|dag|day)|hourly\s+(?:cost|price|fee))"
     rf"\s*(?:er|är|is|på|of)?\s*:?\s*(?:{_CCY}\s*)?{_NUM}",
     re.IGNORECASE,
 )
@@ -122,9 +126,14 @@ _SUM_KW_RE = re.compile(
     r"(?<!\w)(?:budsjett(?:et)?|budget(?:en)?|prosjektsum(?:men)?|tilbudssum(?:men)?|kontraktsverdi(?:en)?"
     r"|prosjektkostnad(?:er|en)?|totalkostnad(?:en)?|total\s+kostnad|samlet\s+(?:pris|sum|kostnad)|anbudssum"
     r"|fakturabeløp|offertsumma|kontraktsvärde|projektbudget|projektkostnad|kontraktsum|tilbudspris"
-    r"|contract\s+value|project\s+(?:budget|cost|value)|total\s+(?:cost|value|price|fee|amount)|invoice\s+(?:total|amount))"
+    r"|contract\s+value|project\s+(?:budget|cost|value)|total\s+(?:cost|value|price|fee|amount)|invoice\s+(?:total|amount)"
+    r"|materialkostnad(?:er|en)?|material\s+costs?|kostnad(?:en|er)?|costs?|pris(?:en)?|price)"
     rf"\s*(?:er|är|is|på|of|:)?\s*:?\s*(?:{_CCY}\s*)?{_NUM_SCALED}",
     re.IGNORECASE,
+)
+# Beløp med valuta uten nøkkelord («345 kr», «nkr 234,-», «US$1000»): mulig funn.
+_CCY_AMOUNT_RE = re.compile(
+    rf"(?<![\w.,]){_CCY}\s?{_NUM}(?:,-)?(?![\w%])|(?<![\w.,]){_NUM.replace('?P<v>', '?P<v2>')}\s?(?:{_CCY})(?:,-)?(?![\w])",
 )
 _UNIT_PRICE_RE = re.compile(
     rf"(?<!\w)(?:enhetspris|stykkpris|styckpris|enhedspris|unit\s+price|price\s+per\s+unit)\s*:?\s*(?:{_CCY}\s*)?{_NUM}",
@@ -155,12 +164,13 @@ def _amount_hits(doc: Document) -> list[Hit]:
         (_UNIT_PRICE_RE, "unit_price", "enhetspris"),
         (_MARGIN_RE, "margin", "prosentsats etter nøkkelord"),
         (_SALARY_RE, "salary", "beløp etter lønnsord"),
+        (_CCY_AMOUNT_RE, "amount", "beløp med valuta"),
     ]
     for i, b in enumerate(doc.blocks):
         taken: list[tuple[int, int]] = []
         for rx, cat, reason in rules:
             for m in rx.finditer(b.text):
-                s, e = m.span("v")
+                s, e = next(sp for sp in (m.span(g) for g in ("v", "v2") if g in rx.groupindex) if sp[0] >= 0)
                 value = b.text[s:e].rstrip(" .,")
                 e = s + len(value)
                 if _BIBLIO.search(b.text[max(0, m.start() - 40):m.start()]):
@@ -170,7 +180,57 @@ def _amount_hits(doc: Document) -> list[Hit]:
                 if any(s < te and ts < e for ts, te in taken):
                     continue
                 taken.append((s, e))
-                out.append(Hit(cat, value, "sure", reason, i, s, e))
+                out.append(Hit(cat, value, "possible" if rx is _CCY_AMOUNT_RE else "sure", reason, i, s, e))
+    return out
+
+
+# ------------------------------------------------------------------ virksomheter
+# Selskapsform i fast skrivemåte, slik at «as» og «da» i vanlig tekst ikke blir treff.
+_LEGAL_FORMS = [
+    "ASA", "AS", "ANS", "DA", "KS", "SA", "AB", "HB", "KB", "A/S", "ApS", "I/S", "P/S", "IVS", "Oy", "Oyj",
+    "Ltd", "Ltd.", "Limited", "plc", "PLC", "LLP", "LLC", "Inc", "Inc.", "Corp", "Corp.", "Corporation",
+    "GmbH", "AG", "KG", "BV", "B.V.", "NV", "N.V.", "SAS", "SARL", "Srl", "S.r.l.", "SpA", "S.p.A.",
+]
+_LF = "|".join(re.escape(f) for f in sorted(_LEGAL_FORMS, key=len, reverse=True))
+_CO_TOKEN = rf"(?!(?:{_LF})(?![\w/]))[A-ZÆØÅÄÖÜÉ0-9][\wÆØÅæøåÄÖÜäöüÉé&.'’-]*"
+_CO_LINK = r"(?:og|and|och|&|of|for|i|av|af|von|de|der|the)"
+_COMPANY_RE = re.compile(
+    rf"(?<![\w&])((?:{_CO_TOKEN})(?:[ \u00a0](?:{_CO_LINK}[ \u00a0])?{_CO_TOKEN}){{0,5}})"
+    rf",?[ \u00a0](?P<form>{_LF})(?:[ \u00a0]\(publ\))?(?![\w/])"
+)
+# Ord som kan stå foran et firmanavn med stor forbokstav uten å være en del av det.
+_CO_LEAD = {
+    "hos", "med", "fra", "til", "for", "og", "i", "på", "via", "kunden", "leverandøren", "selskapet", "firmaet",
+    "at", "from", "to", "with", "by", "the", "and", "customer", "client", "supplier", "vendor", "company",
+    "hos", "från", "till", "kunden", "leverantören", "bolaget", "fra", "kunde", "leverandør", "virksomheden",
+    "avtale", "kontrakt", "contract", "agreement", "mellom", "between", "mellan", "dear", "kære", "kjære", "hej", "hei",
+    "kontakt", "kontakta", "kontakte", "contact", "ring", "send", "se", "om", "about", "re", "sv", "vs", "ifølge",
+    "partner", "partneren", "oppdragsgiver", "bestiller", "beställare", "kunde:", "leverandør:",
+}
+
+
+def _company_hits(doc: Document, function_words: frozenset[str]) -> list[Hit]:
+    out = []
+    for i, b in enumerate(doc.blocks):
+        for m in _COMPANY_RE.finditer(b.text):
+            name_start = m.start(1)
+            cut = max(m.group(1).rfind(". "), m.group(1).rfind(": "))  # ny setning eller ledetekst
+            if cut >= 0:
+                name_start += cut + 2
+            words = b.text[name_start:m.end(1)].split()
+            while len(words) > 1 and words[0].replace(".", "").isdigit():
+                name_start = b.text.index(words[1], name_start + len(words[0]))
+                words = words[1:]
+            # Fjern ord foran navnet som bare er setningsstart («Hos Nordlys AS» -> «Nordlys AS»).
+            while len(words) > 1 and (words[0].lower() in _CO_LEAD or words[0].lower() in function_words):
+                name_start = b.text.index(words[1], name_start + len(words[0]))
+                words = words[1:]
+            if words[0].lower() in _CO_LEAD or words[0].lower() in function_words:
+                continue
+            if all(w.isdigit() for w in words):
+                continue
+            text = b.text[name_start:m.end()]
+            out.append(Hit("company", text, "sure", f"navn med selskapsform ({m.group('form')})", i, name_start, m.end()))
     return out
 
 
@@ -242,6 +302,18 @@ def _url_hits(doc: Document) -> list[Hit]:
     return out
 
 
+def _function_words() -> frozenset[str]:
+    from xlent_scanner_light.wordlists import load_lexicon
+
+    global _FW
+    if _FW is None:
+        _FW = frozenset().union(*load_lexicon().get("function_words", {}).values())
+    return _FW
+
+
+_FW: frozenset[str] | None = None
+
+
 def _is_ip(host: str) -> bool:
     try:
         ipaddress.ip_address(host)
@@ -282,8 +354,10 @@ def _custom_hits(doc: Document, patterns) -> list[Hit]:
 def detect_business(doc: Document, settings=None, groups: set[str] | None = None) -> list[Hit]:
     """Alle forretningsfunn. ``groups`` begrenser til «confidential», «financial»,
     «url», «clients» og «custom» (standard: alle)."""
-    on = groups if groups is not None else {"confidential", "financial", "url", "clients", "custom"}
+    on = groups if groups is not None else {"confidential", "company", "financial", "url", "clients", "custom"}
     hits: list[Hit] = []
+    if "company" in on:
+        hits += _company_hits(doc, _function_words())
     if "confidential" in on:
         hits += _confidential(doc)
     if "financial" in on:

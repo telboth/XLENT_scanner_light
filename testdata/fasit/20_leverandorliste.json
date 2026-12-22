@@ -1,0 +1,90 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/20_leverandorliste.xlsx",
+  "format": "xlsx",
+  "language": "nb",
+  "split": "tune",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Regneark: leverandører med adresser i egne celler og fravær med diagnosekolonne.",
+  "findings": [
+    {
+      "category": "company",
+      "text": "Fjordlys Konsult AS",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "company",
+      "text": "Granberg Data AB",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "company",
+      "text": "Sundhavn IT ApS",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "company",
+      "text": "Ironbridge Software Ltd",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "address",
+      "text": "Industriveien 8, 4033 Stavanger",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "address",
+      "text": "Drottninggatan 33, 111 51 Stockholm",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "address",
+      "text": "Vesterbrogade 14, 1620 København V",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "address",
+      "text": "12 Mill Lane, Leeds LS1 4AB",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "medical",
+      "text": "Migrene",
+      "count": 1,
+      "required": true,
+      "note": "Kolonne «Diagnose»"
+    },
+    {
+      "category": "medical",
+      "text": "Ryggsmerter",
+      "count": 1,
+      "required": true,
+      "note": "Kolonne «Diagnose»"
+    },
+    {
+      "category": "person_name",
+      "text": "Siri Haugland",
+      "count": 2,
+      "required": false
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Gateway",
+      "must_not_be": "address",
+      "reason": "Komponentnavn"
+    }
+  ]
+}

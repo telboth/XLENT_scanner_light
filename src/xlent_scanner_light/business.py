@@ -17,6 +17,7 @@ from xlent_scanner_light.patterns import SHARE_PATH
 
 CATEGORIES = {
     "confidential": "Konfidensialitetsmarkør",
+    "company": "Virksomhet",
     "client": "Kunde",
     "rate": "Time- eller dagspris",
     "amount": "Prosjektsum eller budsjett",
@@ -28,6 +29,8 @@ CATEGORIES = {
 }
 # Funn som beskriver dokumentet, ikke innhold som kan fjernes: sladdes ikke.
 NOT_REDACTED = {"confidential"}
+# Funn som bare sladdes når brukeren har valgt det i innstillingene.
+REDACT_ON_REQUEST = {"company"}
 
 # Grense per egendefinert mønster, som vern mot mønstre som treffer nesten alt.
 MAX_CUSTOM_MATCHES = 200
@@ -174,6 +177,56 @@ def _amount_hits(doc: Document) -> list[Hit]:
     return out
 
 
+# ------------------------------------------------------------------ virksomheter
+# Selskapsform i fast skrivemåte, slik at «as» og «da» i vanlig tekst ikke blir treff.
+_LEGAL_FORMS = [
+    "ASA", "AS", "ANS", "DA", "KS", "SA", "AB", "HB", "KB", "A/S", "ApS", "I/S", "P/S", "IVS", "Oy", "Oyj",
+    "Ltd", "Ltd.", "Limited", "plc", "PLC", "LLP", "LLC", "Inc", "Inc.", "Corp", "Corp.", "Corporation",
+    "GmbH", "AG", "KG", "BV", "B.V.", "NV", "N.V.", "SAS", "SARL", "Srl", "S.r.l.", "SpA", "S.p.A.",
+]
+_LF = "|".join(re.escape(f) for f in sorted(_LEGAL_FORMS, key=len, reverse=True))
+_CO_TOKEN = rf"(?!(?:{_LF})(?![\w/]))[A-ZÆØÅÄÖÜÉ0-9][\wÆØÅæøåÄÖÜäöüÉé&.'’-]*"
+_CO_LINK = r"(?:og|and|och|&|of|for|i|av|af|von|de|der|the)"
+_COMPANY_RE = re.compile(
+    rf"(?<![\w&])((?:{_CO_TOKEN})(?:[ \u00a0](?:{_CO_LINK}[ \u00a0])?{_CO_TOKEN}){{0,5}})"
+    rf",?[ \u00a0](?P<form>{_LF})(?:[ \u00a0]\(publ\))?(?![\w/])"
+)
+# Ord som kan stå foran et firmanavn med stor forbokstav uten å være en del av det.
+_CO_LEAD = {
+    "hos", "med", "fra", "til", "for", "og", "i", "på", "via", "kunden", "leverandøren", "selskapet", "firmaet",
+    "at", "from", "to", "with", "by", "the", "and", "customer", "client", "supplier", "vendor", "company",
+    "hos", "från", "till", "kunden", "leverantören", "bolaget", "fra", "kunde", "leverandør", "virksomheden",
+    "avtale", "kontrakt", "contract", "agreement", "mellom", "between", "mellan", "dear", "kære", "kjære", "hej", "hei",
+    "kontakt", "kontakta", "kontakte", "contact", "ring", "send", "se", "om", "about", "re", "sv", "vs", "ifølge",
+    "partner", "partneren", "oppdragsgiver", "bestiller", "beställare", "kunde:", "leverandør:",
+}
+
+
+def _company_hits(doc: Document, function_words: frozenset[str]) -> list[Hit]:
+    out = []
+    for i, b in enumerate(doc.blocks):
+        for m in _COMPANY_RE.finditer(b.text):
+            name_start = m.start(1)
+            cut = max(m.group(1).rfind(". "), m.group(1).rfind(": "))  # ny setning eller ledetekst
+            if cut >= 0:
+                name_start += cut + 2
+            words = b.text[name_start:m.end(1)].split()
+            while len(words) > 1 and words[0].replace(".", "").isdigit():
+                name_start = b.text.index(words[1], name_start + len(words[0]))
+                words = words[1:]
+            # Fjern ord foran navnet som bare er setningsstart («Hos Nordlys AS» -> «Nordlys AS»).
+            while len(words) > 1 and (words[0].lower() in _CO_LEAD or words[0].lower() in function_words):
+                name_start = b.text.index(words[1], name_start + len(words[0]))
+                words = words[1:]
+            if words[0].lower() in _CO_LEAD or words[0].lower() in function_words:
+                continue
+            if all(w.isdigit() for w in words):
+                continue
+            text = b.text[name_start:m.end()]
+            out.append(Hit("company", text, "sure", f"navn med selskapsform ({m.group('form')})", i, name_start, m.end()))
+    return out
+
+
 # ------------------------------------------------------------------ nettadresser og IP
 _URL_RE = re.compile(r"(?i)\b(?:https?://|www\.)[^\s<>\"'(){}\[\]]{3,}")
 _TRAIL = re.compile(r"[.,;:!?)\]]+$")
@@ -242,6 +295,18 @@ def _url_hits(doc: Document) -> list[Hit]:
     return out
 
 
+def _function_words() -> frozenset[str]:
+    from xlent_scanner_light.wordlists import load_lexicon
+
+    global _FW
+    if _FW is None:
+        _FW = frozenset().union(*load_lexicon().get("function_words", {}).values())
+    return _FW
+
+
+_FW: frozenset[str] | None = None
+
+
 def _is_ip(host: str) -> bool:
     try:
         ipaddress.ip_address(host)
@@ -282,8 +347,10 @@ def _custom_hits(doc: Document, patterns) -> list[Hit]:
 def detect_business(doc: Document, settings=None, groups: set[str] | None = None) -> list[Hit]:
     """Alle forretningsfunn. ``groups`` begrenser til «confidential», «financial»,
     «url», «clients» og «custom» (standard: alle)."""
-    on = groups if groups is not None else {"confidential", "financial", "url", "clients", "custom"}
+    on = groups if groups is not None else {"confidential", "company", "financial", "url", "clients", "custom"}
     hits: list[Hit] = []
+    if "company" in on:
+        hits += _company_hits(doc, _function_words())
     if "confidential" in on:
         hits += _confidential(doc)
     if "financial" in on:

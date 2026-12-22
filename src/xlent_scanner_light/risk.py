@@ -24,6 +24,9 @@ SEVERITY = {
     "phone": "gul",
     "org_nr_no": "gul",
     "org_nr_se": "gul",
+    "cvr_dk": "gul",
+    # Firmanavn er som regel offentlige: vises, men hever ikke risikonivået.
+    "company": "grønn",
     "client": "gul",
     "rate": "gul",
     "amount": "gul",

@@ -357,7 +357,7 @@ class RedactOutcome:
 
 
 def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool = True,
-                 progress: Progress | None = None) -> list[RedactOutcome]:
+                 progress: Progress | None = None, redact_companies: bool = False) -> list[RedactOutcome]:
     """Lager sladdede kopier av alle skannede filer i ``out_dir`` med samme mappestruktur.
     Filer i ZIP-filer legges i en mappe med ZIP-filens navn. Kopier med rester slettes."""
     from xlent_scanner_light.redact import redact, targets_from_findings
@@ -381,7 +381,7 @@ def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool
             if Path(f.path).resolve() == dst.resolve():
                 raise ValueError("Utfilen kan ikke være den samme som originalen.")
             dst.parent.mkdir(parents=True, exist_ok=True)
-            rep = redact(f.path, dst, targets=targets_from_findings(f.findings, include_possible))
+            rep = redact(f.path, dst, targets=targets_from_findings(f.findings, include_possible, redact_companies))
         except Exception as exc:
             o.message = f"Sladding feilet ({type(exc).__name__})."
             continue
@@ -457,7 +457,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Rapport skrevet: {r}")
         if redact_to:
             include_possible = settings.redact_possible and "--bare-sikre" not in opts
-            outcomes = redact_batch(batch, redact_to, include_possible=include_possible)
+            outcomes = redact_batch(batch, redact_to, include_possible=include_possible,
+                                    redact_companies=settings.redact_companies)
             bad = [o for o in outcomes if not o.ok]
             for o in bad:
                 print(f"[ikke sladdet] {o.rel}: {o.message}")

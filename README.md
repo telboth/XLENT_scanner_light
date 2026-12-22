@@ -162,6 +162,15 @@ og velg «Legg i svartelisten», eller lim inn flere ord, ett per linje, under I
 Hviteliste (tekst som aldri er funn), svarteliste (ord som alltid er sensitive), kundeliste,
 egne mønstre, ignoreringsmønstre for mappeskanning og hvilke grupper som er slått på,
 redigeres i fanen «Innstillinger». Knappen «Ikke sensitivt» ved et funn legger det i hvitelisten.
+
+- **Lister fra fil** (`listimport.py`): de tre listene kan fylles fra Excel (.xlsx), CSV, Word (.docx) og tekst.
+  Programmet foreslår riktig kolonne, slår sammen like oppføringer og holder korte og vanlige ord utenfor til
+  brukeren krysser dem av. Ingenting legges til før det er bekreftet, og det som står i listen, beholdes.
+  Kundenavn kan også legges inn uten selskapsform («Fjordlys Konsult» for «Fjordlys Konsult AS»).
+- **Egne mønstre** har ferdige eksempler (`pattern_examples.py`) og et felt for å prøve dem før lagring. Et mønster får
+  høyst 3 sekunder per dokument. Blir det stoppet, står det som en advarsel ved dokumentet.
+- **Forklaringer** i hele programmet ligger i `helptexts.py`. En ny funntype eller gruppe må ha en tekst der.
+
 Innstillingene kan eksporteres og importeres som JSON (legg til eller erstatt). De lagres bare lokalt, i `%APPDATA%\xlent-scanner-light\innstillinger.json`
 (macOS: `~/Library/Application Support/xlent-scanner-light/`, Linux: `~/.config/xlent-scanner-light/`).
 

@@ -60,7 +60,48 @@ GROUPS = {
 }
 
 # Alt annet, gruppert etter hvor det brukes.
-TOPICS: dict[str, str] = {}
+TOPICS = {
+    # Risikonivå
+    "risiko.grønn": "Programmet fant ingenting som må sladdes. Det finner ikke alt, så les gjennom selv før du deler.",
+    "risiko.gul": "Navn, kontaktinformasjon, priser og lignende. Ofte greit å dele når det er sladdet. Vurder også om sammenhengen røper hvem det gjelder.",
+    "risiko.rød": "Noe som er merket fortrolig, står på svartelisten eller kan misbrukes. Sladd før du deler.",
+    "risiko.svart": "Fødselsnummer, kontonummer, passord, helseopplysninger eller lignende. Del ikke dokumentet slik det er.",
+    "risiko.om": "Hver fil får nivået til det mest alvorlige funnet: grønn, gul, rød eller svart. Nivået er en grov veiledning, ikke en juridisk vurdering.",
+    # Sikker og mulig
+    "nivå.sikker": "Programmet har god grunn til å tro at dette er riktig, for eksempel et gyldig kontrollsiffer eller et navn i tydelig sammenheng. Et tall i parentes er poengene bak vurderingen.",
+    "nivå.mulig": "Ligner på et funn, men noe mangler for å være sikker. Se på disse selv. Mulige funn sladdes også, hvis du ikke har slått det av. Et tall i parentes er poengene bak vurderingen.",
+    # Dokument
+    "dok.ikke_sensitivt": "Bruk den når funnet er feil eller uproblematisk. Teksten legges i hvitelisten og gir ikke funn igjen, i noe dokument. Du kan angre ved å fjerne den fra hvitelisten under Innstillinger.",
+    "dok.svarteliste": "Bruk den når programmet har oversett noe. Ordet blir funnet og sladdet i alle dokumenter fra nå av.",
+    "dok.sladd": "Lager en ny fil i samme format der funnene er byttet ut med merker som [NAVN]. Originalen er urørt. Passer når andre skal ha dokumentet, og du ikke trenger de ekte verdiene tilbake.",
+    "dok.ai": "Bytter funnene ut med koder som «Person 1» i stedet for å fjerne dem. Passer når du vil ha hjelp av AI med teksten og få de ekte navnene tilbake i svaret.",
+    # Mappe
+    "mappe.zip": "Filene pakkes ut midlertidig på denne maskinen mens de skannes, og slettes ved neste skanning eller når programmet lukkes.",
+    "mappe.rapport": "HTML er lettest å lese. CSV åpnes i Excel. JSON er for andre programmer.",
+    "mappe.verdier": "Uten dette er funnene maskert, som «K*** No******», og rapporten kan deles med flere. Med dette inneholder rapporten selv de sensitive opplysningene.",
+    "mappe.sladd_alle": "Lager en sladdet kopi av hver fil i resultatet, i mappen til venstre. Mappen lages ved behov, og hverken originaler eller tidligere kopier overskrives. Filer som ikke kan sladdes helt, får ingen kopi og blir listet opp.",
+    # Mappevakt
+    "vakt.om": "Nyttig for en mappe der det stadig kommer nye dokumenter, for eksempel nedlastinger eller en prosjektmappe. For en engangssjekk er fanen Mappe enklere.",
+    "vakt.varsle": "Velg det laveste nivået du vil bli forstyrret for. Alle dokumenter vises i listen uansett. Varselet viser aldri filnavnet.",
+    "vakt.kopi": "Da ligger det alltid en sladdet utgave klar. Den er laget uten at noen har sett på den, så les gjennom før du deler.",
+    "vakt.autostart": "Uten dette følger vakten bare med etter at du selv har åpnet programmet.",
+    # Til AI og tilbake
+    "ai.koder": "Samme person får samme kode gjennom hele teksten, så AI-tjenesten kan følge sammenhengen. Dette skjuler navn, men gjør ikke teksten anonym.",
+    "ai.tilbake": "Kodene kjennes igjen også om AI-tjenesten har oversatt eller bøyd dem. Koder programmet ikke kjenner, blir stående og markert, så du ser hva som må rettes.",
+    "ai.tøm": "Tøm når du går over til en ny sak, så personer fra ulike saker ikke blandes. Etterpå kan ikke gamle svar settes tilbake.",
+    # Lister og innstillinger
+    "liste.allow": "Bruk den når programmet stadig tar feil av det samme, for eksempel et produktnavn som ligner et personnavn. Teksten må være lik hele funnet. Den slår også av ekte funn med samme tekst.",
+    "liste.deny": "Bruk den for ord bare dere vet er sensitive, som kodenavn på prosjekter. Gir rødt nivå og sladdes alltid. Unngå korte og vanlige ord, for de gir treff overalt.",
+    "liste.clients": "Bruk den for kundenavn som skrives uten AS eller lignende, for dem finner ikke programmet selv. Gir gult nivå, mot rødt for svartelisten.",
+    "liste.ignore": "Bruk den for filer det er bortkastet å skanne, som arkiver og maler. Filer som hoppes over, er ikke kontrollert. De står i listen over hoppede filer etter skanningen.",
+    "mønster.om": "Et mønster beskriver formen på noe, for eksempel «PRJ- og fire siffer», og finner alle slike uten at du lister dem opp. Har du en ferdig liste med ord, er svartelisten enklere.",
+    "mønster.prøv": "Ta med både tekst som skal gi treff, og vanlige tall og ord som ikke skal det. Da ser du om mønsteret er for vidt før det gir falske treff i dokumentene dine.",
+    "valg.mulige": "La den stå på hvis det er verst at noe slipper gjennom. Slå den av hvis det sladdes for mye. Da bør du lese ekstra nøye gjennom kopien.",
+    "valg.firma": "Slå på når det er hemmelig hvem dere jobber med. Kunder i kundelisten og ord på svartelisten sladdes uansett.",
+    "valg.feiltreff": "Gjør at reglene kan bli bedre uten at noen ser dokumentene dine. Ingenting sendes av seg selv.",
+    "valg.eksport": "Filen inneholder alle listene dine, også kundelisten. Del den bare med noen som kan se kundene.",
+    "valg.import": "«Legg til» beholder listene du har. «Erstatt alt» sletter dem, så eksporter først hvis du er i tvil.",
+}
 
 
 def all_texts() -> dict[str, str]:

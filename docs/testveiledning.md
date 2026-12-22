@@ -91,6 +91,11 @@ sensitivt. Slike ord legger du i svartelisten:
   **«Legg «…» i svartelisten»**. Analyser på nytt, så er det med.
 - **Mange på én gang:** **Innstillinger → Svarteliste**, lim inn ett ord per linje og lagre.
 - **Kunder:** navn på kunder legges i **Kundelisten** på samme måte.
+- **Fra Excel, CSV eller Word:** velg **Hent fra fil ...** over listen, eller slipp filen på den. Du velger kolonne og
+  ser hva som ble funnet, før du legger til.
+- **Numre med fast form:** under **Egne mønstre** kan du sette inn et ferdig eksempel, som et britisk telefonnummer,
+  og prøve det på en tekst før du lagrer.
+- **Lurer du på hva noe betyr:** pek på **?** eller et ord med prikket strek, eller gå til det med Tab.
 - **Dele med kolleger:** **Innstillinger → Eksporter og importer → Eksporter ...** gir en fil
   kolleger kan hente inn med **Importer ...** (velg «Legg til i det jeg har» for å beholde
   sine egne lister). Filen inneholder listene dine i klartekst, så del den bare internt.

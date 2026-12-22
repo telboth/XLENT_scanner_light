@@ -82,6 +82,10 @@ input[type=file] { position:absolute; width:1px; height:1px; opacity:0; pointer-
 .note { color:var(--muted); font-size:13px; }
 details.level { margin-top:8px; border:1px solid var(--line); border-radius:8px; padding:6px 10px; }
 details.level > summary { cursor:pointer; font-weight:600; }
+details.findings { margin-top:12px; }
+details.findings > summary { cursor:pointer; font-weight:600; padding:6px 0; }
+.pickbar { margin:6px 0; gap:10px; }
+td.pick, th.pick { width:28px; text-align:center; }
 .verdict { display:flex; align-items:center; gap:12px; flex-wrap:wrap; border:1px solid; border-radius:8px; padding:12px 14px; margin-bottom:14px; }
 .verdict b { font-size:15px; } .verdict .note { margin-left:auto; color:inherit; overflow-wrap:anywhere; }
 .verdict.grønn { background:var(--green-bg); border-color:var(--green-line); }
@@ -517,16 +521,19 @@ async function api(path, body) {
 }
 
 // ---------------------------------------------------------------- funnlister
-function findingRows(findings, fmt) {
+function findingRows(findings, fmt, choose) {
   // Første gang en type eller et nivå står i tabellen, kan forklaringen nås med tastatur.
   const seen = new Set(), first = k => !seen.has(k) && !!seen.add(k);
   return findings.map(f => {
     const type = "funn." + f.key.split(":")[0], level = "nivå." + f.level;
     const sig = f.signals.map(x => `${esc(x.name)} (${x.weight > 0 ? "+" : ""}${x.weight})`).join(", ");
-    return `<tr><td><b>${esc(f.text)}</b><div class="sig">${sig || esc(f.reason)}</div></td><td>${term(type, f.category, first(type))}</td><td class="level">${term(level, T(f.level), first(level))}${f.score !== null ? ` (${f.score})` : ""}</td><td class="sig">${esc(f.location)}</td><td><button class="link allow" data-text="${esc(f.text)}" data-f="${esc(JSON.stringify({ ...f.feedback, format: fmt || "" }))}">${H("Ikke sensitivt")}</button></td></tr>`;
+    const box = !choose ? "" : f.redact === null || f.redact === undefined
+      ? `<td class="pick"><span class="note" title="${H("Denne typen sladdes ikke.")}">–</span></td>`
+      : `<td class="pick"><input type="checkbox" class="pick-f" data-text="${esc(f.text)}" data-cat="${esc(f.category)}" aria-label="${H("Sladd «{text}»", { text: f.text })}" ${choose.get(f.text) ? "checked" : ""}></td>`;
+    return `<tr>${box}<td><b>${esc(f.text)}</b><div class="sig">${sig || esc(f.reason)}</div></td><td>${term(type, f.category, first(type))}</td><td class="level">${term(level, T(f.level), first(level))}${f.score !== null ? ` (${f.score})` : ""}</td><td class="sig">${esc(f.location)}</td><td><button class="link allow" data-text="${esc(f.text)}" data-f="${esc(JSON.stringify({ ...f.feedback, format: fmt || "" }))}">${H("Ikke sensitivt")}</button></td></tr>`;
   }).join("");
 }
-const findingsHead = () => `<table><thead><tr><th>${H("Funn")}</th><th>${H("Type")}</th><th>${H("Nivå")}</th><th>${H("Hvor")}</th><th style="text-align:right">${tip("dok.ikke_sensitivt", T("Ikke sensitivt"))}</th></tr></thead><tbody>`;
+const findingsHead = choose => `<table><thead><tr>${choose ? `<th class="pick">${tip("dok.velg", T("Sladd"))}</th>` : ""}<th>${H("Funn")}</th><th>${H("Type")}</th><th>${H("Nivå")}</th><th>${H("Hvor")}</th><th style="text-align:right">${tip("dok.ikke_sensitivt", T("Ikke sensitivt"))}</th></tr></thead><tbody>`;
 document.addEventListener("click", async e => {
   const b = e.target.closest("button.allow");
   if (!b) return;
@@ -551,12 +558,63 @@ function render(data, label) {
   if (counts.size) h += `<div class="summary">` + [...counts].map(([k, v]) => `<span class="pill">${esc(k)} <b>${v}</b></span>`).join("") + `</div>`;
   if (data.status === "not_checked") h += `<div class="warn"><b>${H("Ikke kontrollert")}:</b> ${esc(label)}</div>`;
   for (const w of data.warnings) h += `<div class="warn">${esc(w)}</div>`;
+  // Valget gjelder per tekst: samme verdi flere steder har én avkrysning.
+  // Samme dokument vist på nytt (f.eks. etter språkbytte): behold det brukeren har valgt.
+  const before = choice;
+  choice = new Map(); choiceDefault = new Map();
+  for (const f of data.findings) if (f.redact !== null && f.redact !== undefined && !choice.has(f.text)) {
+    choice.set(f.text, before.has(f.text) ? before.get(f.text) : f.redact); choiceDefault.set(f.text, f.redact);
+  }
   if (!data.findings.length) h += `<p class="empty">${H("Ingen funn")}.</p>`;
-  else h += findingsHead() + findingRows(data.findings, data.format) + `</tbody></table><p class="note" style="margin-top:10px">${H("«Ikke sensitivt» legger teksten i hvitelisten (gjelder fra neste analyse) og registrerer et feiltreff du kan sende til utviklerne under Innstillinger. Feiltreffet lagres uten selve teksten.")}</p>`;
+  else {
+    const types = [...new Set(data.findings.filter(f => choiceDefault.has(f.text)).map(f => f.category))];
+    h += `<details class="findings"><summary>${H("Vis funn ({n})", { n: data.findings.length })} · <span id="pick-count"></span></summary>` +
+      `<div class="row pickbar"><span class="note">${H("Velg:")}</span><button type="button" class="link pick-all" data-v="1">${H("alle")}</button><button type="button" class="link pick-all" data-v="0">${H("ingen")}</button>` +
+      types.map(t => `<label class="note"><input type="checkbox" class="pick-type" data-cat="${esc(t)}"> ${esc(t)}</label>`).join("") + `</div>` +
+      findingsHead(true) + findingRows(data.findings, data.format, choice) + `</tbody></table><p class="note" style="margin-top:10px">${H("Bare avkryssede funn sladdes i kopien. Avkrysningen gjelder bare denne kopien. «Ikke sensitivt» legger teksten i hvitelisten (gjelder fra neste analyse) og registrerer et feiltreff du kan sende til utviklerne under Innstillinger. Feiltreffet lagres uten selve teksten.")}</p></details>`;
+  }
   h += `<div class="denybar"><button id="btn-deny" class="ghost" disabled>${H("Legg markert tekst i svartelisten")}</button>${tip("dok.svarteliste", T("Legg markert tekst i svartelisten"))} <span class="note" id="deny-note">${H("Mangler et funn? Marker teksten i dokumentet under, og legg den i svartelisten.")}</span></div>`;
   h += `<div class="doc">` + data.blocks.map(b => `<div><span class="loc">${esc(b.location)}</span>${b.html}</div>`).join("") + `</div>`;
   result.innerHTML = h;
+  syncPicks();
 }
+// ---------------------------------------------------------------- valg av funn som sladdes
+let choice = new Map(), choiceDefault = new Map();
+function syncPicks() {
+  result.querySelectorAll("input.pick-f").forEach(x => x.checked = !!choice.get(x.dataset.text));
+  result.querySelectorAll("input.pick-type").forEach(x => {
+    const vals = [...result.querySelectorAll(`input.pick-f`)].filter(y => y.dataset.cat === x.dataset.cat).map(y => choice.get(y.dataset.text));
+    x.checked = vals.every(Boolean); x.indeterminate = !x.checked && vals.some(Boolean);
+  });
+  const c = document.getElementById("pick-count");
+  if (c) {
+    const on = [...choice.values()].filter(Boolean).length;
+    c.textContent = plural(on, "{n} verdi valgt for sladding", "{n} verdier valgt for sladding") +
+      (choice.size > on ? " · " + plural(choice.size - on, "{n} står", "{n} står") : "");
+  }
+}
+result.addEventListener("change", e => {
+  const x = e.target;
+  if (x.classList.contains("pick-f")) choice.set(x.dataset.text, x.checked);
+  else if (x.classList.contains("pick-type"))
+    result.querySelectorAll("input.pick-f").forEach(y => { if (y.dataset.cat === x.dataset.cat) choice.set(y.dataset.text, x.checked); });
+  else return;
+  syncPicks();
+});
+result.addEventListener("click", e => {
+  const b = e.target.closest("button.pick-all");
+  if (!b) return;
+  for (const k of choice.keys()) choice.set(k, b.dataset.v === "1");
+  syncPicks();
+});
+// Det brukeren har endret fra standard: verdier som skal stå, og verdier som skal sladdes likevel.
+function choiceDiff() {
+  const skip = [], add = [];
+  for (const [k, v] of choice) if (v !== choiceDefault.get(k)) (v ? add : skip).push(k);
+  return { skip, add };
+}
+const choiceHeader = () => ({ "X-Choice": encodeURIComponent(JSON.stringify(choiceDiff())) });
+const unpicked = () => [...choice].filter(([, v]) => !v).map(([k]) => k);
 // Markert tekst i forhåndsvisningen kan legges i svartelisten (gjelder fra neste analyse).
 function selectedDocText() {
   const sel = window.getSelection();
@@ -642,22 +700,23 @@ function download(blob, name) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
+const keptNote = rep => rep.kept ? " " + plural(rep.kept, "{n} verdi er latt stå med vilje.", "{n} verdier er latt stå med vilje.") : "";
 async function redactFile() {
   const note = document.getElementById("redact-note");
   note.textContent = T("Sladder ...");
   try {
-    const r = await fetch("/redact-file", { method: "POST", body: lastFile, headers: { "X-Token": TOKEN, ...fileHeaders(lastFile) } });
+    const r = await fetch("/redact-file", { method: "POST", body: lastFile, headers: { "X-Token": TOKEN, ...fileHeaders(lastFile), ...choiceHeader() } });
     // I programvinduet åpnes en lagre-dialog; svaret kommer når brukeren har valgt.
     if (!r.ok) { note.textContent = (await r.json()).error; return; }
     if (APP) {
       const rep = await r.json();
       note.textContent = rep.cancelled ? T("Avbrutt. Ingen fil er lagret.")
-        : T("Lagret: {path}. {n} erstatninger, kontrollert uten rester.", { path: rep.saved, n: rep.replaced }) + (rep.warnings || []).map(w => " " + w).join("");
+        : T("Lagret: {path}. {n} erstatninger, kontrollert uten rester.", { path: rep.saved, n: rep.replaced }) + keptNote(rep) + (rep.warnings || []).map(w => " " + w).join("");
       return;
     }
     const rep = JSON.parse(decodeURIComponent(r.headers.get("X-Redaction-Report") || "%7B%7D"));
     download(await r.blob(), rep.file_name);
-    note.textContent = T("Ferdig: {n} erstatninger, kontrollert uten rester.", { n: rep.replaced }) + (rep.warnings || []).map(w => " " + w).join("");
+    note.textContent = T("Ferdig: {n} erstatninger, kontrollert uten rester.", { n: rep.replaced }) + keptNote(rep) + (rep.warnings || []).map(w => " " + w).join("");
   } catch (e) { note.textContent = T("Sladdingen feilet."); }
 }
 document.getElementById("file").onchange = e => e.target.files[0] && sendFile(e.target.files[0]);
@@ -837,14 +896,14 @@ async function saveReport(fmt) {
 
 // ---------------------------------------------------------------- til AI og tilbake
 const aiEl = id => document.getElementById("ai-" + id);
-let aiFile = null, aiKinds = {}, aiSkip = new Set(), aiPlain = "";
+let aiFile = null, aiKinds = {}, aiSkip = new Set(), aiPlain = "", aiKeep = [];
 const openAi = () => document.querySelector('nav button[data-tab="t-ai"]').click();
 function aiReset() {
-  aiFile = null; aiKinds = {}; aiSkip = new Set();
+  aiFile = null; aiKinds = {}; aiSkip = new Set(); aiKeep = [];
   aiEl("source").textContent = ""; aiEl("encoded").hidden = true;
 }
-function aiFromText(text) { aiReset(); aiEl("in").value = text; openAi(); aiEncode(); }
-function aiFromFile(file) { aiReset(); aiEl("in").value = ""; aiFile = file; openAi(); aiEncode(); }
+function aiFromText(text) { aiReset(); aiKeep = unpicked(); aiEl("in").value = text; openAi(); aiEncode(); }
+function aiFromFile(file) { aiReset(); aiKeep = unpicked(); aiEl("in").value = ""; aiFile = file; openAi(); aiEncode(); }
 // Ny tekst i feltet: forrige resultat hører ikke til den lenger.
 aiEl("in").oninput = aiReset;
 async function aiEncode() {
@@ -854,8 +913,8 @@ async function aiEncode() {
   let d;
   try {
     d = aiFile
-      ? await (await fetch("/ai-encode-file", { method: "POST", body: aiFile, headers: { "X-Token": TOKEN, ...fileHeaders(aiFile), "X-Skip": encodeURIComponent([...aiSkip].join(",")) } })).json()
-      : await api("/ai-encode", { text: aiEl("in").value, skip: [...aiSkip] });
+      ? await (await fetch("/ai-encode-file", { method: "POST", body: aiFile, headers: { "X-Token": TOKEN, ...fileHeaders(aiFile), "X-Skip": encodeURIComponent([...aiSkip].join(",")), "X-Choice": encodeURIComponent(JSON.stringify({ skip: aiKeep })) } })).json()
+      : await api("/ai-encode", { text: aiEl("in").value, skip: [...aiSkip], keep: aiKeep });
   } catch (e) { d = { error: offline(e) }; }
   btn.disabled = false;
   if (d.error) { aiEl("encoded").hidden = true; aiEl("source").textContent = d.error; return; }

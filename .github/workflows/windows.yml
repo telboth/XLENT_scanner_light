@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  actions: read  # for å hente den forrige installeren til oppgraderingsprøven
 
 jobs:
   build:
@@ -46,6 +47,24 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "ISCC feilet" }
       - name: Størrelsesgrense
         run: uv run python tools/check_size.py --dir "dist/Redaction Scanner" --installer "dist/installer/*.exe"
+      # Den siste installeren brukerne har fått (0.6.0). Bytt run-id når en ny versjon er delt.
+      # Artefakter utløper etter en tid; da hoppes prøven over med en advarsel.
+      - name: Hent forrige installer
+        id: old
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: xlent-scanner-light-windows
+          run-id: 51034778358
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: old-installer
+      - name: Oppgradering fra forrige versjon med innstillinger
+        if: steps.old.outcome == 'success'
+        shell: pwsh
+        run: packaging/windows/test_upgrade.ps1 -OldSetup (Get-ChildItem old-installer\*.exe | Select-Object -First 1).FullName
+      - name: Advarsel om oppgraderingsprøven
+        if: steps.old.outcome != 'success'
+        run: echo "::warning::Fant ikke den forrige installeren; oppgraderingsprøven er hoppet over."
       - name: Stille installasjon og selvtest av installert program
         shell: pwsh
         run: |

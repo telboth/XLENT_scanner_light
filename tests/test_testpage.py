@@ -5,7 +5,7 @@ import threading
 import urllib.error
 import urllib.request
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import pytest
 
@@ -443,3 +443,49 @@ def test_patterns_can_be_tried_without_saving(server):
     assert status == 200 and d["patterns"][0]["hits"] == ["SAK-12"]
     s = _api(server, "/settings-get")[1]
     assert s["patterns"] == [] and len(s["examples"]) >= 5
+
+
+# ---------------------------------------------------------------- valg av funn som sladdes
+def _redact_with_choice(srv, text, choice):
+    token = srv.RequestHandlerClass.token
+    headers = _file_headers(token, "notat.txt")
+    if choice is not None:
+        headers["X-Choice"] = quote(json.dumps(choice))
+    req = urllib.request.Request(_url(srv, "/redact-file"), data=text.encode(), headers=headers, method="POST")
+    with urllib.request.urlopen(req) as r:
+        report = json.loads(unquote(r.headers["X-Redaction-Report"]))
+        return r.read().decode("utf-8"), report
+
+
+def test_findings_carry_default_choice(server):
+    status, result = _api(server, "/analyze-text", {"text": SENSITIVE + " Konfidensielt. Leverandør: Nordlys Data AS."})
+    by_text = {f["text"]: f["redact"] for f in result["findings"]}
+    assert by_text["14038540069"] is True and by_text["Kari Nordmann"] is True
+    assert by_text["Nordlys Data AS"] is False  # firmanavn sladdes ikke som standard
+    assert any(v is None for v in by_text.values())  # merket «Konfidensielt» kan ikke sladdes
+
+
+def test_only_chosen_findings_are_redacted(server):
+    text = "Kari Nordmann ringte. Kari Nordmann har tlf. 912 34 567. Leverandør: Nordlys Data AS."
+    out, rep = _redact_with_choice(server, text, None)
+    assert "Kari Nordmann" not in out and "Nordlys Data AS" in out and rep["kept"] == 0
+    # Navnet skal stå (overalt), firmanavnet skal sladdes likevel. Kontrollen godtar det som står med vilje.
+    out, rep = _redact_with_choice(server, text, {"skip": ["Kari Nordmann"], "add": ["Nordlys Data AS"]})
+    assert out.count("Kari Nordmann") == 2 and "912 34 567" not in out and "Nordlys Data AS" not in out
+    assert rep["kept"] == 1 and rep["residue"] == 0
+    # Tekst som ikke er et funn, kan ikke legges til.
+    out, _ = _redact_with_choice(server, text, {"skip": [], "add": ["ringte"]})
+    assert "ringte" in out
+
+
+def test_bad_choice_header_gives_clear_error(server):
+    token = server.RequestHandlerClass.token
+    headers = {**_file_headers(token, "notat.txt"), "X-Choice": "ikke-json"}
+    status, result = _post(server, "/redact-file", SENSITIVE.encode(), headers)
+    assert status == 400 and "Valget av funn" in result["error"]
+
+
+def test_ai_keeps_unticked_values(server):
+    _, d = _api(server, "/ai-encode", {"text": SENSITIVE, "skip": [], "keep": ["Kari Nordmann"]})
+    assert "Kari Nordmann" in d["text"] and "14038540069" not in d["text"]
+    _api(server, "/ai-clear")

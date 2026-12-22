@@ -78,6 +78,7 @@ TOPICS = {
     "nivå.mulig": "Ligner på et funn, men noe mangler for å være sikker. Se på disse selv. Mulige funn sladdes også, hvis du ikke har slått det av. Et tall i parentes er poengene bak vurderingen.",
     # Dokument
     "dok.ikke_sensitivt": "Bruk den når funnet er feil eller uproblematisk. Teksten legges i hvitelisten og gir ikke funn igjen, i noe dokument. Du kan angre ved å fjerne den fra hvitelisten under Innstillinger.",
+    "dok.velg": "Ta bort krysset for funn som skal stå i kopien, for eksempel et navn som skal være med. Valget gjelder bare denne kopien og hver verdi overalt i dokumentet. «Ikke sensitivt» husker derimot teksten for alle dokumenter.",
     "dok.svarteliste": "Bruk den når programmet har oversett noe. Ordet blir funnet og sladdet i alle dokumenter fra nå av.",
     "dok.sladd": "Lager en ny fil i samme format der funnene er byttet ut med merker som [NAVN]. Originalen er urørt. Passer når andre skal ha dokumentet, og du ikke trenger de ekte verdiene tilbake.",
     "dok.ai": "Bytter funnene ut med koder som «Person 1» i stedet for å fjerne dem. Passer når du vil ha hjelp av AI med teksten og få de ekte navnene tilbake i svaret.",

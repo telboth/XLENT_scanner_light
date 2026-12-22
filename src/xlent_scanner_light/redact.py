@@ -56,14 +56,26 @@ class RedactionReport:
         return not self.residue
 
 
-def targets_from_findings(findings, include_possible: bool = True, redact_companies: bool = False) -> list[Target]:
+def default_choice(f, include_possible: bool = True, redact_companies: bool = False) -> bool | None:
+    """Om funnet sladdes uten at brukeren har valgt noe. None: kan ikke sladdes (f.eks. merker)."""
+    if f.category in NOT_REDACTED:
+        return None
+    if f.category in REDACT_ON_REQUEST and not redact_companies:
+        return False
+    return include_possible or f.level == "sure"
+
+
+def targets_from_findings(findings, include_possible: bool = True, redact_companies: bool = False,
+                          skip: set[str] | frozenset = frozenset(), add: set[str] | frozenset = frozenset()) -> list[Target]:
     """Sladdemål fra funn (se scan.find_all), lengste først og uten duplikater.
-    Firmanavn sladdes bare med ``redact_companies``."""
+    Firmanavn sladdes bare med ``redact_companies``. Brukerens valg gjelder per tekst: ``skip`` er
+    verdier som skal stå, ``add`` er verdier som skal sladdes selv om de ellers ikke ville blitt det."""
     found: dict[str, str] = {}
     for f in findings:
-        if f.category in NOT_REDACTED or (f.category in REDACT_ON_REQUEST and not redact_companies):
+        default = default_choice(f, include_possible, redact_companies)
+        if default is None:
             continue
-        if include_possible or f.level == "sure":
+        if (default and f.text not in skip) or f.text in add:
             found.setdefault(f.text, f.category)
     targets = [Target(t, c) for t, c in found.items() if len(t.strip()) >= _MIN_LEN]
     return sorted(targets, key=lambda t: -len(t.text))

@@ -199,6 +199,11 @@
   "da": "BELØB",
   "en": "AMOUNT"
  },
+ "Bare avkryssede funn sladdes i kopien. Avkrysningen gjelder bare denne kopien. «Ikke sensitivt» legger teksten i hvitelisten (gjelder fra neste analyse) og registrerer et feiltreff du kan sende til utviklerne under Innstillinger. Feiltreffet lagres uten selve teksten.": {
+  "sv": "Bara ikryssade fynd maskeras i kopian. Kryssen gäller bara den här kopian. ”Inte känsligt” lägger texten i vitlistan (gäller från nästa analys) och registrerar en falsk träff som du kan skicka till utvecklarna under Inställningar. Den falska träffen sparas utan själva texten.",
+  "da": "Kun afkrydsede fund maskeres i kopien. Afkrydsningen gælder kun denne kopi. ”Ikke følsomt” føjer teksten til hvidlisten (gælder fra næste analyse) og registrerer en falsk positiv, som du kan sende til udviklerne under Indstillinger. Den gemmes uden selve teksten.",
+  "en": "Only ticked findings are redacted in the copy. The ticks apply to this copy only. “Not sensitive” adds the text to the allowlist (from the next analysis) and records a false positive that you can send to the developers under Settings. It is stored without the text itself."
+ },
  "Bare sikre funn sladdes.": {
   "sv": "Bara säkra fynd maskeras.",
   "da": "Kun sikre fund maskeres.",
@@ -328,6 +333,11 @@
   "sv": "Den maskerade kopian kan inte skrivas ännu. Den är troligen öppen i ett annat program",
   "da": "Den maskerede kopi kan ikke skrives endnu. Den er sandsynligvis åben i et andet program",
   "en": "The redacted copy cannot be written yet. It is probably open in another program"
+ },
+ "Denne typen sladdes ikke.": {
+  "sv": "Den här typen maskeras inte.",
+  "da": "Denne type maskeres ikke.",
+  "en": "This type is not redacted."
  },
  "Det du selv limer inn i en AI-tjeneste eller sender til andre.": {
   "sv": "Det du själv klistrar in i en AI-tjänst eller skickar till andra.",
@@ -2289,6 +2299,11 @@
   "da": "Skriv stien til mappen.",
   "en": "Type the path to the folder."
  },
+ "Sladd": {
+  "sv": "Maskera",
+  "da": "Maskér",
+  "en": "Redact"
+ },
  "Sladd alle": {
   "sv": "Maskera alla",
   "da": "Maskér alle",
@@ -2333,6 +2348,11 @@
   "sv": "Maskera även ”möjliga” fynd som standard",
   "da": "Maskér også ”mulige” fund som standard",
   "en": "Also redact “possible” findings by default"
+ },
+ "Sladd «{text}»": {
+  "sv": "Maskera ”{text}”",
+  "da": "Maskér ”{text}”",
+  "en": "Redact “{text}”"
  },
  "Sladdede kopier fra {app}.": {
   "sv": "Maskerade kopior från {app}.",
@@ -2528,6 +2548,11 @@
   "sv": "TELEFON",
   "da": "TELEFON",
   "en": "PHONE"
+ },
+ "Ta bort krysset for funn som skal stå i kopien, for eksempel et navn som skal være med. Valget gjelder bare denne kopien og hver verdi overalt i dokumentet. «Ikke sensitivt» husker derimot teksten for alle dokumenter.": {
+  "sv": "Ta bort krysset för fynd som ska stå kvar i kopian, till exempel ett namn som ska vara med. Valet gäller bara den här kopian och varje värde överallt i dokumentet. ”Inte känsligt” kommer däremot ihåg texten för alla dokument.",
+  "da": "Fjern krydset for fund, der skal stå i kopien, for eksempel et navn, der skal være med. Valget gælder kun denne kopi og hver værdi overalt i dokumentet. ”Ikke følsomt” husker derimod teksten for alle dokumenter.",
+  "en": "Untick findings that should stay in the copy, for example a name that should remain. The choice applies to this copy only, and to each value everywhere in the document. “Not sensitive”, by contrast, remembers the text for all documents."
  },
  "Ta med funnverdier (ellers maskert)": {
   "sv": "Ta med fyndens värden (annars delvis dolda)",
@@ -2794,6 +2819,11 @@
   "da": "Overvågningen er ikke klar endnu. Prøv igen om nogle sekunder.",
   "en": "The folder watch is not ready yet. Try again in a few seconds."
  },
+ "Valget av funn kunne ikke leses. Analyser dokumentet på nytt.": {
+  "sv": "Valet av fynd kunde inte läsas. Analysera dokumentet igen.",
+  "da": "Valget af fund kunne ikke læses. Analysér dokumentet igen.",
+  "en": "The choice of findings could not be read. Analyse the document again."
+ },
  "Valgliste": {
   "sv": "Vallista",
   "da": "Valgliste",
@@ -2864,6 +2894,11 @@
   "da": "Vælg sprog",
   "en": "Choose language"
  },
+ "Velg:": {
+  "sv": "Välj:",
+  "da": "Vælg:",
+  "en": "Select:"
+ },
  "Verdi": {
   "sv": "Värde",
   "da": "Værdi",
@@ -2898,6 +2933,11 @@
   "sv": "Visa fynd",
   "da": "Vis fund",
   "en": "Show findings"
+ },
+ "Vis funn ({n})": {
+  "sv": "Visa fynd ({n})",
+  "da": "Vis fund ({n})",
+  "en": "Show findings ({n})"
  },
  "Vis hva kodene står for": {
   "sv": "Visa vad koderna står för",
@@ -2938,6 +2978,11 @@
   "sv": "ZIP-filer i mappen skannas också. Filer som inte stöds listas som överhoppade.",
   "da": "ZIP-filer i mappen scannes også. Filer, der ikke understøttes, vises som sprunget over.",
   "en": "ZIP files in the folder are scanned too. Unsupported files are listed as skipped."
+ },
+ "alle": {
+  "sv": "alla",
+  "da": "alle",
+  "en": "all"
  },
  "alle ledd i navnelister": {
   "sv": "alla led i namnlistor",
@@ -3258,6 +3303,11 @@
   "sv": "inte kontrollerat (ingen text hittades)",
   "da": "ikke kontrolleret (ingen tekst fundet)",
   "en": "not checked (no text found)"
+ },
+ "ingen": {
+  "sv": "inga",
+  "da": "ingen",
+  "en": "none"
  },
  "innstillinger": {
   "sv": "inställningar",
@@ -3904,6 +3954,11 @@
   "da": "{n} sporet sletning, hvor teksten stadig ligger i filen",
   "en": "{n} tracked deletion where the text is still in the file"
  },
+ "{n} står": {
+  "sv": "{n} står kvar",
+  "da": "{n} bliver stående",
+  "en": "{n} kept"
+ },
  "{n} står i listen fra før": {
   "sv": "{n} finns redan i listan",
   "da": "{n} står allerede på listen",
@@ -3929,6 +3984,26 @@
   "da": "{n} venter",
   "en": "{n} waiting"
  },
+ "{n} verdi er latt stå med vilje.": {
+  "sv": "{n} värde har lämnats kvar med avsikt.",
+  "da": "{n} værdi er bevidst ladt stå.",
+  "en": "{n} value was deliberately left in."
+ },
+ "{n} verdi valgt for sladding": {
+  "sv": "{n} värde valt för maskering",
+  "da": "{n} værdi valgt til maskering",
+  "en": "{n} value selected for redaction"
+ },
+ "{n} verdier er latt stå med vilje.": {
+  "sv": "{n} värden har lämnats kvar med avsikt.",
+  "da": "{n} værdier er bevidst ladt stå.",
+  "en": "{n} values were deliberately left in."
+ },
+ "{n} verdier valgt for sladding": {
+  "sv": "{n} värden valda för maskering",
+  "da": "{n} værdier valgt til maskering",
+  "en": "{n} values selected for redaction"
+ },
  "{reason}; trolig firmaadresse": {
   "sv": "{reason}; troligen företagsadress",
   "da": "{reason}; sandsynligvis firmaadresse",
@@ -3943,11 +4018,6 @@
   "sv": "”Efternamn, Förnamn”",
   "da": "”Efternavn, Fornavn”",
   "en": "“Surname, First name”"
- },
- "«Ikke sensitivt» legger teksten i hvitelisten (gjelder fra neste analyse) og registrerer et feiltreff du kan sende til utviklerne under Innstillinger. Feiltreffet lagres uten selve teksten.": {
-  "sv": "”Inte känsligt” lägger texten i vitlistan (gäller från nästa analys) och registrerar en falsk träff som du kan skicka till utvecklarna under Inställningar. Den falska träffen sparas utan själva texten.",
-  "da": "”Ikke følsomt” føjer teksten til hvidlisten (gælder fra næste analyse) og registrerer en falsk positiv, som du kan sende til udviklerne under Indstillinger. Den gemmes uden selve teksten.",
-  "en": "“Not sensitive” adds the text to the allowlist (from the next analysis) and records a false positive that you can send to the developers under Settings. It is stored without the text itself."
  },
  "«Mulige» funn sladdes også.": {
   "sv": "”Möjliga” fynd maskeras också.",

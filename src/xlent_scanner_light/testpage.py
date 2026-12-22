@@ -59,7 +59,12 @@ from xlent_scanner_light.pattern_examples import (
 )
 from xlent_scanner_light.patterns import CATEGORIES
 from xlent_scanner_light.pseudonym import Mapping, code_word, document_text
-from xlent_scanner_light.redact import copy_name, redact, targets_from_findings
+from xlent_scanner_light.redact import (
+    copy_name,
+    default_choice,
+    redact,
+    targets_from_findings,
+)
 from xlent_scanner_light.report import LEVEL_TEXT
 from xlent_scanner_light.report import render as render_report
 from xlent_scanner_light.scan import (
@@ -97,8 +102,11 @@ HOST = "127.0.0.1"
 PREFERRED_PORT = 8765
 
 
-def finding_json(f: Finding) -> dict:
+def finding_json(f: Finding, settings: Settings | None = None) -> dict:
+    s = settings or Settings()
     return {
+        # Om funnet sladdes uten at brukeren velger noe (None: kan ikke sladdes, f.eks. merker).
+        "redact": default_choice(f, s.redact_possible, s.redact_companies),
         "category": f.label,
         "key": f.category,
         "kind": "name" if f.category == "person_name" else "email" if f.category == "email" else "other",
@@ -120,7 +128,7 @@ def finding_json(f: Finding) -> dict:
 
 def analyze_document(doc, settings: Settings | None = None) -> dict:
     found = find_all(doc, settings)
-    findings = [finding_json(f) for f in found]
+    findings = [finding_json(f, settings) for f in found]
     blocks = []
     for i, block in enumerate(doc.blocks[:MAX_SHOWN_BLOCKS]):
         # Mønsterfunn markeres foran navn når de overlapper (f.eks. navn inne i en e-postadresse).
@@ -472,7 +480,8 @@ class Handler(BaseHTTPRequestHandler):
                         if doc.status == "not_checked":
                             raise UnsupportedFormat(msg("Filen har ingen tekst som kan leses, så den kan ikke gjøres klar."))
                         skip = set(unquote(self.headers.get("X-Skip") or "").split(","))
-                        result = self._ai_encode(document_text(doc), doc, skip)
+                        keep, _add = self._choice()
+                        result = self._ai_encode(document_text(doc), doc, skip, keep)
                         result["warnings"] = doc.warnings
                     else:
                         result = analyze_document(extract(src, name=name), load_settings())
@@ -532,17 +541,20 @@ class Handler(BaseHTTPRequestHandler):
         return self._json(HTTPStatus.OK, analyze_document(extract_text(text), load_settings()))
 
     # Tekst til AI og tilbake (se pseudonym.py)
-    def _ai_encode(self, text: str, doc, skip: set[str]) -> dict:
+    def _ai_encode(self, text: str, doc, skip: set[str], keep: set[str] = frozenset()) -> dict:
         settings = load_settings()
-        r = self.mapping.pseudonymize(text, find_all(doc, settings), settings, skip)
+        # «keep»: verdier brukeren har tatt bort avkrysningen for i funnlisten. De byttes ikke ut.
+        found = [f for f in find_all(doc, settings) if f.text not in keep]
+        r = self.mapping.pseudonymize(text, found, settings, skip)
         return {"text": r.text, "names": {k: code_word(k) for k in {*r.counts, *skip} if k}, "replaced": r.replaced, "counts": r.counts, "remaining": r.remaining, "kept": r.kept,
                 "already": r.already, "codes": [{"code": c, "value": v} for c, v in r.codes], "total": len(self.mapping)}
 
     def r_ai_encode(self, body: dict):
-        text, skip = body.get("text", ""), body.get("skip") or []
-        if not isinstance(text, str) or not isinstance(skip, list) or not text.strip():
+        text, skip, keep = body.get("text", ""), body.get("skip") or [], body.get("keep") or []
+        if not isinstance(text, str) or not isinstance(skip, list) or not isinstance(keep, list) or not text.strip():
             raise UnsupportedFormat(msg("Lim inn tekst først."))
-        return self._json(HTTPStatus.OK, self._ai_encode(text, extract_text(text), {str(s) for s in skip}))
+        return self._json(HTTPStatus.OK, self._ai_encode(text, extract_text(text), {str(s) for s in skip},
+                                                         {str(s) for s in keep}))
 
     def r_ai_restore(self, body: dict):
         text = body.get("text", "")
@@ -847,19 +859,35 @@ class Handler(BaseHTTPRequestHandler):
                 remaining -= len(chunk)
         return name, path
 
+    def _choice(self) -> tuple[set[str], set[str]]:
+        """Brukerens avkrysning i funnlisten: verdier som skal stå (skip) og som skal sladdes (add)."""
+        raw = unquote(self.headers.get("X-Choice") or "")
+        if not raw:
+            return set(), set()
+        try:
+            data = json.loads(raw)
+            return ({str(x) for x in data.get("skip", [])}, {str(x) for x in data.get("add", [])})
+        except (ValueError, AttributeError, TypeError):
+            raise UnsupportedFormat(msg("Valget av funn kunne ikke leses. Analyser dokumentet på nytt.")) from None
+
     def _send_redacted(self, name: str, src: Path, folder: Path) -> None:
         """Sladder filen og sender kopien tilbake. Ingenting lagres etter svaret."""
         suffix = src.suffix
         dst = folder / f"sladdet{suffix}"
         settings = load_settings()
+        skip, add = self._choice()
         # Filen ligger under et midlertidig navn her, så det egentlige navnet må tas med for seg.
-        targets = targets_from_findings(find_all(extract(src, name=name), settings), settings.redact_possible,
-                                        settings.redact_companies)
+        found = find_all(extract(src, name=name), settings)
+        targets = targets_from_findings(found, settings.redact_possible, settings.redact_companies, skip, add)
+        # Verdier som ellers ville blitt sladdet, men som brukeren har valgt å la stå.
+        kept = {t.text for t in targets_from_findings(found, settings.redact_possible, settings.redact_companies)}
+        kept -= {t.text for t in targets}
         rep = redact(src, dst, targets=targets)
         report = {
             "replaced": rep.replaced,
             "targets": len(rep.targets),
             "residue": len(rep.residue),
+            "kept": len(kept),
             "warnings": rep.warnings,
         }
         if not rep.ok:

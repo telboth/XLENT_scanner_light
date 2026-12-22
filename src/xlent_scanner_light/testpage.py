@@ -300,15 +300,18 @@ class BatchState:
             if self.batch is None:
                 raise UnsupportedFormat("Skann en mappe først.")
             batch = self.batch
+            self._cancel = threading.Event()
+            cancel = self._cancel
             self.job = {"kind": "redact", "state": "running", "done": 0, "total": len(batch.files), "current": ""}
 
         def run():
             try:
                 outcomes = redact_batch(batch, out_dir, include_possible, progress=self._progress,
-                                        redact_companies=load_settings().redact_companies)
+                                        redact_companies=load_settings().redact_companies, cancel=cancel.is_set)
                 ok = sum(1 for o in outcomes if o.ok)
                 self.job.update(state="done", result={
-                    "out_dir": str(out_dir), "ok": ok, "total": len(outcomes),
+                    "out_dir": str(out_dir), "ok": ok, "total": len(outcomes), "files": len(batch.files),
+                    "cancelled": len(outcomes) < len(batch.files),
                     "failed": [{"file": o.rel, "reason": o.message} for o in outcomes if not o.ok],
                 })
                 _log(f"Sladding av mappe: {ok} av {len(outcomes)} filer")

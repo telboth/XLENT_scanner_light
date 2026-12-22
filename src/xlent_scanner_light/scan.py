@@ -470,9 +470,12 @@ class RedactOutcome:
 
 
 def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool = True,
-                 progress: Progress | None = None, redact_companies: bool = False) -> list[RedactOutcome]:
+                 progress: Progress | None = None, redact_companies: bool = False,
+                 cancel: Callable[[], bool] | None = None) -> list[RedactOutcome]:
     """Lager sladdede kopier av alle skannede filer i ``out_dir`` med samme mappestruktur.
-    Filer i ZIP-filer legges i en mappe med ZIP-filens navn. Kopier med rester slettes."""
+    Filer i ZIP-filer legges i en mappe med ZIP-filens navn. Kopier med rester slettes.
+    Avbrytes det, stopper det mellom to filer: kopiene som er laget, er komplette, og resten
+    av filene er ikke med i resultatet."""
     from xlent_scanner_light.match import safe_name
     from xlent_scanner_light.redact import copy_name, redact, targets_from_findings
 
@@ -481,6 +484,8 @@ def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool
     mark_redacted_dir(out_root)
     results: list[RedactOutcome] = []
     for i, f in enumerate(batch.files):
+        if cancel and cancel():
+            return results
         if progress:
             progress(i, len(batch.files), f.rel)
         o = RedactOutcome(f.rel)

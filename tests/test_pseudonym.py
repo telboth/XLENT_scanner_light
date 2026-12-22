@@ -40,6 +40,13 @@ def test_name_variants_get_one_code():
     assert r.remaining == []
 
 
+def test_name_found_only_in_genitive():
+    m = Mapping()
+    r = encode(m, "Vi venter på Ola Nordmanns svar. Emily Carter's plan er klar.")
+    assert r.text == "Vi venter på Person 1s svar. Person 2's plan er klar."
+    assert m.restore(r.text).text == "Vi venter på Ola Nordmanns svar. Emily Carter's plan er klar."
+
+
 def test_ambiguous_single_names_are_not_guessed():
     m = Mapping()
     r = encode(m, "Deltakere: Ola Hansen og Kari Hansen. Hansen kom sent.")

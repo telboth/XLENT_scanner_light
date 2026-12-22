@@ -229,7 +229,7 @@ _PHONE_RE = re.compile(
 )
 # Nordamerikansk format: (234) 567-8901, eventuelt med +1 foran.
 _PHONE_NANP_RE = re.compile(r"(?<![\w+])(?:\+?0?1[ -]?)?\([2-9]\d{2}\)[ -]?\d{3}[ -]\d{4}(?![\w-])")
-_KONTO_CONTEXT = re.compile(r"(?i)(?:konto|account|bank|kontonr|kontonummer|IBAN)\w*\b[^.\n]{0,80}$")
+_KONTO_CONTEXT = re.compile(r"(?i)(?:konto|account|bank|kontonr|kontonummer|IBAN)\w*\b(?:[^.\n]|\.(?=\d)){0,140}$")
 _PHONE_CONTEXT = re.compile(
     r"(?i)\b(?:tlf|tel|telefon|phone|mobil|mobile|mob|fax|ring|call|sms|direkte|direct)\b\.?:?\s*$"
 )
@@ -400,7 +400,7 @@ def _scan_block(text: str) -> list[tuple[str, int, int, str, str]]:
         d = _digits(m.group(0))
         if valid_konto(d) and not valid_fnr(d):
             out.append(("bank_account_no", m.start(), m.end(), "sure", "gyldig kontrollsiffer (mod 11)"))
-        elif _KONTO_CONTEXT.search(text[max(0, m.start() - 120):m.start()]) and not _looks_like_date(d[:8]):
+        elif _KONTO_CONTEXT.search(text[max(0, m.start() - 160):m.start()]) and not _looks_like_date(d[:8]):
             out.append(("bank_account_no", m.start(), m.end(), "possible",
                         "kontonummerformat etter «konto/account», men feil kontrollsiffer"))
 

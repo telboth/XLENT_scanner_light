@@ -1,0 +1,47 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/31_epost_familj_sv.eml",
+  "format": "eml",
+  "language": "sv",
+  "split": "holdout",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Holdout: svensk e-post med barn, bosted uten nummer og arbeidsgiver uten AB.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Elsa",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "person_name",
+      "text": "Viktor",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "address",
+      "text": "Ekvägen",
+      "count": 1,
+      "required": true
+    },
+    {
+      "category": "company",
+      "text": "Solvik",
+      "count": 1,
+      "required": false,
+      "note": "Uten selskapsform: dekkes av kundeliste/svarteliste"
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Kungsgatan",
+      "must_not_be": "address",
+      "reason": "Kontor, ikke bosted"
+    }
+  ]
+}

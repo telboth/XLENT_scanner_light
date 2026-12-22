@@ -32,9 +32,10 @@ def test_tune_set_meets_target():
 def test_holdout_regression_guard():
     # Holdout brukes ikke til justering. Grensen er en vakt mot store tilbakefall,
     # satt under målingen før justering (16 av 17, 0 falske), ikke et mål å optimere mot.
+    # Dokument 31-32 (fornavn alene med slektsord) kom til 22.12: 17 av 21 før, 21 av 21 etter.
     total = measure(split="holdout")
-    assert total["required"] == 17, total
-    assert total["required_found"] >= 14, total
+    assert total["required"] == 21, total
+    assert total["required_found"] >= 18, total
     assert total["false_positives"] <= 1, total
 
 

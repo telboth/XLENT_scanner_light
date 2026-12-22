@@ -36,6 +36,11 @@ Ingen ekte kundedata skal inn her.
 | 25_intyg_sv | pdf | sv | **Holdout** |
 | 26_relocation_en | docx | en | **Holdout** |
 | 27_mail_indlagt_da | eml | da | **Holdout** |
+| 28_about_me_en | txt | en | Fornavn alene med slektsord, bosted uten husnummer |
+| 29_om_familien_nb | docx | nb | Barn, ektefelle og søsken med fornavn |
+| 30_release_notes_en | md | en | Bare negative: «child process», «sister team», «lives in» om ting |
+| 31_epost_familj_sv | eml | sv | **Holdout** |
+| 32_familie_da | txt | da | **Holdout** |
 
 ## Justering og holdout
 
@@ -49,6 +54,10 @@ Dokument 16–27 tester firma, adresser og helseopplysninger og lages med
 `tools/lag_testsett_m6.py` (holdout 24–27). Fasit har feltet `complete`: alle funn i de
 kategoriene som ikke står i fasit, telles som falske treff. Mål med
 `uv run python tools/measure_categories.py [--holdout]`.
+
+Dokument 28–32 lages med `tools/lag_testsett_m7.py` (holdout 31–32). Firmanavn uten
+selskapsform er valgfrie der: de skal legges i kundelisten eller svartelisten. Poster med
+`known_gap` er kjente hull som telles som bom, men hoppes over i sladdetesten.
 
 ## Fasitformat (`fasit/*.json`, schema `xlent-light-fasit/1`)
 

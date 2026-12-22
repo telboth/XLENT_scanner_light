@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass
 
 from xlent_scanner_light.extract import Document
+from xlent_scanner_light.wordlists import load_wordlists
 
 # Gateendelser. Sammensatte ord («Storgata») matches på slutten, frittstående («Karl Johans gate») som eget ord.
 _SUFFIXES = [
@@ -58,6 +59,21 @@ _PREFIXES = {"øvre", "nedre", "gamle", "store", "lille", "søndre", "nordre", "
 _NOT_FIRST = {"i", "på", "til", "fra", "og", "ved", "mot", "om", "per", "den", "det", "en", "et", "the", "at", "in"}
 
 
+# Gate uten husnummer teller bare som bosted: «bor i Granåsvegen i Trondheim», «lives in
+# Bjerkeveien in Drammen». Både bo-verbet foran og et kjent sted etter kreves, så
+# «lokaler i Strandgata» og «lives in Westgate, our cluster» ikke blir funn.
+_RESIDENCE_RE = re.compile(
+    rf"(?i:\b(?:bor|bodde|bosatt|bur|budde|bott|boede|lives|lived|living|resides)\s+(?:i|på|in|on|at)\s+)"
+    rf"(?P<street>[{_UP}][{_LO}-]*(?:{_SUF}))"
+    rf"(?i:\s+(?:i|in|på|ved)\s+)(?P<place>[{_UP}][{_LO}-]+(?:\s[{_UP}][{_LO}-]+)?)"
+)
+
+
+_RESIDENCE_TAIL_RE = re.compile(r"(?i)\b(?:bor|bodde|bosatt|bur|budde|bott|boede|lives|lived|living|resides)\s+(?:i|på|in|on|at)\s*$")
+_RESIDENCE_HEAD_RE = re.compile(rf"\s*(?P<street>[{_UP}][{_LO}-]*(?:{_SUF}))(?i:\s+(?:i|in|på|ved)\s+)"
+                                rf"(?P<place>[{_UP}][{_LO}-]+(?:\s[{_UP}][{_LO}-]+)?)")
+
+
 @dataclass
 class AddressHit:
     text: str
@@ -66,6 +82,11 @@ class AddressHit:
     block_index: int
     start: int
     end: int
+
+
+def _is_place(text: str) -> bool:
+    wl = load_wordlists()
+    return wl.is_place(text) or wl.is_place(text.split(" ")[0])
 
 
 def _trim_street(start: int, street: str) -> tuple[int, str] | None:
@@ -128,6 +149,14 @@ def detect_addresses(doc: Document, person_blocks: set[int], company_blocks: set
                                       pm.start("post"), pm.end("place")))
             else:
                 add(start, m.end(), "possible", "gatenavn og husnummer")
+        for m in _RESIDENCE_RE.finditer(text):
+            if _is_place(m.group("place")):
+                add(m.start("street"), m.end("street"), "possible", "bosted: gatenavn uten husnummer")
+        # Linjeskift mellom «lives in» og gatenavnet (tekstfiler, PDF).
+        if i > 0 and _RESIDENCE_TAIL_RE.search(doc.blocks[i - 1].text):
+            m = _RESIDENCE_HEAD_RE.match(text)
+            if m and _is_place(m.group("place")):
+                add(m.start("street"), m.end("street"), "possible", "bosted: gatenavn uten husnummer")
         for m in _EN_RE.finditer(text):
             sure = bool(m.group("zip"))
             # «Way», «Place», «Square» o.l. er også vanlige ord i navn («5 Data Way»): krever postnummer.

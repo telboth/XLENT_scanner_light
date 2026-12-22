@@ -1,0 +1,53 @@
+{
+  "schema": "xlent-light-fasit/1",
+  "document": "dokumenter/30_release_notes_en.md",
+  "format": "md",
+  "language": "en",
+  "split": "tune",
+  "complete": [
+    "company",
+    "address",
+    "medical"
+  ],
+  "description": "Engelsk fagtekst med slektsord brukt om ting («child process», «sister team»): skal være ren.",
+  "findings": [
+    {
+      "category": "person_name",
+      "text": "Marit Lunde",
+      "count": 1,
+      "required": true
+    }
+  ],
+  "must_not_flag": [
+    {
+      "text": "Worker",
+      "must_not_be": "person_name",
+      "reason": "Prosessnavn etter «child process»"
+    },
+    {
+      "text": "Atlas",
+      "must_not_be": "person_name",
+      "reason": "Repositorium"
+    },
+    {
+      "text": "Phoenix",
+      "must_not_be": "person_name",
+      "reason": "Teamnavn etter «sister team»"
+    },
+    {
+      "text": "Westgate",
+      "must_not_be": "address",
+      "reason": "Klyngenavn etter «lives in»"
+    },
+    {
+      "text": "Lakeside",
+      "must_not_be": "company",
+      "reason": "Kontor, ikke virksomhet"
+    },
+    {
+      "text": "Jenkins",
+      "must_not_be": "person_name",
+      "reason": "Verktøy"
+    }
+  ]
+}

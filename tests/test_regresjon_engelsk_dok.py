@@ -31,3 +31,37 @@ def test_amerikansk_telefonnummer():
 def test_kontonummer_med_feil_kontrollsiffer_etter_kontoord():
     assert _find("Kontonummer: 1111.22.33335", "bank_account_no") == [("1111.22.33335", "possible")]
     assert _find("Referanse 1111.22.33335", "bank_account_no") == []
+
+
+def test_tittel_med_to_ord_foran_navn():
+    assert ("Ella Nordvik", "sure") in _find("We met Prime Minister Ella Nordvik - she is public.", "person_name")
+
+
+def test_fornavn_alene_etter_slektsord_er_mulige():
+    assert _find("I have two children Eivind and Olav.", "person_name") == [
+        ("Eivind", "possible"), ("Olav", "possible")]
+    assert _find("Søsteren min heter Liv.", "person_name") == [("Liv", "possible")]
+
+
+def test_slektsord_om_ting_gir_ikke_navn():
+    assert _find("The child process Worker restarts, and our sister team Phoenix owns the API.", "person_name") == []
+
+
+def test_gate_uten_husnummer_som_bosted():
+    assert _find("My aunt lives in Furuveien in Oslo.", "address") == [("Furuveien", "possible")]
+    assert _find("The service lives in Westgate, our main cluster.", "address") == []
+    assert _find("Vi flyttet kontoret til Strandgata i Oslo.", "address") == []
+
+
+def test_kontonummer_kontekst_over_flere_tall():
+    text = "Account numbers: 1111.22.33335 and finally 98765432109."
+    assert [t for t, _ in _find(text, "bank_account_no")] == ["1111.22.33335", "98765432109"]
+
+
+def test_firmanavn_uten_selskapsform_via_svarteliste_og_kundeliste():
+    from xlent_scanner_light.settings import Settings
+
+    doc = Document("x.txt", "txt", [Block("I work for a survey company called Seabright.", "paragraph", "linje 1")])
+    assert not [f for f in find_all(doc) if "Seabright" in f.text]
+    for s in (Settings(deny=["seabright"]), Settings(clients=["Seabright"])):
+        assert [f.text for f in find_all(doc, s) if f.category in ("blacklist", "client")] == ["Seabright"]

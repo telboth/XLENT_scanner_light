@@ -82,6 +82,23 @@ _TRIGGER_BEFORE = re.compile(
     r"\b(?:hilsen|regards|hälsningar|hilsner))\s*$",
     re.IGNORECASE,
 )
+# Slektsord rett foran et fornavn: «my wife Hilde», «tre barn: Ingrid, Jonas og Emil»,
+# «Søsteren min heter Liv», «sonen Viktor». Ordet må stå rett foran navnet (eventuelt etter
+# min/my/heter og andre navn i samme oppramsing), så «sister team Phoenix» teller ikke.
+_KIN = (
+    r"wife|husband|son|sons|daughter|daughters|kids|children|brother|brothers|sister|sisters|mother|father|"
+    r"mom|mum|dad|grandson|granddaughter|grandmother|grandfather|"
+    r"kona|kone|konen|mannen|ektemann|sønn|sønnen|sønner|datter|datteren|døtre|barn|barna|bror|broren|"
+    r"brødre|søster|søsteren|søstre|mor|moren|mora|far|faren|samboer|samboeren|svigermor|svigerfar|"
+    r"barnebarn|dotter|dottern|döttrar|sonen|söner|barnen|brodern|syster|systern|mamma|pappa|maken|"
+    r"sambo|sambon|søn|sønnen|børn|børnene|mand|manden|hustru|konen|kæreste"
+)
+_KIN_BEFORE = re.compile(
+    rf"(?<![\w-])(?:{_KIN})(?:\s+(?:min|mi|mitt|mine|my|our|vår|mín|called|named|heter|hette|heder|hedder|"
+    rf"hedte|som|er|is))*\s*[:,]?\s*"
+    r"(?:[A-ZÆØÅÄÖ][\wæøåäö-]+(?:\s*,\s*|\s+(?:og|and|och|&)\s+))*$",
+    re.IGNORECASE,
+)
 _ROLE_COLON = re.compile(r"\b[\wæøåäöü/ -]{2,40}:\s*$", re.IGNORECASE)
 # Etiketter foran kolon som typisk innleder et personnavn (Prosjektleder:, Kontakt:, Fra:).
 _ROLE_LABEL = re.compile(
@@ -237,23 +254,32 @@ def find_candidates(blocks: list[Block]) -> list[_Cand]:
 
 
 def _strip_leading_title(cand: str, start: int) -> tuple[str, int]:
-    """Skrell av et ukjent ord foran et tydelig fornavn: «Fagansvarlig Tariq Mahmood»,
-    «Utarbeidet av Lars Henrik Strøm». Ordet står ikke i noen navneliste, og neste ledd
-    (etter eventuelle partikler) er et vanlig fornavn."""
+    """Skrell av ett eller to ukjente ord foran et tydelig fornavn: «Fagansvarlig Tariq Mahmood»,
+    «Utarbeidet av Lars Henrik Strøm», «Prime Minister Erna Solberg». Ordene står ikke i noen
+    navneliste, og neste ledd (etter eventuelle partikler) er et vanlig fornavn."""
     wl = load_wordlists()
     while True:
         words = cand.split(" ")
-        if len(words) < 3 or _is_caps(words[0]) or _in_first(words[0]) or _in_last(words[0]):
+        cut = 0
+        for k in (1, 2):
+            head = [w for w in words[:k] if not re.fullmatch(_PARTICLE, w)]
+            # Et sjeldent fornavn kan også være et vanlig ord («Prime»): regnes som ukjent.
+            if len(words) < k + 2 or not head or any(
+                _is_caps(w) or (_in_first(w) and (wl.first(w) is None or wl.first(w).bucket > 2)) or _in_last(w)
+                for w in head
+            ):
+                break
+            j = k
+            while j < len(words) and re.fullmatch(_PARTICLE, words[j]):
+                j += 1
+            if j >= len(words) - 1:
+                break
+            info = wl.first(words[j])
+            if info is not None and info.bucket >= 3:
+                cut = len(" ".join(words[:j])) + 1
+                break
+        if not cut:
             return cand, start
-        j = 1
-        while j < len(words) and re.fullmatch(_PARTICLE, words[j]):
-            j += 1
-        if j >= len(words) - 1:
-            return cand, start
-        info = wl.first(words[j])
-        if info is None or info.bucket < 3:
-            return cand, start
-        cut = len(" ".join(words[:j])) + 1
         cand, start = cand[cut:], start + cut
 
 
@@ -341,6 +367,8 @@ def _score_context(c: _Cand, blocks: list[Block], lex: dict, filt: dict) -> None
             c.add("annen etikett med kolon foran", 1)
     if _TRIGGER_AFTER.search(after):
         c.add("rolle eller verb etter", 2)
+    if len(c.tokens) == 1 and _KIN_BEFORE.search(before[-120:]):
+        c.add("slektsord foran", 1.5)
 
     nxt = re.match(r"\s*([\w/.&]+)", after)
     nxt_word = normalize(nxt.group(1)) if nxt else ""

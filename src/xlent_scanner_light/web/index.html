@@ -99,6 +99,11 @@ mark.other.possible, mark.email.possible { outline:1px dashed #b5473a; }
 .doc { max-height:420px; overflow:auto; background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:10px 12px; }
 .doc div { padding:1px 0; overflow-wrap:anywhere; } .doc .loc { color:var(--muted); font-size:12px; margin-right:8px; }
 .empty { color:var(--muted); }
+/* Forklaringer (tekstene ligger i helptexts.py) */
+button.tip, button.tip:hover { width:17px; height:17px; padding:0; margin-left:6px; border:1px solid #91b9df; border-radius:50%; background:var(--panel); color:var(--accent-dark); font:600 11px/1 var(--font); vertical-align:1px; cursor:help; flex:none; }
+button.tip:hover { background:var(--accent-soft); }
+button.term, button.term:hover { padding:0; border:0; border-radius:2px; background:none; color:inherit; font:inherit; text-align:left; text-decoration:underline dotted; text-underline-offset:3px; cursor:help; }
+#tipbox { position:fixed; z-index:20; max-width:min(340px, calc(100vw - 16px)); padding:9px 12px; border-radius:6px; background:var(--ink); color:#fff; font-size:13px; line-height:1.45; box-shadow:0 4px 14px rgba(23,32,43,.25); }
 /* Til AI og tilbake */
 .pair { grid-template-columns:repeat(2, minmax(0, 1fr)); } .pair h3 { margin-top:18px; }
 .pair .doc { white-space:pre-wrap; overflow-wrap:anywhere; } .pair .warn { margin-top:12px; }
@@ -251,6 +256,7 @@ td.detail { background:var(--panel2); padding:12px; text-align:left; } td.detail
 </section>
 </div>
 
+<div id="tipbox" role="tooltip" hidden></div>
 <script>
 const TOKEN = "__TOKEN__";
 const APP = __APP__;
@@ -261,6 +267,54 @@ const riskBadge = r => `<span class="risk ${esc(r)}">${esc(r)}</span>`;
 const verdict = (r, note) => `<div class="verdict ${esc(r)}">${riskBadge(r)}<b>${esc(RISK_TEXT[r])}</b><span class="note">${esc(note)}</span></div>`;
 const offline = e => APP ? `Fikk ikke kontakt med programmets motor (${e.message}). Start programmet på nytt.`
   : `Fikk ikke kontakt med testsiden (${e.message}). Kjører vinduet med testsiden fortsatt? Er den startet på nytt, bruk fanen som åpnet seg sist, eller last inn siden på nytt.`;
+
+// ---------------------------------------------------------------- forklaringer
+const HELP = __HELP__;
+const tip = (key, label) => `<button type="button" class="tip" data-help="${esc(key)}" aria-label="Forklaring: ${esc(label)}">?</button>`;
+// Uten forklaring vises bare ordet, så en ny funntype aldri gir en tom boble.
+const term = (key, label) => HELP[key] ? `<button type="button" class="term" data-help="${esc(key)}">${esc(label)}</button>` : esc(label);
+(() => {
+  const box = document.getElementById("tipbox");
+  let owner = null, timer = null, pinned = false;
+  function hide() {
+    clearTimeout(timer);
+    if (owner) owner.removeAttribute("aria-describedby");
+    owner = null; pinned = false; box.hidden = true;
+  }
+  function show(el) {
+    if (!HELP[el.dataset.help]) return;
+    if (owner !== el) hide();
+    clearTimeout(timer);
+    owner = el;
+    box.textContent = HELP[el.dataset.help]; box.hidden = false;
+    el.setAttribute("aria-describedby", "tipbox");
+    const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    box.style.left = Math.max(8, Math.min(r.left, innerWidth - b.width - 8)) + "px";
+    box.style.top = (r.bottom + 6 + b.height > innerHeight - 8 && r.top - b.height - 6 > 8 ? r.top - b.height - 6 : r.bottom + 6) + "px";
+  }
+  const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
+  const target = e => e.target.closest && e.target.closest("[data-help]");
+  document.addEventListener("mouseover", e => {
+    const el = target(e);
+    if (el && el !== owner && !pinned) later(() => el.isConnected && show(el), 200);
+    else if (el === owner || box.contains(e.target)) clearTimeout(timer);  // pekeren kan flyttes over på bobla
+  });
+  document.addEventListener("mouseout", e => {
+    if (!target(e) && !box.contains(e.target)) return;
+    if (owner && !pinned && document.activeElement !== owner) later(hide, 200); else if (!owner) clearTimeout(timer);
+  });
+  document.addEventListener("focusin", e => { const el = target(e); if (el && el.matches(":focus-visible")) show(el); });
+  document.addEventListener("focusout", e => { if (target(e) === owner) hide(); });
+  document.addEventListener("click", e => {
+    const el = target(e);
+    if (!el) { if (!box.contains(e.target)) hide(); return; }
+    e.preventDefault();  // i en <label> skal ikke forklaringen krysse av boksen
+    if (pinned && owner === el) hide(); else { show(el); pinned = true; }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  document.addEventListener("scroll", e => { if (!box.contains(e.target)) hide(); }, true);
+  addEventListener("resize", hide);
+})();
 
 // ---------------------------------------------------------------- faner
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
@@ -281,7 +335,7 @@ async function api(path, body) {
 function findingRows(findings, fmt) {
   return findings.map(f => {
     const sig = f.signals.map(x => `${esc(x.name)} (${x.weight > 0 ? "+" : ""}${x.weight})`).join(", ");
-    return `<tr><td><b>${esc(f.text)}</b><div class="sig">${sig || esc(f.reason)}</div></td><td>${esc(f.category)}</td><td class="level">${esc(f.level)}${f.score !== null ? ` (${f.score})` : ""}</td><td class="sig">${esc(f.location)}</td><td><button class="link allow" data-text="${esc(f.text)}" data-f="${esc(JSON.stringify({ key: f.key, level: f.level, score: f.score, reason: f.reason, signals: f.signals, location: f.location, format: fmt || "" }))}" title="Legg til i hvitelisten og registrer som feiltreff (uten dokumenttekst)">Ikke sensitivt</button></td></tr>`;
+    return `<tr><td><b>${esc(f.text)}</b><div class="sig">${sig || esc(f.reason)}</div></td><td>${term("funn." + f.key.split(":")[0], f.category)}</td><td class="level">${esc(f.level)}${f.score !== null ? ` (${f.score})` : ""}</td><td class="sig">${esc(f.location)}</td><td><button class="link allow" data-text="${esc(f.text)}" data-f="${esc(JSON.stringify({ key: f.key, level: f.level, score: f.score, reason: f.reason, signals: f.signals, location: f.location, format: fmt || "" }))}" title="Legg til i hvitelisten og registrer som feiltreff (uten dokumenttekst)">Ikke sensitivt</button></td></tr>`;
   }).join("");
 }
 const FINDINGS_HEAD = `<table><thead><tr><th>Funn</th><th>Type</th><th>Nivå</th><th>Hvor</th><th></th></tr></thead><tbody>`;
@@ -627,7 +681,7 @@ function fillSettings(d) {
   document.getElementById("s-companies").checked = d.redact_companies;
   document.getElementById("fb-count").textContent = `${d.feedback} feiltreff`;
   document.getElementById("s-groups").innerHTML = Object.entries(d.groups).map(([k, label]) =>
-    `<label><input type="checkbox" class="grp" value="${esc(k)}" ${d.disabled.includes(k) ? "" : "checked"}> ${esc(label)}</label>`).join("");
+    `<span><label><input type="checkbox" class="grp" value="${esc(k)}" ${d.disabled.includes(k) ? "" : "checked"}> ${esc(label)}</label>${HELP["gruppe." + k] ? tip("gruppe." + k, label) : ""}</span>`).join("");
 }
 async function loadSettings() {
   const d = await api("/settings-get").catch(e => ({ error: offline(e) }));

@@ -32,6 +32,7 @@ from xlent_scanner_light.extract import (
     extract,
     extract_text,
 )
+from xlent_scanner_light.helptexts import all_texts
 from xlent_scanner_light.instance import OpenQueue
 from xlent_scanner_light.patterns import CATEGORIES
 from xlent_scanner_light.pseudonym import Mapping, document_text
@@ -366,6 +367,7 @@ class Handler(BaseHTTPRequestHandler):
         if route != "/":
             return self._send(HTTPStatus.NOT_FOUND, b"Not found", "text/plain")
         page = PAGE.replace("__TOKEN__", self.token).replace("__VERSION__", __version__)
+        page = page.replace("__HELP__", json.dumps(all_texts(), ensure_ascii=False).replace("</", "<\\/"))
         page = page.replace("__APP__", "true" if self.app_mode else "false")
         page = page.replace("__TITLE__", "XLENT scanner light" if self.app_mode else "XLENT scanner light – testside")
         page = page.replace("__HEADING__", "Scanner light" if self.app_mode else "Scanner light – testside")

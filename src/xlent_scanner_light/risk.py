@@ -16,6 +16,8 @@ SEVERITY = {
     "bank_account_no": "svart",
     "credit_card": "svart",
     "secret": "svart",
+    # Helseopplysninger er særlige kategorier (GDPR art. 9).
+    "medical": "svart",
     "iban": "rød",
     "blacklist": "rød",
     "confidential": "rød",

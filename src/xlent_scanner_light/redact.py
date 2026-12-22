@@ -40,6 +40,7 @@ LABELS = {
     "client": "KUNDE",
     "company": "VIRKSOMHET",
     "address": "ADRESSE",
+    "medical": "HELSEOPPLYSNING",
     "cvr_dk": "ORG.NR.",
     "rate": "BELØP",
     "amount": "BELØP",

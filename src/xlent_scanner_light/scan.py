@@ -30,7 +30,9 @@ from xlent_scanner_light.extract import (
     Document,
     UnsupportedFormat,
     extract,
+    unsupported,
 )
+from xlent_scanner_light.i18n import join, msg, text_of
 from xlent_scanner_light.medical import detect_medical
 from xlent_scanner_light.names import detect_names
 from xlent_scanner_light.patterns import CATEGORIES, detect_patterns
@@ -65,7 +67,7 @@ class Finding:
 
     @property
     def label(self) -> str:
-        return self.custom_label or LABELS.get(self.category, self.category)
+        return self.custom_label or msg(LABELS.get(self.category, self.category))
 
     @property
     def severity(self) -> str:
@@ -99,7 +101,7 @@ def find_all(doc: Document, settings: Settings | None = None) -> list[Finding]:
     for i, block in enumerate(doc.blocks):
         for start, end, text in settings.deny_matches(block.text):
             out.append(Finding("blacklist", text, "sure", block.location, i, start, end,
-                               reason="Står på svartelisten i innstillingene."))
+                               reason=msg("Står på svartelisten i innstillingene.")))
             taken.setdefault(i, []).append((start, end))
     for h in sorted(detect_business(doc, settings, settings.enabled_groups()),
                     key=lambda h: (not h.category.startswith("custom:"), h.category != "client")):
@@ -209,7 +211,7 @@ def scan_file(path: str | Path, rel: str | None = None, settings: Settings | Non
     try:
         res.size = p.stat().st_size
         if res.size > MAX_FILE_BYTES:
-            res.status, res.error = "error", f"Filen er større enn {MAX_FILE_BYTES // 2**20} MB."
+            res.status, res.error = "error", msg("Filen er større enn {mb} MB.", mb=MAX_FILE_BYTES // 2**20)
             return res
         doc = extract(p)
         res.status, res.warnings = doc.status, list(doc.warnings)
@@ -219,11 +221,12 @@ def scan_file(path: str | Path, rel: str | None = None, settings: Settings | Non
         tb = traceback.extract_tb(exc.__traceback__)
         res.status = "error"
         if isinstance(exc, UnsupportedFormat):
-            res.error = str(exc)
+            res.error = text_of(exc)
             return res
-        res.error = f"Kunne ikke lese filen ({type(exc).__name__})."
+        res.error = msg("Kunne ikke lese filen ({error}).", error=type(exc).__name__)
         if tb:
-            res.warnings.append(f"Teknisk: {type(exc).__name__} i {Path(tb[-1].filename).name}:{tb[-1].lineno}")
+            res.warnings.append(msg("Teknisk: {error} i {where}", error=type(exc).__name__,
+                                    where=f"{Path(tb[-1].filename).name}:{tb[-1].lineno}"))
     finally:
         res.seconds = round(time.monotonic() - started, 3)
     return res
@@ -277,11 +280,11 @@ def _walk(root: Path, settings: Settings, recursive: bool, skipped: list[Skipped
         for d in sorted(dirnames):
             rel = (rel_dir / d).as_posix()
             if settings.is_ignored(rel):
-                skipped.append(Skipped(prefix + rel + "/", "Ignorert i innstillingene."))
+                skipped.append(Skipped(prefix + rel + "/", msg("Ignorert i innstillingene.")))
             elif (here / d / REDACTED_MARKER).exists():
-                skipped.append(Skipped(prefix + rel + "/", "Sladdede kopier fra XLENT scanner light."))
+                skipped.append(Skipped(prefix + rel + "/", msg("Sladdede kopier fra XLENT scanner light.")))
             elif (here / d).is_symlink():
-                skipped.append(Skipped(prefix + rel + "/", "Snarvei til mappe følges ikke."))
+                skipped.append(Skipped(prefix + rel + "/", msg("Snarvei til mappe følges ikke.")))
             else:
                 keep.append(d)
         dirnames[:] = keep if recursive else []
@@ -300,48 +303,48 @@ def _safe_target(root: Path, member: str) -> Path:
     norm = member.replace("\\", "/")
     parts = PurePosixPath(norm).parts
     if norm.startswith("/") or (parts and (":" in parts[0] or ".." in parts)):
-        raise ZipError(f"Usikker sti i ZIP-filen: {member}")
+        raise ZipError(msg("Usikker sti i ZIP-filen: {path}", path=member))
     target = (root / norm).resolve()
     if root.resolve() not in target.parents:
-        raise ZipError(f"Usikker sti i ZIP-filen: {member}")
+        raise ZipError(msg("Usikker sti i ZIP-filen: {path}", path=member))
     return target
 
 
 def extract_zip(zip_path: Path, dest: Path, settings: Settings, skipped: list[Skipped], prefix: str) -> None:
     """Pakker ut støttede filer fra ZIP-filen til ``dest``. Andre filer listes som hoppet over."""
     if not zipfile.is_zipfile(zip_path):
-        raise ZipError("Filen er ikke en gyldig ZIP-fil.")
+        raise ZipError(msg("Filen er ikke en gyldig ZIP-fil."))
     total = 0
     with zipfile.ZipFile(zip_path) as zf:
         members = [i for i in zf.infolist() if not i.is_dir()]
         if len(members) > ZIP_MAX_FILES:
-            raise ZipError(f"ZIP-filen har {len(members)} filer. Grensen er {ZIP_MAX_FILES}.")
+            raise ZipError(msg("ZIP-filen har {n} filer. Grensen er {max}.", n=len(members), max=ZIP_MAX_FILES))
         for info in members:
             rel = prefix + info.filename.replace("\\", "/")
             target = _safe_target(dest, info.filename)
             if info.flag_bits & 0x1:
-                skipped.append(Skipped(rel, "Kryptert i ZIP-filen."))
+                skipped.append(Skipped(rel, msg("Kryptert i ZIP-filen.")))
                 continue
             if settings.is_ignored(info.filename):
-                skipped.append(Skipped(rel, "Ignorert i innstillingene."))
+                skipped.append(Skipped(rel, msg("Ignorert i innstillingene.")))
                 continue
             suffix = Path(info.filename).suffix.lower()
             if suffix not in SUPPORTED_SUFFIXES:
-                skipped.append(Skipped(rel, "Nøstet ZIP-fil skannes ikke." if suffix == ZIP_SUFFIX
-                                       else f"Filtypen {suffix or '(ingen)'} støttes ikke."))
+                skipped.append(Skipped(rel, msg("Nøstet ZIP-fil skannes ikke.") if suffix == ZIP_SUFFIX
+                                       else text_of(unsupported(suffix))))
                 continue
             if info.file_size > MAX_FILE_BYTES:
-                skipped.append(Skipped(rel, f"Større enn {MAX_FILE_BYTES // 2**20} MB."))
+                skipped.append(Skipped(rel, msg("Større enn {mb} MB.", mb=MAX_FILE_BYTES // 2**20)))
                 continue
             if info.compress_size and info.file_size / info.compress_size > ZIP_MAX_RATIO and info.file_size > 10 * 2**20:
-                skipped.append(Skipped(rel, "Uvanlig høy komprimering; hoppet over for sikkerhets skyld."))
+                skipped.append(Skipped(rel, msg("Uvanlig høy komprimering; hoppet over for sikkerhets skyld.")))
                 continue
             total += info.file_size
             if total > ZIP_MAX_TOTAL_BYTES:
-                raise ZipError(f"ZIP-filen er større enn {ZIP_MAX_TOTAL_BYTES // 2**30} GB utpakket.")
+                raise ZipError(msg("ZIP-filen er større enn {gb} GB utpakket.", gb=ZIP_MAX_TOTAL_BYTES // 2**30))
             if target.exists():
                 # Uten denne ville den siste overskrevet den første, som da aldri ble kontrollert.
-                skipped.append(Skipped(rel, "Filnavnet finnes flere ganger i ZIP-filen; bare den første er skannet."))
+                skipped.append(Skipped(rel, msg("Filnavnet finnes flere ganger i ZIP-filen; bare den første er skannet.")))
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
             with zf.open(info) as src, target.open("wb") as dst:
@@ -350,7 +353,7 @@ def extract_zip(zip_path: Path, dest: Path, settings: Settings, skipped: list[Sk
                 while chunk := src.read(1 << 20):
                     written += len(chunk)
                     if written > info.file_size:
-                        raise ZipError(f"Størrelsen stemmer ikke for {info.filename}.")
+                        raise ZipError(msg("Størrelsen stemmer ikke for {file}.", file=info.filename))
                     dst.write(chunk)
 
 
@@ -379,7 +382,7 @@ class Scanner:
         try:
             extract_zip(zip_path, dest, self.settings, skipped, prefix)
         except (ZipError, zipfile.BadZipFile, OSError) as exc:
-            skipped.append(Skipped(prefix.rstrip("/"), f"ZIP-filen kunne ikke pakkes ut: {exc}"))
+            skipped.append(Skipped(prefix.rstrip("/"), msg("ZIP-filen kunne ikke pakkes ut: {error}", error=text_of(exc))))
             return None
         return dest
 
@@ -392,9 +395,9 @@ class Scanner:
         out: list[tuple[Path, str]] = []
         for path, rel in _walk(source, self.settings, recursive, skipped):
             if self.settings.is_ignored(rel):
-                skipped.append(Skipped(rel, "Ignorert i innstillingene."))
+                skipped.append(Skipped(rel, msg("Ignorert i innstillingene.")))
             elif path.is_symlink():
-                skipped.append(Skipped(rel, "Snarvei følges ikke."))
+                skipped.append(Skipped(rel, msg("Snarvei følges ikke.")))
             elif path.suffix.lower() == ZIP_SUFFIX:
                 dest = self._unzip(path, rel + "/", skipped)
                 if dest:
@@ -402,9 +405,9 @@ class Scanner:
             elif path.suffix.lower() in SUPPORTED_SUFFIXES:
                 out.append((path, rel))
             else:
-                skipped.append(Skipped(rel, f"Filtypen {path.suffix.lower() or '(ingen)'} støttes ikke."))
+                skipped.append(Skipped(rel, text_of(unsupported(path.suffix.lower()))))
             if len(out) > MAX_FILES:
-                raise ValueError(f"Mappen har mer enn {MAX_FILES} støttede filer. Velg en mindre mappe.")
+                raise ValueError(msg("Mappen har mer enn {n} støttede filer. Velg en mindre mappe.", n=MAX_FILES))
         return out
 
     def _many_targets(self, sources: list[Path], recursive: bool, skipped: list[Skipped]) -> list[tuple[Path, str]]:
@@ -432,8 +435,8 @@ class Scanner:
         sources = [Path(s).expanduser() for s in (source if isinstance(source, list) else [source])]
         for src in sources:
             if not src.exists():
-                raise FileNotFoundError(f"Finner ikke {src}.")
-        batch = BatchResult((sources[0].name or str(sources[0])) if len(sources) == 1 else f"{len(sources)} valgte",
+                raise FileNotFoundError(msg("Finner ikke {path}.", path=src))
+        batch = BatchResult((sources[0].name or str(sources[0])) if len(sources) == 1 else msg("{n} valgte", n=len(sources)),
                             root=str(sources[0].resolve()) if len(sources) == 1 else "")
         started = time.monotonic()
         if len(sources) == 1:
@@ -486,11 +489,11 @@ def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool
         o = RedactOutcome(f.rel)
         results.append(o)
         if f.status == "error":
-            o.message = f.error or "Filen kunne ikke leses."
+            o.message = f.error or msg("Filen kunne ikke leses.")
             continue
         if f.status == "not_checked":
             # En «sladdet» kopi av noe som aldri er lest, ville sett trygg ut uten å være det.
-            o.message = "Ikke kontrollert (ingen tekst funnet), så det er ikke laget noen kopi."
+            o.message = msg("Ikke kontrollert (ingen tekst funnet), så det er ikke laget noen kopi.")
             continue
         rel = PurePosixPath(f.rel)
         # «arkiv.zip/a.docx» blir «arkiv_zip/a_sladdet.docx»: en mappe, ikke noe som ser ut som en ZIP-fil.
@@ -500,20 +503,20 @@ def redact_batch(batch: BatchResult, out_dir: str | Path, include_possible: bool
         dst = _free_path(out_root.joinpath(*parts) / copy_name(rel.name, targets))
         try:
             if Path(f.path).resolve() == dst.resolve():
-                raise ValueError("Utfilen kan ikke være den samme som originalen.")
+                raise ValueError(msg("Utfilen kan ikke være den samme som originalen."))
             dst.parent.mkdir(parents=True, exist_ok=True)
             rep = redact(f.path, dst, targets=targets)
         except Exception as exc:
-            o.message = f"Sladding feilet ({type(exc).__name__})."
+            o.message = msg("Sladding feilet ({error}).", error=type(exc).__name__)
             continue
         o.replaced = rep.replaced
         if rep.ok:
             o.ok, o.output = True, str(dst)
-            o.message = " ".join(rep.warnings)
+            o.message = join(rep.warnings, " ")
         else:
             dst.unlink(missing_ok=True)
-            o.message = (f"Ikke komplett: {len(rep.residue)} funn fantes fortsatt "
-                         f"({'; '.join(rep.residue_where[:5])}). Kopien er slettet.")
+            o.message = msg("Ikke komplett: {n} funn fantes fortsatt ({where}). Kopien er slettet.",
+                            n=len(rep.residue), where=join(rep.residue_where[:5], "; "))
     if progress:
         progress(len(batch.files), len(batch.files), "")
     return results

@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from urllib.parse import urlparse
 
 from xlent_scanner_light.extract import HEADING, PAGE_FOOTER, PAGE_HEADER, Document
+from xlent_scanner_light.i18n import msg
 from xlent_scanner_light.patterns import SHARE_PATH
 
 CATEGORIES = {
@@ -91,14 +92,14 @@ def _confidential(doc: Document) -> list[Hit]:
             alone = len(b.text.strip()) <= len(m.group(0)) + 25 or bool(_CLASSIFICATION_LABEL.match(b.text))
             if prominent or alone:
                 out.append(Hit("confidential", m.group(0), "sure",
-                               "markering i overskrift, topptekst eller egen linje", i, m.start(), m.end()))
+                               msg("markering i overskrift, topptekst eller egen linje"), i, m.start(), m.end()))
             else:
-                out.append(Hit("confidential", m.group(0), "possible", "markering i brødtekst", i, m.start(), m.end()))
+                out.append(Hit("confidential", m.group(0), "possible", msg("markering i brødtekst"), i, m.start(), m.end()))
         if not _MARKER_RE.search(b.text):
             m = _LABEL_ONLY.match(b.text)
             if m:
                 s = len(b.text) - len(b.text.lstrip())
-                out.append(Hit("confidential", b.text.strip(), "sure", "graderingsetikett", i, s, s + len(b.text.strip())))
+                out.append(Hit("confidential", b.text.strip(), "sure", msg("graderingsetikett"), i, s, s + len(b.text.strip())))
     return out
 
 
@@ -162,13 +163,13 @@ _BIBLIO = re.compile(r"\b(?:doi|isbn|issn)\b|doi\.org|\bpp?\.\s*$", re.IGNORECAS
 def _amount_hits(doc: Document) -> list[Hit]:
     out: list[Hit] = []
     rules = [
-        (_RATE_KW_RE, "rate", "pris med nøkkelord"),
-        (_RATE_UNIT_RE, "rate", "beløp per time eller dag"),
-        (_SUM_KW_RE, "amount", "beløp etter nøkkelord"),
-        (_UNIT_PRICE_RE, "unit_price", "enhetspris"),
-        (_MARGIN_RE, "margin", "prosentsats etter nøkkelord"),
-        (_SALARY_RE, "salary", "beløp etter lønnsord"),
-        (_CCY_AMOUNT_RE, "amount", "beløp med valuta"),
+        (_RATE_KW_RE, "rate", msg("pris med nøkkelord")),
+        (_RATE_UNIT_RE, "rate", msg("beløp per time eller dag")),
+        (_SUM_KW_RE, "amount", msg("beløp etter nøkkelord")),
+        (_UNIT_PRICE_RE, "unit_price", msg("enhetspris")),
+        (_MARGIN_RE, "margin", msg("prosentsats etter nøkkelord")),
+        (_SALARY_RE, "salary", msg("beløp etter lønnsord")),
+        (_CCY_AMOUNT_RE, "amount", msg("beløp med valuta")),
     ]
     for i, b in enumerate(doc.blocks):
         taken: list[tuple[int, int]] = []
@@ -234,7 +235,7 @@ def _company_hits(doc: Document, function_words: frozenset[str]) -> list[Hit]:
             if all(w.isdigit() for w in words):
                 continue
             text = b.text[name_start:m.end()]
-            out.append(Hit("company", text, "sure", f"navn med selskapsform ({m.group('form')})", i, name_start, m.end()))
+            out.append(Hit("company", text, "sure", msg("navn med selskapsform ({form})", form=m.group("form")), i, name_start, m.end()))
     return out
 
 
@@ -256,7 +257,7 @@ _SHARE_FRAGMENT_RE = re.compile(
     r"(?<![\w/.])(?:[\w-]{1,63}\.){0,8}[a-z]{2,24}/(?:file|document|spreadsheets|presentation|forms|drawings)/d/[\w-]{10,}[^\s<>\"')\]]*",
     re.IGNORECASE,
 )
-_SHARE_REASON = "delingslenke (kan gi tilgang til alle som har lenken)"
+_SHARE_REASON = msg("delingslenke (kan gi tilgang til alle som har lenken)")
 _IPV4_RE = re.compile(r"(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.]|\.\d)")
 _VERSION_BEFORE = re.compile(r"(?:versjon|version|release|build|v)\s*[:=]?\s*$", re.IGNORECASE)
 
@@ -276,13 +277,13 @@ def _url_hits(doc: Document) -> list[Hit]:
             secret = bool(_SECRET_QUERY.search(url))
             share = bool(_SHARE_HOST.search(host)) or bool(SHARE_PATH.search(url))
             if secret:
-                reason = "lenke med tilgangsnøkkel i adressen"
+                reason = msg("lenke med tilgangsnøkkel i adressen")
             elif share:
                 reason = _SHARE_REASON
             elif internal:
-                reason = "intern adresse"
+                reason = msg("intern adresse")
             else:
-                reason = "nettadresse"
+                reason = msg("nettadresse")
             level = "sure" if internal or secret or share else "possible"
             out.append(Hit("url", url, level, reason, i, m.start(), m.start() + len(url)))
             url_spans.append((m.start(), m.start() + len(url)))
@@ -301,7 +302,7 @@ def _url_hits(doc: Document) -> list[Hit]:
             if ip.is_unspecified or ip.is_loopback or str(ip) == "255.255.255.255":
                 continue
             level = "sure" if ip.is_private else "possible"
-            reason = "privat (intern) IP-adresse" if ip.is_private else "IP-adresse"
+            reason = msg("privat (intern) IP-adresse") if ip.is_private else msg("IP-adresse")
             out.append(Hit("ip_address", m.group(0), level, reason, i, m.start(), m.end()))
     return out
 
@@ -363,12 +364,12 @@ def _custom_hits(doc: Document, patterns) -> list[Hit]:
     for p in patterns:
         spans, complete = match_pattern(p, (b.text for b in doc.blocks), MAX_CUSTOM_MATCHES)
         for i, start, end in spans:
-            out.append(Hit(f"custom:{p.name}", doc.blocks[i].text[start:end], "sure", "egendefinert mønster", i, start, end,
-                           severity=p.severity, label=f"Egendefinert: {p.name}"))
+            out.append(Hit(f"custom:{p.name}", doc.blocks[i].text[start:end], "sure", msg("egendefinert mønster"), i, start, end,
+                           severity=p.severity, label=msg("Egendefinert: {name}", name=p.name)))
         if not complete:
-            why = (f"ga flere enn {MAX_CUSTOM_MATCHES} treff" if len(spans) >= MAX_CUSTOM_MATCHES
-                   else "brukte for lang tid og ble stoppet")
-            warning = f"Mønsteret «{p.name}» {why}. Resten av dokumentet er ikke sjekket med det."
+            why = (msg("ga flere enn {n} treff", n=MAX_CUSTOM_MATCHES) if len(spans) >= MAX_CUSTOM_MATCHES
+                   else msg("brukte for lang tid og ble stoppet"))
+            warning = msg("Mønsteret «{name}» {why}. Resten av dokumentet er ikke sjekket med det.", name=p.name, why=why)
             if warning not in doc.warnings:
                 doc.warnings.append(warning)
     return out
@@ -389,7 +390,7 @@ def detect_business(doc: Document, settings=None, groups: set[str] | None = None
         hits += _url_hits(doc)
     if settings is not None:
         if "clients" in on:
-            hits += _list_hits(doc, settings.client_regex(), "client", "står i kundelisten")
+            hits += _list_hits(doc, settings.client_regex(), "client", msg("står i kundelisten"))
         if "custom" in on:
             hits += _custom_hits(doc, settings.compiled_patterns())
     for h in hits:

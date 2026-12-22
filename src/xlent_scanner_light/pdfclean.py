@@ -12,6 +12,7 @@ import re
 from collections.abc import Iterator
 from pathlib import Path
 
+from xlent_scanner_light.i18n import msg, plural
 from xlent_scanner_light.match import Target, hits, loose_rx, replace_all
 
 logging.getLogger("pypdf").setLevel(logging.CRITICAL)  # meldingene kan inneholde tekst fra dokumentet
@@ -106,7 +107,7 @@ def read_hidden(path: Path, seen: set[str]) -> tuple[list[tuple[str, str]], list
     try:
         reader = _reader(path)
         for title in _outline(reader):
-            add("Bokmerke", title)
+            add(msg("Bokmerke"), title)
         comments = attached = images = 0
         used: set[int] = set()
         for i, page in enumerate(reader.pages, 1):
@@ -119,25 +120,25 @@ def read_hidden(path: Path, seen: set[str]) -> tuple[list[tuple[str, str]], list
                 elif kind not in ("/Widget", "/Link", "/Popup", None) and _get(a, "/Contents"):
                     comments += 1
                 if _get(a, "/Contents"):
-                    add(f"Side {i}, merknad", _get(a, "/Contents"))
+                    add(msg("Side {n}, merknad", n=i), _get(a, "/Contents"))
         fields = 0
         for f in _fields(reader):
             value = _get(f, "/V")
             if isinstance(value, str) and value.strip() and not value.startswith("/"):
                 fields += 1
-                add("Skjemafelt", value)
+                add(msg("Skjemafelt"), value)
         names = _get(_get(_get(reader.trailer, "/Root"), "/Names"), "/EmbeddedFiles")
         attached += len(_get(names, "/Names") or []) // 2 + (1 if _get(names, "/Kids") else 0)
         if comments:
-            notes.append(f"{comments} {'merknad' if comments == 1 else 'merknader'}")
+            notes.append(plural(comments, "{n} merknad", "{n} merknader"))
         if fields:
-            notes.append(f"{fields} utfylte skjemafelt" if fields > 1 else "1 utfylt skjemafelt")
+            notes.append(plural(fields, "{n} utfylt skjemafelt", "{n} utfylte skjemafelt"))
         if attached:
-            unchecked.append("vedlegg i PDF-en")
+            unchecked.append(msg("vedlegg i PDF-en"))
         if images:
-            unchecked.append(f"{images} {'bilde' if images == 1 else 'bilder'}")
+            unchecked.append(plural(images, "{n} bilde", "{n} bilder"))
     except Exception:
-        unchecked.append("bokmerker, merknader og skjemafelt (kunne ikke leses)")
+        unchecked.append(msg("bokmerker, merknader og skjemafelt (kunne ikke leses)"))
     return blocks, notes, unchecked
 
 
@@ -220,7 +221,7 @@ def clean(data: bytes, targets: list[Target], image_pages: set[int]) -> tuple[by
                 o.pop(NameObject("/T"), None)  # hvem som skrev merknaden
                 o.pop(NameObject("/RC"), None)  # samme tekst med formatering
     if attached:
-        warnings.append("Vedlegg i PDF-en er fjernet fordi de ikke er kontrollert.")
+        warnings.append(msg("Vedlegg i PDF-en er fjernet fordi de ikke er kontrollert."))
 
     for obj in list(writer._objects):
         if obj is None:
@@ -327,7 +328,7 @@ def residue(data: bytes, targets: list[Target]) -> dict[str, list[str]]:
     reader = PdfReader(io.BytesIO(data))
     special = [t for t in targets if t.distinctive]
     if data.count(b"%%EOF") > 1 and data.rstrip().count(b"startxref") > 1:
-        out["(tidligere versjon av dokumentet)"] = ["PDF-filen"]
+        out[msg("(tidligere versjon av dokumentet)")] = [msg("PDF-filen")]
     for ids in list(reader.xref.values()) + [reader.xref_objStm]:
         for idnum in list(ids):
             from pypdf.generic import IndirectObject
@@ -337,11 +338,11 @@ def residue(data: bytes, targets: list[Target]) -> dict[str, list[str]]:
                 continue
             for _box, _key, value in _text_strings(obj):
                 for t in hits(_as_text(value), targets):
-                    out.setdefault(t.text, []).append("egenskaper, bokmerker, merknader eller skjemafelt")
+                    out.setdefault(t.text, []).append(msg("egenskaper, bokmerker, merknader eller skjemafelt"))
             if isinstance(obj, StreamObject) and obj.get("/Subtype") != "/Image":
                 body = _stream_data(obj)
                 for t in special:
                     raw = t.text.casefold()
                     if any(raw in body.decode(enc, "ignore").casefold() for enc in ("latin-1", "utf-8")):
-                        out.setdefault(t.text, []).append("sideinnhold eller metadata")
+                        out.setdefault(t.text, []).append(msg("sideinnhold eller metadata"))
     return out

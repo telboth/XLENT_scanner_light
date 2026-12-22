@@ -26,6 +26,7 @@ from pathlib import Path
 from xlent_scanner_light import ooxml, pdfclean
 from xlent_scanner_light.business import NOT_REDACTED, REDACT_ON_REQUEST
 from xlent_scanner_light.extract import FILE_NAME, decode_text, extract
+from xlent_scanner_light.i18n import Msg, join, language, msg
 from xlent_scanner_light.match import Segment as _Segment
 from xlent_scanner_light.match import (
     Target,
@@ -151,15 +152,15 @@ def _html(source: str, targets: list[Target]) -> tuple[str, int]:
 def _eml(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> None:
     from email.message import EmailMessage
 
-    msg = email.message_from_bytes(src.read_bytes(), policy=policy.default)
+    mail = email.message_from_bytes(src.read_bytes(), policy=policy.default)
     out = EmailMessage()
-    for name, value in msg.items():
+    for name, value in mail.items():
         if name.lower() not in _KEEP_HEADERS:
             continue
         new, k = replace_all(str(value), targets)
         rep.replaced += k
         out[name] = new
-    plain, rich = msg.get_body(preferencelist=("plain",)), msg.get_body(preferencelist=("html",))
+    plain, rich = mail.get_body(preferencelist=("plain",)), mail.get_body(preferencelist=("html",))
     if plain is not None or rich is None:
         new, k = replace_all(plain.get_content() if plain is not None else "", targets)
         rep.replaced += k
@@ -168,10 +169,10 @@ def _eml(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> N
         new, k = _html(rich.get_content(), targets)
         rep.replaced += k
         out.add_alternative(new, subtype="html") if plain is not None else out.set_content(new, subtype="html")
-    dropped = [a.get_filename() or "uten navn" for a in msg.iter_attachments()]
+    dropped = [a.get_filename() or msg("uten navn") for a in mail.iter_attachments()]
     if dropped:
-        names = ", ".join(replace_all(d, targets)[0] for d in dropped)
-        rep.warnings.append(f"Vedlegg er fjernet fordi de ikke er kontrollert: {names}")
+        names = join(d if isinstance(d, Msg) else replace_all(d, targets)[0] for d in dropped)
+        rep.warnings.append(msg("Vedlegg er fjernet fordi de ikke er kontrollert: {files}", files=names))
     dst.write_bytes(bytes(out))
 
 
@@ -216,18 +217,19 @@ def _pdf(src: Path, dst: Path, targets: list[Target], rep: RedactionReport) -> N
     _blocks, _notes, unchecked = pdfclean.read_hidden(src, set())
     unchecked = [u for u in unchecked if not u.startswith("vedlegg")]
     if unchecked:
-        rep.warnings.append("Ikke kontrollert, se over selv: " + ", ".join(unchecked) + ".")
+        rep.warnings.append(msg("Ikke kontrollert, se over selv: {what}.", what=join(unchecked)))
     data, n, warnings = pdfclean.clean(buf.getvalue(), targets, image_pages)
     dst.write_bytes(data)
     rep.replaced += n
     rep.warnings += warnings
     if lines:
         rep.warnings.append(
-            "Linjer med sladdet tekst er gjort om til bilder i PDF-en. Resten av teksten er fortsatt søkbar."
+            msg("Linjer med sladdet tekst er gjort om til bilder i PDF-en. Resten av teksten er fortsatt søkbar.")
         )
     if image_pages:
         pages = ", ".join(str(i + 1) for i in sorted(image_pages))
-        rep.warnings.append(f"Side {pages} er gjort om til bilde fordi teksten lå over et bilde eller i et sammensatt element.")
+        rep.warnings.append(msg(
+            "Side {pages} er gjort om til bilde fordi teksten lå over et bilde eller i et sammensatt element.", pages=pages))
 
 
 def _pdf_boxes(page, targets: list[Target]) -> tuple[list[tuple], int]:
@@ -315,10 +317,18 @@ def default_output(path: str | Path, targets: list[Target] | None = None) -> Pat
     return p.with_name(copy_name(p.name, targets or []))
 
 
+# Slutten på navnet til en kopi, på alle språkene: en kopi skal kjennes igjen også etter et språkbytte.
+COPY_SUFFIXES = {"nb": "_sladdet", "sv": "_maskerad", "da": "_maskeret", "en": "_redacted"}
+
+
+def copy_suffix() -> str:
+    return COPY_SUFFIXES[language()]
+
+
 def copy_name(name: str, targets: list[Target]) -> str:
     """Navnet på kopien. Funn i filnavnet sladdes også: «Kari_Hansen_CV.docx» blir «NAVN_CV_sladdet.docx»."""
     p = Path(name)
-    return f"{safe_name(p.stem, targets)}_sladdet{p.suffix}"
+    return f"{safe_name(p.stem, targets)}{copy_suffix()}{p.suffix}"
 
 
 def redact(
@@ -331,13 +341,13 @@ def redact(
     src = Path(path)
     fmt = src.suffix.lower().lstrip(".")
     if fmt not in _HANDLERS:
-        raise ValueError(f"Sladding støttes ikke for .{fmt}")
+        raise ValueError(msg("Sladding støttes ikke for {suffix}", suffix=f".{fmt}"))
     warnings: list[str] = []
     if targets is None:
         targets = collect_targets(src, include_possible=include_possible, settings=settings, warnings=warnings)
     dst = Path(output) if output else default_output(src, targets)
     if dst.resolve() == src.resolve():
-        raise ValueError("Utfilen kan ikke være den samme som originalen.")
+        raise ValueError(msg("Utfilen kan ikke være den samme som originalen."))
     rep = RedactionReport(str(src), str(dst), targets=targets, warnings=warnings)
     _HANDLERS[fmt](src, dst, targets, rep)
     _verify(dst, fmt, targets, rep)
@@ -364,7 +374,7 @@ def _verify(dst: Path, fmt: str, targets: list[Target], rep: RedactionReport) ->
     for text, places in raw.items():
         where.setdefault(text, []).extend(places)
     rep.residue = sorted(where)
-    rep.residue_where = [f"«{t}» ({', '.join(dict.fromkeys(where[t]))})" for t in rep.residue]
+    rep.residue_where = [msg("«{text}» ({where})", text=t, where=join(dict.fromkeys(where[t]))) for t in rep.residue]
     if fmt in ooxml.FORMATS:
         rep.warnings += [w for w in doc.warnings if w.startswith("Ikke kontrollert")]
 

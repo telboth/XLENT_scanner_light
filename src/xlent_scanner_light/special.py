@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass
 
 from xlent_scanner_light.extract import Document
+from xlent_scanner_light.i18n import msg
 
 SPECIAL_CATEGORIES = ("religion", "political_opinion", "trade_union", "sexual_orientation")
 
@@ -191,10 +192,10 @@ _ORIENTATION_RE = [
 ]
 
 _RULES = {
-    "religion": (_RELIGION_RE, "religion knyttet til person"),
-    "political_opinion": (_POLITICAL_RE, "politisk tilhørighet knyttet til person"),
-    "trade_union": (_UNION_RE, "fagforeningsmedlemskap knyttet til person"),
-    "sexual_orientation": (_ORIENTATION_RE, "seksuell orientering knyttet til person"),
+    "religion": (_RELIGION_RE, msg("religion knyttet til person")),
+    "political_opinion": (_POLITICAL_RE, msg("politisk tilhørighet knyttet til person")),
+    "trade_union": (_UNION_RE, msg("fagforeningsmedlemskap knyttet til person")),
+    "sexual_orientation": (_ORIENTATION_RE, msg("seksuell orientering knyttet til person")),
 }
 
 
@@ -216,10 +217,10 @@ def detect_special(doc: Document, name_spans: dict[int, list[tuple[int, int]]],
         for cat in cats:
             for m in _LABEL_RE[cat].finditer(text):
                 if m.group("v").strip().casefold() not in _EMPTY:
-                    add(cat, m.group("v"), "sure", "merket felt", i, m.start("v"), m.end("v"))
+                    add(cat, m.group("v"), "sure", msg("merket felt"), i, m.start("v"), m.end("v"))
             if b.column_header and _LABEL_HEADER_RE[cat].match(b.column_header) and (m := _CELL_RE.match(text)):
                 if m.group("v").strip().casefold() not in _EMPTY:
-                    add(cat, m.group("v"), "sure", f"kolonne «{b.column_header.strip()}»", i,
+                    add(cat, m.group("v"), "sure", msg("kolonne «{header}»", header=b.column_header.strip()), i,
                         m.start("v"), m.end("v"))
         names = name_spans.get(i, [])
         for sm in _SENTENCE.finditer(text):

@@ -22,6 +22,8 @@ from dataclasses import dataclass, field
 from email import policy
 from pathlib import Path
 
+from xlent_scanner_light.i18n import join, msg
+
 # Blokktyper
 PARAGRAPH = "paragraph"
 HEADING = "heading"
@@ -63,6 +65,10 @@ class UnsupportedFormat(ValueError):
     """Filen kan ikke leses. Meldingen kan vises til brukeren og har aldri dokumentinnhold."""
 
 
+def unsupported(suffix: str) -> UnsupportedFormat:
+    return UnsupportedFormat(msg("Filtypen {suffix} støttes ikke.", suffix=suffix or msg("(ingen)")))
+
+
 # Word-, Excel- og PowerPoint-filer er ZIP-arkiver. En liten fil kan pakkes ut til mange GB
 # og ta alt minnet på maskinen, så størrelsen kontrolleres før innholdet leses.
 OFFICE_MAX_TOTAL = 1024 * 1024 * 1024
@@ -81,9 +87,9 @@ def check_office(path: Path | io.BytesIO, suffix: str) -> None:
         is_xml = i.filename.lower().endswith((".xml", ".rels", ".vml"))
         too_dense = i.file_size > 10 * 2**20 and i.file_size > OFFICE_MAX_RATIO * max(i.compress_size, 1)
         if is_xml and (i.file_size > OFFICE_MAX_PART[suffix] or too_dense):
-            raise UnsupportedFormat("Filen er uvanlig stor når den pakkes ut, og er ikke lest.")
+            raise UnsupportedFormat(msg("Filen er uvanlig stor når den pakkes ut, og er ikke lest."))
     if sum(i.file_size for i in infos) > OFFICE_MAX_TOTAL:
-        raise UnsupportedFormat("Filen er uvanlig stor når den pakkes ut, og er ikke lest.")
+        raise UnsupportedFormat(msg("Filen er uvanlig stor når den pakkes ut, og er ikke lest."))
 
 
 def check_spans(d) -> None:
@@ -98,7 +104,7 @@ def check_spans(d) -> None:
             value = el.get(qn("w:val")) or "0"
             total += min(int(value), MAX_SPANNED_CELLS + 1) if value.isdecimal() and len(value) < 100 else 0
             if total > MAX_SPANNED_CELLS:
-                raise UnsupportedFormat("Filen har en tabell med ugyldig oppsett, og er ikke lest.")
+                raise UnsupportedFormat(msg("Filen har en tabell med ugyldig oppsett, og er ikke lest."))
 
 
 def extract(path: str | Path, name: str | None = None) -> Document:
@@ -116,7 +122,7 @@ def extract(path: str | Path, name: str | None = None) -> Document:
         ".csv": _csv,
     }
     if suffix not in readers:
-        raise UnsupportedFormat(f"Filtypen {suffix or '(ingen)'} støttes ikke")
+        raise unsupported(suffix)
     if suffix in OFFICE_MAX_PART:
         check_office(p, suffix)
     doc = Document(path=str(p), format=suffix.lstrip("."))
@@ -139,17 +145,17 @@ def extract_bytes(data: bytes, fmt: str, depth: int = 0) -> Document:
 def _file_name(stem: str, doc: Document) -> None:
     """Filnavnet følger med når filen deles: «Oppsigelse_Kari_Hansen.docx»."""
     words = re.sub(r"[_.+\-]+|(?<=[a-zæøå])(?=[A-ZÆØÅ])", " ", stem)
-    words = re.sub(r"\b(?:CV|cv|Cv)\b|\bsladdet\b", " - ", words)
-    _add(doc, words, FILE_NAME, "Filnavn", hidden=True)
+    words = re.sub(r"\b(?:CV|cv|Cv)\b|\b(?:sladdet|maskerad|maskeret|redacted)\b", " - ", words)
+    _add(doc, words, FILE_NAME, msg("Filnavn"), hidden=True)
 
 
 def _hidden(doc: Document, blocks: list[tuple[str, str]], notes: list[str], unchecked: list[str]) -> None:
     for where, text in blocks:
         _add(doc, text, LINE, where, hidden=True)
     if notes:
-        doc.warnings.append("Skjult innhold er med i skanningen: " + ", ".join(notes) + ".")
+        doc.warnings.append(msg("Skjult innhold er med i skanningen: {what}.", what=join(notes)))
     if unchecked:
-        doc.warnings.append("Ikke kontrollert, se over selv: " + ", ".join(unchecked) + ".")
+        doc.warnings.append(msg("Ikke kontrollert, se over selv: {what}.", what=join(unchecked)))
 
 
 def _office_hidden(data: bytes, doc: Document, depth: int = 0) -> None:
@@ -161,7 +167,7 @@ def _office_hidden(data: bytes, doc: Document, depth: int = 0) -> None:
 
 def extract_text(text: str, name: str = "innlimt tekst") -> Document:
     doc = Document(path=name, format="text")
-    _lines(text, doc, "Linje")
+    _lines(text, doc, "Linje {n}")
     return doc
 
 
@@ -172,9 +178,10 @@ def _add(doc: Document, text: str, kind: str, location: str, **kw) -> None:
         doc.blocks.append(Block(text=text, kind=kind, location=location, **kw))
 
 
-def _lines(text: str, doc: Document, prefix: str) -> None:
+def _lines(text: str, doc: Document, where: str, **args) -> None:
+    """``where`` er malen for plasseringen, med {n} for linjenummeret."""
     for i, line in enumerate(text.splitlines(), start=1):
-        _add(doc, line, LINE, f"{prefix} {i}")
+        _add(doc, line, LINE, msg(where, n=i, **args))
 
 
 def _table(rows: list[list[str]], doc: Document, where: str) -> None:
@@ -183,11 +190,11 @@ def _table(rows: list[list[str]], doc: Document, where: str) -> None:
         return
     header = [c.strip() for c in rows[0]]
     for c, value in enumerate(header):
-        _add(doc, value, TABLE_CELL, f"{where}, rad 1, kolonne {c + 1}")
+        _add(doc, value, TABLE_CELL, msg("{where}, rad {r}, kolonne {c}", where=where, r=1, c=c + 1))
     for r, row in enumerate(rows[1:], start=2):
         for c, value in enumerate(row):
             col_header = header[c] if c < len(header) and header[c] else None
-            _add(doc, value, TABLE_CELL, f"{where}, rad {r}, kolonne {c + 1}", column_header=col_header)
+            _add(doc, value, TABLE_CELL, msg("{where}, rad {r}, kolonne {c}", where=where, r=r, c=c + 1), column_header=col_header)
 
 
 def _source(path: Path | io.BytesIO):
@@ -215,19 +222,19 @@ def _docx(path: Path | io.BytesIO, doc: Document) -> None:
     check_spans(d)
     for i, section in enumerate(d.sections, start=1):
         for para in section.header.paragraphs:
-            _add(doc, _para_text(para), PAGE_HEADER, f"Topptekst, seksjon {i}")
+            _add(doc, _para_text(para), PAGE_HEADER, msg("Topptekst, seksjon {n}", n=i))
         for para in section.footer.paragraphs:
-            _add(doc, _para_text(para), PAGE_FOOTER, f"Bunntekst, seksjon {i}")
+            _add(doc, _para_text(para), PAGE_FOOTER, msg("Bunntekst, seksjon {n}", n=i))
     for n, para in enumerate(d.paragraphs, start=1):
         style = (para.style.name or "").lower() if para.style is not None else ""
         kind = HEADING if style.startswith(("heading", "overskrift", "title", "tittel")) else PARAGRAPH
         text = _para_text(para)
         # Linjeskift inne i et avsnitt (f.eks. signaturer) blir egne blokker.
         for j, line in enumerate(text.split("\n"), start=1):
-            _add(doc, line, kind, f"Avsnitt {n}" + (f", linje {j}" if "\n" in text else ""))
+            _add(doc, line, kind, msg("Avsnitt {n}, linje {line}", n=n, line=j) if "\n" in text else msg("Avsnitt {n}", n=n))
     for t, table in enumerate(d.tables, start=1):
         rows = [[cell.text for cell in row.cells] for row in table.rows]
-        _table(rows, doc, f"Tabell {t}")
+        _table(rows, doc, msg("Tabell {n}", n=t))
 
 
 def _xlsx(path: Path | io.BytesIO, doc: Document) -> None:
@@ -242,7 +249,7 @@ def _xlsx(path: Path | io.BytesIO, doc: Document) -> None:
                 if value is None:
                     continue
                 text = str(value)
-                loc = f"Ark {ws.title}!{get_column_letter(c)}{r}"
+                loc = msg("Ark {sheet}!{cell}", sheet=ws.title, cell=f"{get_column_letter(c)}{r}")
                 if r == 1:
                     header[c] = text.strip()
                     _add(doc, text, TABLE_CELL, loc)
@@ -273,16 +280,16 @@ def _pptx(path: Path | io.BytesIO, doc: Document) -> None:
         for shape in slide.shapes:
             if getattr(shape, "has_table", False) and shape.has_table:
                 rows = [[cell.text for cell in row.cells] for row in shape.table.rows]
-                _table(rows, doc, f"Lysbilde {s}, tabell")
+                _table(rows, doc, msg("Lysbilde {n}, tabell", n=s))
             elif shape.has_text_frame:
                 is_title = shape == getattr(slide.shapes, "title", None)
                 for p, para in enumerate(shape.text_frame.paragraphs, start=1):
                     text = "".join(run.text for run in para.runs) or ""
-                    _add(doc, text, HEADING if is_title else PARAGRAPH, f"Lysbilde {s}, {shape.name}, avsnitt {p}")
+                    _add(doc, text, HEADING if is_title else PARAGRAPH, msg("Lysbilde {n}, {shape}, avsnitt {p}", n=s, shape=shape.name, p=p))
         if slide.has_notes_slide:
             notes = slide.notes_slide.notes_text_frame.text
             for j, line in enumerate(notes.splitlines(), start=1):
-                _add(doc, line, NOTES, f"Lysbilde {s}, talenotat, linje {j}")
+                _add(doc, line, NOTES, msg("Lysbilde {n}, talenotat, linje {line}", n=s, line=j))
 
 
 def _pdf(path: Path, doc: Document) -> None:
@@ -296,16 +303,16 @@ def _pdf(path: Path, doc: Document) -> None:
             text = tp.get_text_bounded()
             if text.strip():
                 any_text = True
-            _lines(text.replace("\r\n", "\n").replace("\r", "\n"), doc, f"Side {i}, linje")
+            _lines(text.replace("\r\n", "\n").replace("\r", "\n"), doc, "Side {page}, linje {n}", page=i)
             # Tekst utenfor kanten av siden, f.eks. i en beskåret PDF, vises ikke, men ligger i filen.
             if tp.count_chars() > len(text):
                 shown = {" ".join(line.split()) for line in text.splitlines()}
                 for line in tp.get_text_range().splitlines():
                     if " ".join(line.split()) not in shown and not any(line.strip() in s for s in shown):
-                        _add(doc, line, LINE, f"Side {i}, utenfor synlig område", hidden=True)
+                        _add(doc, line, LINE, msg("Side {n}, utenfor synlig område", n=i), hidden=True)
         if not any_text:
             doc.status = "not_checked"
-            doc.warnings.append("PDF-en har ikke tekstlag (skannet?). Den er ikke kontrollert.")
+            doc.warnings.append(msg("PDF-en har ikke tekstlag (skannet?). Den er ikke kontrollert."))
     finally:
         pdf.close()
     from xlent_scanner_light.pdfclean import read_hidden
@@ -347,27 +354,27 @@ def html_text(source: str, alt: bool = False) -> str:
 
 
 def _eml(path: Path, doc: Document) -> None:
-    msg = email.message_from_bytes(path.read_bytes(), policy=policy.default)
+    mail = email.message_from_bytes(path.read_bytes(), policy=policy.default)
     for field_name in ("From", "To", "Cc", "Bcc", "Reply-To", "Subject"):
-        for value in msg.get_all(field_name, []):
-            _add(doc, f"{field_name}: {value}", EMAIL_HEADER, f"E-posthode {field_name}", header_field=field_name)
-    body = msg.get_body(preferencelist=("plain", "html"))
+        for value in mail.get_all(field_name, []):
+            _add(doc, f"{field_name}: {value}", EMAIL_HEADER, msg("E-posthode {field}", field=field_name), header_field=field_name)
+    body = mail.get_body(preferencelist=("plain", "html"))
     if body is not None:
         content = body.get_content()
         if body.get_content_subtype() == "html":
             content = html_text(content)
-        _lines(content, doc, "Brødtekst, linje")
-    other = msg.get_body(preferencelist=("html",))
+        _lines(content, doc, "Brødtekst, linje {n}")
+    other = mail.get_body(preferencelist=("html",))
     if other is not None:
         # HTML-delen er den mottakeren vanligvis ser, og kan si noe annet enn tekstdelen.
         seen = {b.text for b in doc.blocks}
         for line in html_text(other.get_content(), alt=True).splitlines():
             if line.strip() and line.strip() not in seen:
                 seen.add(line.strip())
-                _add(doc, line, LINE, "HTML-del", hidden=other is not body)
-    attachments = [a.get_filename() or "uten navn" for a in msg.iter_attachments()]
+                _add(doc, line, LINE, msg("HTML-del"), hidden=other is not body)
+    attachments = [a.get_filename() or msg("uten navn") for a in mail.iter_attachments()]
     if attachments:
-        doc.warnings.append("Vedlegg er ikke kontrollert: " + ", ".join(attachments))
+        doc.warnings.append(msg("Vedlegg er ikke kontrollert: {files}", files=join(attachments)))
 
 
 def decode_text(raw: bytes) -> tuple[str, str]:
@@ -383,13 +390,13 @@ def decode_text(raw: bytes) -> tuple[str, str]:
 def _read_text(path: Path, doc: Document) -> str:
     text, enc = decode_text(path.read_bytes())
     if enc == "cp1252":
-        doc.warnings.append("Filen er ikke UTF-8; lest som Windows-1252.")
+        doc.warnings.append(msg("Filen er ikke UTF-8; lest som Windows-1252."))
     return text
 
 
 def _txt(path: Path, doc: Document) -> None:
     text = _read_text(path, doc)
-    _lines(text, doc, "Linje")
+    _lines(text, doc, "Linje {n}")
 
 
 def _csv(path: Path, doc: Document) -> None:

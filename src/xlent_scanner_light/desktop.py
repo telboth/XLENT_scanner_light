@@ -9,6 +9,8 @@ import sys
 import threading
 from collections.abc import Callable
 
+from xlent_scanner_light.i18n import msg, tr
+
 APP_NAME = "XLENT scanner light"
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 MINIMIZED = "--minimert"
@@ -34,7 +36,7 @@ def autostart_enabled() -> bool:
 def set_autostart(on: bool) -> None:
     """Gjelder bare denne brukeren. Avinstallasjon fjerner verdien (se installer.iss)."""
     if not autostart_available():
-        raise ValueError("Start med Windows er bare tilgjengelig i det installerte programmet.")
+        raise ValueError(msg("Start med Windows er bare tilgjengelig i det installerte programmet."))
     import winreg
 
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:
@@ -47,13 +49,33 @@ def set_autostart(on: bool) -> None:
                 pass
 
 
+def translate_context_menu() -> None:
+    """Menyvalget i Utforsker følger språket i programmet. Finnes det ikke, ble det valgt bort ved
+    installasjonen, og da legges det ikke til."""
+    if not autostart_available():
+        return
+    import winreg
+
+    from xlent_scanner_light.extract import SUPPORTED_SUFFIXES
+
+    text = tr(msg("Skann med XLENT"))
+    for kind in [*(rf"SystemFileAssociations\{s}" for s in (*SUPPORTED_SUFFIXES, ".zip")), "Directory"]:
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf"Software\Classes\{kind}\shell\XlentScannerLight", 0,
+                                winreg.KEY_READ | winreg.KEY_SET_VALUE) as key:
+                if winreg.QueryValueEx(key, "")[0] != text:
+                    winreg.SetValueEx(key, "", 0, winreg.REG_SZ, text)
+        except OSError:
+            continue
+
+
 def message_box(text: str) -> None:
     if sys.platform == "win32":
         import ctypes
 
-        ctypes.windll.user32.MessageBoxW(None, text, APP_NAME, 0x40)
+        ctypes.windll.user32.MessageBoxW(None, tr(text), APP_NAME, 0x40)
     else:
-        print(text, file=sys.stderr)
+        print(tr(text), file=sys.stderr)
 
 
 # ------------------------------------------------------------------ ikon ved klokken
@@ -67,6 +89,7 @@ class Tray:
         self._active = False
         self._quitting = False
         self._explained = False
+        self._items: list = []  # (menyvalg, norsk tekst)
         self._handlers: list = []  # .NET holder ikke Python-funksjonene i live for oss
         self._ui(self._create, wait=True)
 
@@ -89,10 +112,10 @@ class Tray:
             icon.Icon = Icon.ExtractAssociatedIcon(sys.executable)
         except Exception:
             icon.Icon = SystemIcons.Information
-        icon.Text = f"{APP_NAME}: mappevakten er på"
         menu = WinForms.ContextMenuStrip()
-        for text, func in (("Åpne", self._on_open), ("Avslutt", self.quit)):
-            item = WinForms.ToolStripMenuItem(text)
+        for text, func in ((msg("Åpne"), self._on_open), (msg("Avslutt"), self.quit)):
+            item = WinForms.ToolStripMenuItem(tr(text))
+            self._items.append((item, text))
             handler = self._async(func)
             item.Click += handler
             self._handlers.append(handler)
@@ -104,6 +127,16 @@ class Tray:
         self._form.FormClosing += self._closing
         self._handlers += [opened, alerted, self._closing]
         self._icon = icon
+        self._translate()
+
+    def _translate(self) -> None:
+        for item, text in self._items:
+            item.Text = tr(text)
+        if self._icon is not None:
+            self._icon.Text = tr(msg("{app}: mappevakten er på", app=APP_NAME))[:63]  # Windows tar ikke imot flere tegn
+
+    def language_changed(self) -> None:
+        self._ui(self._translate)
 
     def _closing(self, sender, args) -> None:
         import System.Windows.Forms as WinForms
@@ -115,7 +148,8 @@ class Tray:
         sender.Hide()
         if not self._explained:
             self._explained = True
-            self._balloon("Mappevakten er fortsatt på", "Høyreklikk ikonet ved klokken for å åpne eller avslutte programmet.")
+            self._balloon(tr(msg("Mappevakten er fortsatt på")),
+                          tr(msg("Høyreklikk ikonet ved klokken for å åpne eller avslutte programmet.")))
 
     def _balloon(self, title: str, text: str) -> None:
         import System.Windows.Forms as WinForms

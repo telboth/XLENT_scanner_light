@@ -194,7 +194,7 @@ def test_zip_and_unreadable_files(folder):
         zf.writestr("bilde.png", b"x")
     (folder / "ødelagt.docx").write_bytes(b"ikke en docx")
     news = {r["file"]: r for r in _rounds(run, 3)}
-    assert news["a.zip"]["risk"] == "svart" and "1 filer" in news["a.zip"]["error"]
+    assert news["a.zip"]["risk"] == "svart" and "1 fil " in news["a.zip"]["error"]
     assert news["ødelagt.docx"]["status"] == "error"
 
 

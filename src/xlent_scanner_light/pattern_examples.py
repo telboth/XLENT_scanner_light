@@ -10,6 +10,7 @@ import html
 
 from xlent_scanner_light.business import match_pattern
 from xlent_scanner_light.extract import extract_text
+from xlent_scanner_light.i18n import msg, tr
 from xlent_scanner_light.patterns import CATEGORIES, detect_patterns
 from xlent_scanner_light.settings import CustomPattern, parse_patterns_text
 
@@ -59,10 +60,10 @@ EXAMPLES = [
     },
     {
         "name": "Kundenummer",
-        "regex": r"\bkunde(?:nr|nummer)\b[.:]? ?\d{4,8}\b",
+        "regex": r"\b(?:kunde?(?:nr|nummer)|customer (?:no|number))\b[.:]? ?\d{4,8}\b",
         "severity": "gul",
         "samples": ["Kundenr. 104522", "kundenummer: 20417"],
-        "help": "Ordet «kundenr» eller «kundenummer», så 4 til 8 siffer. Bytt ut ordet for ansattnummer, avtalenummer og så videre.",
+        "help": "Ord som «kundenr» og «customer no», så 4 til 8 siffer. Bytt ut ordet for ansattnummer, avtalenummer og så videre.",
     },
 ]
 
@@ -71,17 +72,22 @@ MAX_SHOWN_HITS = 20
 
 
 def examples_json() -> list[dict]:
-    return [{**e, "line": f"{e['name']} | {e['regex']} | {e['severity']}"} for e in EXAMPLES]
+    """Eksemplene på språket i grensesnittet."""
+    out = []
+    for e in EXAMPLES:
+        name = tr(msg(e["name"]))
+        out.append({**e, "name": name, "help": tr(msg(e["help"])), "line": f"{name} | {e['regex']} | {tr(msg(e['severity']))}"})
+    return out
 
 
 def try_patterns(patterns_text: str, text: str) -> dict:
     """Prøver mønstrene på en tekst uten å lagre noe. Viser også hva programmet finner selv,
     slik at brukeren ser når et eget mønster er unødvendig."""
     if len(text) > MAX_TEST_CHARS:
-        raise ValueError(f"Prøveteksten kan være høyst {MAX_TEST_CHARS} tegn.")
+        raise ValueError(msg("Prøveteksten kan være høyst {n} tegn.", n=MAX_TEST_CHARS))
     patterns = [CustomPattern(**p) for p in parse_patterns_text(patterns_text)]
     if not patterns:
-        raise ValueError("Skriv inn eller sett inn et mønster først.")
+        raise ValueError(msg("Skriv inn eller sett inn et mønster først."))
     lines = text.splitlines()
     builtin: dict[int, list] = {}
     # Uttrekket hopper over tomme linjer, så plasseringen («Linje 3») gir riktig linje.
@@ -89,7 +95,7 @@ def try_patterns(patterns_text: str, text: str) -> dict:
     for f in detect_patterns(doc):
         n = int(f.location.rsplit(" ", 1)[1]) - 1
         shift = len(lines[n]) - len(lines[n].lstrip())
-        builtin.setdefault(n, []).append((f.start + shift, f.end + shift, CATEGORIES[f.category]))
+        builtin.setdefault(n, []).append((f.start + shift, f.end + shift, msg(CATEGORIES[f.category])))
     marks: dict[int, list[tuple[int, int]]] = {}
     results = []
     for p in patterns:
@@ -113,8 +119,8 @@ def check_speed(patterns: list[CustomPattern]) -> None:
     innstillingene; der stoppes et tregt mønster av tidsgrensen i match_pattern()."""
     for p in patterns:
         if not match_pattern(p, _PROBES, limit=1_000_000)[1]:
-            raise ValueError(f"Mønsteret «{p.name}» er for tregt og er ikke lagret. Unngå gjentakelse inne i "
-                             "gjentakelse, som (a+)+.")
+            raise ValueError(msg("Mønsteret «{name}» er for tregt og er ikke lagret. Unngå gjentakelse inne i "
+                                 "gjentakelse, som (a+)+.", name=p.name))
 
 
 def _mark(line: str, spans: list[tuple[int, int]]) -> str:

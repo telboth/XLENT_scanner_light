@@ -9,6 +9,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import lru_cache
 
+from xlent_scanner_light.i18n import msg, tr
+
 LABELS = {
     "person_name": "NAVN",
     "email": "E-POST",
@@ -51,7 +53,8 @@ class Target:
 
     @property
     def label(self) -> str:
-        return LABELS.get(self.category, "SLADDET")
+        """Merket som settes inn i kopien, på det valgte språket."""
+        return tr(msg(LABELS.get(self.category, "SLADDET")))
 
     @property
     def replacement(self) -> str:

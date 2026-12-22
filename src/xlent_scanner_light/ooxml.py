@@ -27,6 +27,7 @@ from urllib.parse import unquote
 
 from lxml import etree
 
+from xlent_scanner_light.i18n import msg, plural, tr
 from xlent_scanner_light.match import (
     Segment,
     Target,
@@ -103,7 +104,7 @@ class Package:
     def __init__(self, data: bytes):
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             if sum(i.file_size for i in z.infolist()) > MAX_UNPACKED:
-                raise ValueError("Filen er for stor utpakket.")
+                raise ValueError(msg("Filen er for stor utpakket."))
             self.parts = {i.filename: z.read(i) for i in z.infolist() if not i.is_dir()}
         self._trees: dict[str, etree._Element | None] = {}
         self.unparsed: list[str] = []
@@ -284,27 +285,26 @@ class Hidden:
     unchecked: list[str] = field(default_factory=list)  # innhold programmet ikke kan lese
 
 
-def _count(n: int, one: str, many: str) -> str:
-    return f"{n} {one if n == 1 else many}"
+_PART_LABELS = (("threadedcomment", "Kommentar"), ("comment", "Kommentar"), ("footnotes", "Fotnote"), ("endnotes", "Sluttnote"),
+                ("header", "Topptekst"), ("footer", "Bunntekst"), ("glossary", "Byggekloss"), ("notesslide", "Talenotat, lysbilde"),
+                ("slidemaster", "Lysbildemal"), ("slidelayout", "Lysbildeoppsett"), ("notesmaster", "Notatmal"),
+                ("handoutmaster", "Utdelingsark"), ("slides/slide", "Lysbilde {n}, annen tekst"), ("diagrams/", "SmartArt"),
+                ("externallink", "Ekstern kobling"), ("pivotcache", "Pivotdata"), ("tables/", "Tabell"),
+                ("drawing", "Tegning"), ("charts/", "Diagram"), ("worksheets/", "Ark {n}, annen tekst"),
+                ("workbook", "Arbeidsbok"), ("settings", "Dokumentvariabel"))
 
 
 def _part_label(name: str, el=None) -> str:
     base = posixpath.basename(name)
     number = "".join(c for c in base.rpartition(".")[0] if c.isdigit())
-    for key, label in (("threadedcomment", "Kommentar"), ("comment", "Kommentar"), ("footnotes", "Fotnote"), ("endnotes", "Sluttnote"),
-                       ("header", "Topptekst"), ("footer", "Bunntekst"), ("glossary", "Byggekloss"), ("notesslide", "Talenotat, lysbilde"),
-                       ("slidemaster", "Lysbildemal"), ("slidelayout", "Lysbildeoppsett"), ("notesmaster", "Notatmal"),
-                       ("handoutmaster", "Utdelingsark"), ("slides/slide", f"Lysbilde {number}, annen tekst"), ("diagrams/", "SmartArt"),
-                       ("externallink", "Ekstern kobling"), ("pivotcache", "Pivotdata"), ("tables/", "Tabell"),
-                       ("drawing", "Tegning"), ("charts/", "Diagram"), ("worksheets/", f"Ark {number}, annen tekst"),
-                       ("workbook", "Arbeidsbok"), ("settings", "Dokumentvariabel")):
+    for key, label in _PART_LABELS:
         if key in name.lower():
             if el is not None and key not in ("comment", "threadedcomment") and _ancestor(el, "{*}txbxContent") is not None:
-                return "Tekstboks"
-            return label
+                return msg("Tekstboks")
+            return msg(label, n=number) if "{n}" in label else msg(label)
     if el is not None and _ancestor(el, "{*}txbxContent") is not None:
-        return "Tekstboks"
-    return "Annen tekst"
+        return msg("Tekstboks")
+    return msg("Annen tekst")
 
 
 _SKIP_READ = re.compile(r"^(?:docProps/|customXml/|_rels/|docMetadata/)|/theme/|/fontTable\.xml$|/styles\.xml$|/numbering\.xml$"
@@ -351,16 +351,16 @@ def read_hidden(data: bytes, seen: set[str], depth: int = 0) -> Hidden:
             tag = _local(el)
             if kind == "field":
                 for m in _MAILTO.finditer(text):
-                    add("Lenke", unquote(m.group(1)))
+                    add(msg("Lenke"), unquote(m.group(1)))
             elif kind == "formula":
                 for m in _STRING.finditer(text):
                     for piece in (m.group(1).split(",") if tag == "formula1" else [m.group(1)]):
-                        add("Valgliste" if tag == "formula1" else "Formel", piece.replace('""', '"'))
+                        add(msg("Valgliste") if tag == "formula1" else msg("Formel"), piece.replace('""', '"'))
             elif _ancestor(el, _S + "headerFooter") is not None:
                 for piece in _HEADER_CODE.split(text)[::2]:
-                    add("Topp- eller bunntekst i ark", piece)
+                    add(msg("Topp- eller bunntekst i ark"), piece)
             elif kind == "deleted":
-                add("Slettet tekst (sporet endring)", text)
+                add(msg("Slettet tekst (sporet endring)"), text)
             elif tag == "v" and "/worksheets/" in name:
                 continue  # lest som celle
             elif not _placeholder_prompt(name, el) and re.search(r"[^\W\d_]{2}|\d{5}", text):
@@ -370,20 +370,20 @@ def read_hidden(data: bytes, seen: set[str], depth: int = 0) -> Hidden:
                 a = key.rpartition("}")[2]
                 if a in _READ_ATTRS and _local(el) not in ("property",):
                     if a in ("descr", "alt"):
-                        where = "Alternativ tekst"
+                        where = msg("Alternativ tekst")
                     else:
-                        where = "Ledetekst" if a.startswith(("prompt", "error")) else _part_label(name)
+                        where = msg("Ledetekst") if a.startswith(("prompt", "error")) else _part_label(name)
                     add(where, value)
                 elif _local(el) == "docVar" and a == "val":
-                    add("Dokumentvariabel", value)
+                    add(msg("Dokumentvariabel"), value)
                 elif _local(el) == "s" and a == "v" and "pivotCache" in name:
-                    add("Pivotdata", value)
+                    add(msg("Pivotdata"), value)
                 elif _local(el) == "sheet" and a == "name" and name.endswith("workbook.xml"):
-                    add("Arkfane", value)
+                    add(msg("Arkfane"), value)
     for _owner, rel in pkg.all_rels():
         m = _MAILTO.match(rel.get("Target", ""))
         if m and rel.get("TargetMode") == "External":
-            add("Lenke", unquote(m.group(1)))
+            add(msg("Lenke"), unquote(m.group(1)))
 
     # Innebygde Office-filer leses på samme måte. Andre innebygde filer kan ikke leses.
     unreadable = 0
@@ -398,7 +398,7 @@ def read_hidden(data: bytes, seen: set[str], depth: int = 0) -> Hidden:
             for b in inner.blocks:
                 if b.text not in seen:
                     seen.add(b.text)
-                    out.blocks.append((f"Innebygd fil, {b.location}", b.text))
+                    out.blocks.append((msg("Innebygd fil, {where}", where=b.location), b.text))
         else:
             unreadable += 1
     _notes(pkg, out, deleted, unreadable)
@@ -409,28 +409,30 @@ def _notes(pkg: Package, out: Hidden, deleted: int, unreadable: int) -> None:
     comments = sum(1 for name, root in pkg.xml_parts() if re.search(r"/(?:comments|modernComment)", name) or name.endswith("comments.xml")
                    for el in root.iter() if _local(el) in ("comment", "cm") and _ns(el) != _MC)
     if comments:
-        out.notes.append(_count(comments, "kommentar", "kommentarer"))
+        out.notes.append(plural(comments, "{n} kommentar", "{n} kommentarer"))
     if deleted:
-        out.notes.append(_count(deleted, "sporet sletting", "sporede slettinger") + " der teksten fortsatt ligger i filen")
+        out.notes.append(plural(deleted, "{n} sporet sletting der teksten fortsatt ligger i filen",
+                                "{n} sporede slettinger der teksten fortsatt ligger i filen"))
     book = pkg.tree("xl/workbook.xml")
     if book is not None:
         names = [s.get("name", "") for s in book.iter(_S + "sheet") if s.get("state", "visible") != "visible"]
         if names:
-            out.notes.append(_count(len(names), "skjult ark", "skjulte ark"))
+            out.notes.append(plural(len(names), "{n} skjult ark", "{n} skjulte ark"))
         if any(el.get("hidden") in ("1", "true") for n, root in pkg.xml_parts() if n.startswith("xl/worksheets/")
                for el in root.iter(_S + "row", _S + "col")):
-            out.notes.append("skjulte rader eller kolonner")
+            out.notes.append(msg("skjulte rader eller kolonner"))
     slides = sum(1 for n, root in pkg.xml_parts() if re.match(r"ppt/slides/slide\d+\.xml$", n) and root.get("show") in ("0", "false"))
     if slides:
-        out.notes.append(_count(slides, "skjult lysbilde", "skjulte lysbilder"))
+        out.notes.append(plural(slides, "{n} skjult lysbilde", "{n} skjulte lysbilder"))
     images = [n for n in pkg.parts if n.lower().endswith(_IMAGE_EXT) and not n.startswith("docProps/")]
     if images:
-        out.unchecked.append(_count(len(images), "bilde", "bilder"))
+        out.unchecked.append(plural(len(images), "{n} bilde", "{n} bilder"))
     if unreadable:
-        out.unchecked.append(_count(unreadable, "innebygd fil", "innebygde filer"))
+        out.unchecked.append(plural(unreadable, "{n} innebygd fil", "{n} innebygde filer"))
     other = _other_binaries(pkg)
     if other:
-        out.unchecked.append(_count(len(other), "annen datadel", "andre datadeler") + " (lyd, video, makro eller kontroll)")
+        out.unchecked.append(plural(len(other), "{n} annen datadel (lyd, video, makro eller kontroll)",
+                                    "{n} andre datadeler (lyd, video, makro eller kontroll)"))
 
 
 def office_format(data: bytes) -> str | None:
@@ -482,7 +484,7 @@ def redact_package(data: bytes, fmt: str, targets: list[Target], depth: int = 0)
         if name.lower().endswith((".jpg", ".jpeg", ".jfif", ".png")):
             pkg.parts[name] = strip_image_metadata(pkg.parts[name])
     if pkg.unparsed:
-        raise ValueError("En del av filen kan ikke leses, så kopien kan ikke kontrolleres.")
+        raise ValueError(msg("En del av filen kan ikke leses, så kopien kan ikke kontrolleres."))
     return pkg.save(), res
 
 
@@ -596,7 +598,7 @@ def _authors(pkg: Package) -> dict[str, str]:
                 names.append(el.get("displayName"))
             else:
                 names += [v for k, v in el.attrib.items() if k.rpartition("}")[2] == "author" and v]
-    return {n: f"Forfatter {i}" for i, n in enumerate(dict.fromkeys(names), 1)}
+    return {n: tr(msg("Forfatter {n}", n=i)) for i, n in enumerate(dict.fromkeys(names), 1)}
 
 
 def _anonymize_authors(pkg: Package, authors: dict[str, str]) -> None:
@@ -614,7 +616,7 @@ def _anonymize_authors(pkg: Package, authors: dict[str, str]) -> None:
             for key in list(el.attrib):
                 a = key.rpartition("}")[2]
                 if a == "author" and el.get(key) or (tag in ("cmAuthor", "author") and a == "name") or (tag == "person" and a == "displayName"):
-                    new = authors.get(el.get(key), "Forfatter")
+                    new = authors.get(el.get(key), tr(msg("Forfatter")))
                     el.set(key, new)
             if new:
                 for key in list(el.attrib):
@@ -630,7 +632,7 @@ def _anonymize_authors(pkg: Package, authors: dict[str, str]) -> None:
             if tag == "presenceInfo":
                 for key in list(el.attrib):
                     a = key.rpartition("}")[2]
-                    el.set(key, "None" if a == "providerId" else authors.get(el.getparent().get(key.replace("userId", "author")), "Forfatter"))
+                    el.set(key, "None" if a == "providerId" else authors.get(el.getparent().get(key.replace("userId", "author")), tr(msg("Forfatter"))))
         if "comment" in name.lower():  # «Kari Hansen:» først i merknaden, og @-omtaler
             for _kind, segments, _el in list(text_groups(root)):
                 _replace_plain(segments, rx)
@@ -680,7 +682,7 @@ def _embedded(pkg: Package, targets: list[Target], res: Result, depth: int) -> N
         for owner, rid in pkg.remove(name):
             _remove_object(pkg.tree(owner), rid)
     if removed:
-        res.warnings.append("Innebygde filer som ikke kan leses, er fjernet. Bildet av dem står igjen i dokumentet.")
+        res.warnings.append(msg("Innebygde filer som ikke kan leses, er fjernet. Bildet av dem står igjen i dokumentet."))
 
 
 def _remove_object(root, rid: str | None) -> None:
@@ -737,7 +739,7 @@ def _accept_deletions(pkg: Package, res: Result) -> None:
         for el in list(root.iter(_W + "moveTo")):
             el.tag = _W + "ins"
     if n:
-        res.warnings.append("Slettet tekst med sporing er fjernet fra kopien.")
+        res.warnings.append(msg("Slettet tekst med sporing er fjernet fra kopien."))
 
 
 def _word_settings(pkg: Package) -> None:
@@ -880,7 +882,9 @@ def _excel(pkg: Package, data: bytes, targets: list[Target], res: Result) -> Non
                 loc, _k, ok = redact_formula(el.get("location"), targets, sheets)
                 el.set("location", loc if ok else "A1")
     if frozen:
-        res.warnings.append(f"{_count(frozen, 'formel', 'formler')} viste til et funn og er erstattet med verdien.")
+        res.warnings.append(plural(
+            frozen, "{n} formel viste til et funn og er erstattet med verdien.",
+            "{n} formler viste til et funn og er erstattet med verdien."))
     if "xl/calcChain.xml" in pkg.parts:
         pkg.remove("xl/calcChain.xml")  # Excel lager den på nytt
 
@@ -1023,12 +1027,12 @@ def residue(data: bytes, targets: list[Target], depth: int = 0) -> dict[str, lis
             for key, value in el.attrib.items():
                 note(hits(value, targets if key in free else special, loose=True), _part_label(name))
     for name in pkg.parts:
-        note(hits(name, special, loose=True), "navn på en del av filen")
+        note(hits(name, special, loose=True), msg("navn på en del av filen"))
     for _owner, rel in pkg.all_rels():
         if rel.get("TargetMode") == "External":
-            note(hits(unquote(rel.get("Target", "")), special, loose=True), "Lenkeadresse")
+            note(hits(unquote(rel.get("Target", "")), special, loose=True), msg("Lenkeadresse"))
     for name in embedded_parts(pkg):
         if office_format(pkg.parts[name]) and depth < MAX_DEPTH:
             for text, where in residue(pkg.parts[name], targets, depth + 1).items():
-                out.setdefault(text, []).extend(f"Innebygd fil, {w}" for w in where)
+                out.setdefault(text, []).extend(msg("Innebygd fil, {where}", where=w) for w in where)
     return out

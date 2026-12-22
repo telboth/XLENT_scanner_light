@@ -22,6 +22,8 @@ from pathlib import Path, PurePosixPath
 # Som «re», men med tidsgrense: et uheldig eget mønster skal ikke kunne henge programmet.
 import regex as regex_engine
 
+from xlent_scanner_light.i18n import msg, text_of, tr, variants
+
 FILE_NAME = "innstillinger.json"
 SCHEMA_VERSION = 1
 # Grense for hver liste, slik at en feil import ikke gjør skanningen treg.
@@ -92,19 +94,20 @@ class CustomPattern:
         self.name = " ".join(str(self.name).split())[:60]
         self.severity = str(self.severity).strip().lower()
         if not self.name:
-            raise ValueError("Et mønster mangler navn.")
+            raise ValueError(msg("Et mønster mangler navn."))
         if not isinstance(self.regex, str) or not self.regex or len(self.regex) > MAX_REGEX_LEN:
-            raise ValueError(f"Mønsteret «{self.name}» må ha et regulært uttrykk på 1 til {MAX_REGEX_LEN} tegn.")
+            raise ValueError(msg("Mønsteret «{name}» må ha et regulært uttrykk på 1 til {max} tegn.",
+                                 name=self.name, max=MAX_REGEX_LEN))
         if self.severity not in SEVERITIES:
-            raise ValueError(f"Mønsteret «{self.name}»: alvorlighet må være {', '.join(SEVERITIES)}.")
+            raise ValueError(msg("Mønsteret «{name}»: alvorlighet må være gul, rød eller svart.", name=self.name))
         if not isinstance(self.ignore_case, bool):
-            raise ValueError(f"Mønsteret «{self.name}»: ignore_case må være true eller false.")
+            raise ValueError(msg("Mønsteret «{name}»: ignore_case må være true eller false.", name=self.name))
         try:
             self.compiled = regex_engine.compile(self.regex, regex_engine.IGNORECASE if self.ignore_case else 0)
         except regex_engine.error as exc:
-            raise ValueError(f"Mønsteret «{self.name}» er ugyldig: {exc}") from exc
+            raise ValueError(msg("Mønsteret «{name}» er ugyldig: {error}", name=self.name, error=exc)) from exc
         if self.compiled.fullmatch(""):
-            raise ValueError(f"Mønsteret «{self.name}» passer på tom tekst og ville gitt treff overalt.")
+            raise ValueError(msg("Mønsteret «{name}» passer på tom tekst og ville gitt treff overalt.", name=self.name))
 
     def to_dict(self) -> dict:
         return {"name": self.name, "regex": self.regex, "severity": self.severity, "ignore_case": self.ignore_case}
@@ -136,10 +139,10 @@ class Settings:
         self.clients = clean_entries(self.clients)
         self.patterns = [p if isinstance(p, CustomPattern) else CustomPattern(**_pattern_kwargs(p)) for p in self.patterns]
         if len(self.patterns) > MAX_PATTERNS:
-            raise ValueError(f"Høyst {MAX_PATTERNS} egendefinerte mønstre.")
+            raise ValueError(msg("Høyst {n} egendefinerte mønstre.", n=MAX_PATTERNS))
         names = [p.name.casefold() for p in self.patterns]
         if len(names) != len(set(names)):
-            raise ValueError("To mønstre har samme navn.")
+            raise ValueError(msg("To mønstre har samme navn."))
         # «ethnicity» var et eget valg før 0.5; nå er det en del av «special».
         self.disabled = [g for g in clean_entries(["special" if g == "ethnicity" else g for g in self.disabled])
                          if g in OPTIONAL_GROUPS]
@@ -207,15 +210,15 @@ class Settings:
         """Bygger innstillinger fra JSON. Ukjente nøkler ignoreres; feil gir ValueError
         med en melding som kan vises til brukeren."""
         if not isinstance(data, dict):
-            raise ValueError("Innstillingene må være et JSON-objekt.")
+            raise ValueError(msg("Innstillingene må være et JSON-objekt."))
         version = data.get("version", SCHEMA_VERSION)
         if not isinstance(version, int) or version > SCHEMA_VERSION:
-            raise ValueError("Filen er laget av en nyere versjon av programmet.")
+            raise ValueError(msg("Filen er laget av en nyere versjon av programmet."))
         kwargs = {}
         for name in ("allow", "deny", "ignore", "clients", "patterns", "disabled"):
             if name in data:
                 if not isinstance(data[name], list):
-                    raise ValueError(f"«{name}» må være en liste.")
+                    raise ValueError(msg("«{name}» må være en liste.", name=name))
                 kwargs[name] = data[name]
         for flag in ("redact_possible", "redact_companies"):
             if flag in data:
@@ -227,7 +230,7 @@ class Settings:
 
 def _pattern_kwargs(p) -> dict:
     if not isinstance(p, dict):
-        raise ValueError("Hvert mønster må være et objekt med name, regex og severity.")
+        raise ValueError(msg("Hvert mønster må være et objekt med name, regex og severity."))
     return {k: p[k] for k in ("name", "regex", "severity", "ignore_case") if k in p} | {
         "name": p.get("name", ""), "regex": p.get("regex", "")}
 
@@ -243,21 +246,28 @@ def parse_patterns_text(text: str) -> list[dict]:
             continue
         parts = line.split("|")
         if len(parts) < 2:
-            raise ValueError(f"Linje {n}: skriv «Navn | regulært uttrykk | alvorlighet».")
+            raise ValueError(msg("Linje {n}: skriv «Navn | regulært uttrykk | alvorlighet».", n=n))
         name, rest = parts[0].strip(), parts[1:]
         severity = "gul"
-        if len(rest) > 1 and rest[-1].strip().lower() in SEVERITIES:
-            severity = rest.pop().strip().lower()
+        if len(rest) > 1 and (known := _severity(rest[-1])):
+            severity = known
+            rest.pop()
         regex = "|".join(rest).strip()
         try:
             out.append(CustomPattern(name, regex, severity).to_dict())
         except ValueError as exc:
-            raise ValueError(f"Linje {n}: {exc}") from exc
+            raise ValueError(msg("Linje {n}: {error}", n=n, error=text_of(exc))) from exc
     return out
 
 
+def _severity(word: str) -> str | None:
+    """Alvorligheten skrives på språket i grensesnittet, og leses på alle språk. Lagres som gul, rød eller svart."""
+    word = word.strip().lower()
+    return next((s for s in SEVERITIES if word in variants(s).values()), None)
+
+
 def format_patterns_text(patterns: list[CustomPattern]) -> str:
-    return "\n".join(f"{p.name} | {p.regex} | {p.severity}" for p in patterns)
+    return "\n".join(f"{p.name} | {p.regex} | {tr(msg(p.severity))}" for p in patterns)
 
 
 def merge(base: Settings, incoming: Settings) -> Settings:
@@ -348,15 +358,16 @@ def load_settings(path: Path | None = None) -> Settings:
                 save_settings(kept, p)
             except OSError:
                 pass
-            _problem = (f"Ett eller flere egne mønstre kunne ikke brukes og er tatt ut. Listene dine er beholdt. "
-                        f"Den gamle filen er lagret som {p.with_suffix('.json.bak')}.")
+            _problem = msg("Ett eller flere egne mønstre kunne ikke brukes og er tatt ut. Listene dine er beholdt. "
+                           "Den gamle filen er lagret som {path}.", path=p.with_suffix(".json.bak"))
             return kept
         try:
             p.replace(p.with_suffix(".json.bak"))
         except OSError:
             pass
-        _problem = ("Innstillingsfilen var skadet, så hviteliste, svarteliste, kundeliste og egne mønstre er tomme. "
-                    f"Importer en eksport hvis du har en. Den skadede filen er lagret som {p.with_suffix('.json.bak')}.")
+        _problem = msg("Innstillingsfilen var skadet, så hviteliste, svarteliste, kundeliste og egne mønstre er tomme. "
+                       "Importer en eksport hvis du har en. Den skadede filen er lagret som {path}.",
+                       path=p.with_suffix(".json.bak"))
         return Settings()
 
 

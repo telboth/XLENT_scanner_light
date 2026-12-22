@@ -34,7 +34,8 @@ from pathlib import Path, PurePosixPath
 
 from xlent_scanner_light import risk
 from xlent_scanner_light.extract import SUPPORTED_SUFFIXES, extract
-from xlent_scanner_light.redact import targets_from_findings
+from xlent_scanner_light.i18n import join, msg, plural, text_of, tr
+from xlent_scanner_light.redact import COPY_SUFFIXES, targets_from_findings
 from xlent_scanner_light.scan import (
     MAX_FILE_BYTES,
     REDACTED_DIR,
@@ -65,11 +66,11 @@ NOTIFY_LEVELS = ("gul", "rød", "svart")
 # RECALL_ON_DATA_ACCESS. Å lese attributtene laster ikke ned filen; å åpne den gjør det.
 CLOUD_ATTRIBUTES = 0x1000 | 0x40000 | 0x400000
 
-WAIT_WRITING = "Lagres fortsatt"
-WAIT_EMPTY = "Tom fil"
-WAIT_CLOUD = "Ligger bare i skyen (OneDrive). Skannes når den er lastet ned"
-WAIT_LOCKED = "Kan ikke åpnes ennå. Den er trolig åpen i et annet program"
-WAIT_COPY = "Den sladdede kopien kan ikke skrives ennå. Den er trolig åpen i et annet program"
+WAIT_WRITING = msg("Lagres fortsatt")
+WAIT_EMPTY = msg("Tom fil")
+WAIT_CLOUD = msg("Ligger bare i skyen (OneDrive). Skannes når den er lastet ned")
+WAIT_LOCKED = msg("Kan ikke åpnes ennå. Den er trolig åpen i et annet program")
+WAIT_COPY = msg("Den sladdede kopien kan ikke skrives ennå. Den er trolig åpen i et annet program")
 
 
 class WatchError(ValueError):
@@ -102,16 +103,16 @@ class WatchConfig:
 
     def validate(self) -> None:
         if not self.folder:
-            raise WatchError("Velg mappen som skal overvåkes.")
+            raise WatchError(msg("Velg mappen som skal overvåkes."))
         root = Path(self.folder)
         if not root.is_absolute() or not root.is_dir():
-            raise WatchError("Finner ikke mappen som skal overvåkes. Sjekk stien.")
+            raise WatchError(msg("Finner ikke mappen som skal overvåkes. Sjekk stien."))
         if self.redact:
             out = self.copy_dir()
             if not out.is_absolute():
-                raise WatchError("Skriv hele stien til mappen for sladdede kopier.")
+                raise WatchError(msg("Skriv hele stien til mappen for sladdede kopier."))
             if out.resolve() == root.resolve() or out.resolve() in root.resolve().parents:
-                raise WatchError("Sladdede kopier må ligge i en egen mappe: en undermappe, eller et helt annet sted.")
+                raise WatchError(msg("Sladdede kopier må ligge i en egen mappe: en undermappe, eller et helt annet sted."))
 
 
 @dataclass(frozen=True)
@@ -260,7 +261,7 @@ class WatchRun:
                 except OSError:
                     continue  # filen forsvant mens vi så på den
                 if len(out) > MAX_WATCHED_FILES:
-                    raise WatchError(f"Mappen har mer enn {MAX_WATCHED_FILES} dokumenter. Velg en mindre mappe.")
+                    raise WatchError(msg("Mappen har mer enn {n} dokumenter. Velg en mindre mappe.", n=MAX_WATCHED_FILES))
         return out
 
     # ------------------------------------------------------------ én runde
@@ -272,10 +273,10 @@ class WatchRun:
         try:
             current = self._snapshot(settings)
         except WatchError as exc:
-            self._set_error(str(exc))
+            self._set_error(text_of(exc))
             return []
         except OSError:
-            self._set_error("Får ikke lest mappen. Er den flyttet, eller er disken koblet fra? Vakten prøver igjen.")
+            self._set_error(msg("Får ikke lest mappen. Er den flyttet, eller er disken koblet fra? Vakten prøver igjen."))
             return []
         self._set_error("")
         with self.lock:
@@ -351,7 +352,7 @@ class WatchRun:
         """Tar med dokumentene som allerede lå i mappen da vakten ble slått på."""
         with self.lock:
             if self._prev is None:
-                raise WatchError("Vakten er ikke klar ennå. Prøv igjen om noen sekunder.")
+                raise WatchError(msg("Vakten er ikke klar ennå. Prøv igjen om noen sekunder."))
             for rel, m in self._prev.items():
                 self.pending[rel] = Pending(m.key)
                 self._known.pop(rel, None)
@@ -379,8 +380,8 @@ class WatchRun:
         if meta.key[1] > MAX_FILE_BYTES:
             self._done(rel, meta)
             return self._add(rel, status="error", level="gul",
-                             error=f"Filen er større enn {MAX_FILE_BYTES // 2**20} MB og er ikke skannet.",
-                             copy=self._no_copy(rel, "Filen er for stor.") if self.cfg.redact else None)
+                             error=msg("Filen er større enn {mb} MB og er ikke skannet.", mb=MAX_FILE_BYTES // 2**20),
+                             copy=self._no_copy(rel, msg("Filen er for stor.")) if self.cfg.redact else None)
         with tempfile.TemporaryDirectory(prefix="xlent-light-vakt-", ignore_cleanup_errors=True) as tmp:
             # Alt gjøres på et øyeblikksbilde: da er det sikkert at det som sladdes, er det som
             # ble skannet, og brukerens fil holdes åpen så kort som mulig.
@@ -408,7 +409,7 @@ class WatchRun:
                 if self.stop.is_set():
                     return None
                 copy, retry = None, False
-                if self.cfg.redact and not src.stem.endswith("_sladdet"):
+                if self.cfg.redact and not src.stem.endswith(tuple(COPY_SUFFIXES.values())):
                     copy, retry = self._make_copies(rel, batch, settings, Path(tmp) / "ut")
         if retry:
             self._wait(rel, WAIT_COPY, delay=True)
@@ -426,12 +427,12 @@ class WatchRun:
         unchecked = sum(1 for f in batch.files if f.status != "ok") + len(batch.skipped)
         status, error = "ok", ""
         if not batch.files:
-            status, error = "error", batch.skipped[0].reason if batch.skipped else "Ingen filer som kan skannes."
+            status, error = "error", batch.skipped[0].reason if batch.skipped else msg("Ingen filer som kan skannes.")
         elif len(batch.files) == 1 and not batch.skipped:
             f = batch.files[0]
-            status, error = f.status, f.error or ("Ingen tekst funnet (skannet PDF?)." if f.status == "not_checked" else "")
+            status, error = f.status, f.error or (msg("Ingen tekst funnet (skannet PDF?).") if f.status == "not_checked" else "")
         elif unchecked:
-            error = f"{unchecked} filer i ZIP-filen er ikke kontrollert."
+            error = plural(unchecked, "{n} fil i ZIP-filen er ikke kontrollert.", "{n} filer i ZIP-filen er ikke kontrollert.")
         level = batch.risk if batch.files else "gul"
         return self._add(rel, status=status, level=level, error=error, counts=counts, copy=copy)
 
@@ -487,8 +488,10 @@ class WatchRun:
                 continue
             with self.lock:
                 self.copies[rel].pop(base, None)
-        note = f"Ingen sladdet kopi: {reason}"
-        return {"ok": False, "path": "", "message": note + (" En eldre kopi ligger igjen og er utdatert." if kept else "")}
+        notes = [msg("Ingen sladdet kopi: {reason}", reason=reason)]
+        if kept:
+            notes.append(msg("En eldre kopi ligger igjen og er utdatert."))
+        return {"ok": False, "path": "", "message": join(notes, " ")}
 
     def _make_copies(self, rel: str, batch: BatchResult, settings: Settings, staging: Path) -> tuple[dict, bool]:
         """Lager sladdede kopier. Returnerer (resultat, prøv igjen senere)."""
@@ -496,10 +499,10 @@ class WatchRun:
         good = [o for o in outcomes if o.ok]
         bad = [o for o in outcomes if not o.ok]
         if not good:
-            return self._no_copy(rel, bad[0].message if bad else "Filen har ikke noe innhold som kan skannes."), False
+            return self._no_copy(rel, bad[0].message if bad else msg("Filen har ikke noe innhold som kan skannes.")), False
         out = self.cfg.copy_dir()
         old = dict(self.copies.get(rel, {}))
-        notes = [] if not bad else [f"{len(bad)} av {len(outcomes)} filer ble ikke sladdet og er ikke med."]
+        notes = [] if not bad else [msg("{n} av {total} filer ble ikke sladdet og er ikke med.", n=len(bad), total=len(outcomes))]
         last = ""
         try:
             for o in good:
@@ -510,7 +513,7 @@ class WatchRun:
                     target = out / previous.path
                 if target.exists() and not (previous and self._owned(previous)):
                     if previous:
-                        notes.append("Den forrige kopien er beholdt fordi den var endret, men er utdatert.")
+                        notes.append(msg("Den forrige kopien er beholdt fordi den var endret, men er utdatert."))
                     target = _free_name(out / base)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 mark_redacted_dir(out)
@@ -529,14 +532,15 @@ class WatchRun:
                 with self.lock:
                     self.copies[rel].pop(base, None)
         except OSError:
-            stale = bool(self.copies.get(rel))
-            return {"ok": False, "path": "", "message": "Kopien kan ikke skrives ennå. Vakten prøver igjen."
-                    + (" Kopien som ligger der, er utdatert." if stale else "")}, True
+            notes = [msg("Kopien kan ikke skrives ennå. Vakten prøver igjen.")]
+            if self.copies.get(rel):
+                notes.append(msg("Kopien som ligger der, er utdatert."))
+            return {"ok": False, "path": "", "message": join(notes, " ")}, True
         notes += sorted({o.message for o in good if o.message})
         left = sum(self._left_in_copy(f.findings, settings) for f in batch.files)
         if left:
-            notes.append(f"{left} funn er ikke sladdet (konfidensialitetsmarkører, firmanavn eller «mulige» funn).")
-        return {"ok": not bad, "path": last if len(good) == 1 else str(Path(last).parent), "message": " ".join(notes)}, False
+            notes.append(msg("{n} funn er ikke sladdet (konfidensialitetsmarkører, firmanavn eller «mulige» funn).", n=left))
+        return {"ok": not bad, "path": last if len(good) == 1 else str(Path(last).parent), "message": join(notes, " ")}, False
 
     def _owned(self, copy: Copy) -> bool:
         try:
@@ -556,7 +560,7 @@ class WatchRun:
             for r in self.results:
                 if r["id"] == result_id:
                     return self.root / r["file"]
-        raise WatchError("Filen er ikke i listen lenger.")
+        raise WatchError(msg("Filen er ikke i listen lenger."))
 
 
 def _free_name(path: Path) -> Path:
@@ -640,7 +644,7 @@ class FolderWatch:
 
     def include_existing(self) -> int:
         if not self.run:
-            raise WatchError("Slå på mappevakten først.")
+            raise WatchError(msg("Slå på mappevakten først."))
         return self.run.include_existing()
 
     def status(self) -> dict:
@@ -676,7 +680,7 @@ class FolderWatch:
             try:
                 news = run.round()
             except Exception as exc:  # vakten skal ikke stoppe i stillhet
-                run._set_error(f"Noe gikk galt i mappevakten ({type(exc).__name__}). Den prøver igjen.")
+                run._set_error(msg("Noe gikk galt i mappevakten ({error}). Den prøver igjen.", error=type(exc).__name__))
                 news = []
             with self._guard:
                 if run.stop.is_set():
@@ -701,12 +705,12 @@ class FolderWatch:
         parts = []
         if hits:
             top = max((r["risk"] for r in hits), key=risk.order)
-            what = "1 dokument har" if len(hits) == 1 else f"{len(hits)} dokumenter har"
-            parts.append(f"{what} sensitive funn. Høyeste nivå: {top}.")
+            parts.append(plural(len(hits), "{n} dokument har sensitive funn. Høyeste nivå: {level}.",
+                                "{n} dokumenter har sensitive funn. Høyeste nivå: {level}.", level=msg(top)))
         if failed:
-            parts.append("1 fil kunne ikke sladdes." if len(failed) == 1 else f"{len(failed)} filer kunne ikke sladdes.")
+            parts.append(plural(len(failed), "{n} fil kunne ikke sladdes.", "{n} filer kunne ikke sladdes."))
         try:
-            self.notifier("Mappevakt", " ".join(parts) + " Klikk for å se.")
+            self.notifier(tr(msg("Mappevakt")), tr(join([*parts, msg("Klikk for å se.")], " ")))
         except Exception:
             pass  # et varsel som ikke kan vises, skal ikke stoppe vakten; listen viser funnet
 

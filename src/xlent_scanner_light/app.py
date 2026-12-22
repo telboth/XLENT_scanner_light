@@ -18,6 +18,7 @@ import threading
 from pathlib import Path
 
 from xlent_scanner_light import __version__, desktop
+from xlent_scanner_light.i18n import msg, tr
 from xlent_scanner_light.instance import Instance
 from xlent_scanner_light.settings import app_data_dir
 from xlent_scanner_light.testpage import page_url, serve
@@ -120,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
     if outcome == "sent":
         return 0
     if outcome == "failed":
-        desktop.message_box("Programmet kjører allerede, men svarer ikke. Avslutt det i Oppgavebehandling og prøv igjen.")
+        desktop.message_box(msg("Programmet kjører allerede, men svarer ikke. Avslutt det i Oppgavebehandling og prøv igjen."))
         return 1
     system_tmp = tempfile.tempdir
     own_tmp = _use_own_temp()
@@ -142,6 +143,19 @@ def _use_own_temp() -> Path:
     own.mkdir(mode=0o700, parents=True, exist_ok=True)
     tempfile.tempdir = str(own)
     return own
+
+
+def _language_hook(window, get_tray):
+    """Det som ligger utenfor siden, men likevel følger språkvalget: filtypen i lagre-dialogen,
+    menyen ved klokken og menyvalget i Utforsker. Resten av dialogene følger Windows."""
+    def changed() -> None:
+        if isinstance(getattr(window, "localization", None), dict):
+            window.localization["windows.fileFilter.allFiles"] = tr(msg("Alle filer"))
+        desktop.translate_context_menu()
+        if (tray := get_tray()) is not None:
+            tray.language_changed()
+
+    return changed
 
 
 def _run_window(instance: Instance, paths: list[Path], minimized: bool) -> int:
@@ -166,6 +180,9 @@ def _run_window(instance: Instance, paths: list[Path], minimized: bool) -> int:
         url = page_url(server)
         window = webview.create_window(f"{TITLE} {__version__}", url, width=1320, height=900, min_size=(900, 600),
                                        hidden=minimized)
+        language_changed = _language_hook(window, lambda: tray)
+        language_changed()
+        handler.language_changed = staticmethod(language_changed)
         holder["ask"] = _save_dialog_for(window)
         holder["folder"] = _folder_dialog_for(window)
 

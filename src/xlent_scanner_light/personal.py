@@ -15,6 +15,7 @@ import re
 from dataclasses import dataclass
 
 from xlent_scanner_light.extract import Document
+from xlent_scanner_light.i18n import msg
 
 # ------------------------------------------------------------------ datoer
 _MONTHS = (
@@ -98,15 +99,15 @@ def detect_personal(doc: Document, person_blocks: set[int], groups: set[str]) ->
         text = b.text
         if "birth_date" in groups:
             for m in _BIRTH_RE.finditer(text):
-                out.append(PersonalHit("birth_date", m.group("v"), "sure", "dato etter «født/born/DOB»",
+                out.append(PersonalHit("birth_date", m.group("v"), "sure", msg("dato etter «født/born/DOB»"),
                                        i, m.start("v"), m.end("v")))
             if b.column_header and _BIRTH_HEADER_RE.match(b.column_header) and (m := _DATE_ONLY_RE.match(text)):
                 out.append(PersonalHit("birth_date", m.group("v"), "sure",
-                                       f"kolonne «{b.column_header.strip()}»", i, m.start("v"), m.end("v")))
+                                       msg("kolonne «{header}»", header=b.column_header.strip()), i, m.start("v"), m.end("v")))
         if "ethnicity" not in groups:
             continue
         for m in _ETH_LABEL_RE.finditer(text):
-            out.append(PersonalHit("ethnicity", m.group("v"), "sure", "merket felt for etnisitet",
+            out.append(PersonalHit("ethnicity", m.group("v"), "sure", msg("merket felt for etnisitet"),
                                    i, m.start("v"), m.end("v")))
         for sm in _SENTENCE.finditer(text):
             sentence = sm.group(0)
@@ -121,5 +122,5 @@ def detect_personal(doc: Document, person_blocks: set[int], groups: set[str]) ->
                     if any(h.block_index == i and s < h.end and h.start < e for h in out):
                         continue
                     out.append(PersonalHit("ethnicity", m.group("v"), "possible",
-                                           "opprinnelse knyttet til person", i, s, e))
+                                           msg("opprinnelse knyttet til person"), i, s, e))
     return out

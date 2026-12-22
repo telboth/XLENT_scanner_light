@@ -15,6 +15,7 @@ from pathlib import Path
 
 from xlent_scanner_light import __version__, risk
 from xlent_scanner_light.feedback import without_quotes
+from xlent_scanner_light.i18n import join, language, msg, tr, tr_deep
 from xlent_scanner_light.scan import BatchResult, Finding
 
 LEVEL_TEXT = {"sure": "sikker", "possible": "mulig"}
@@ -36,7 +37,7 @@ def _value(f: Finding, include_values: bool) -> str:
 
 
 def _reason(f: Finding, include_values: bool) -> str:
-    text = f.reason or ", ".join(f"{n} ({w:+g})" for n, w in f.signals)
+    text = f.reason or join(msg("{name} ({weight})", name=n, weight=f"{w:+g}") for n, w in f.signals)
     return text if include_values else without_quotes(text)
 
 
@@ -48,7 +49,7 @@ def build(batch: BatchResult, include_values: bool = False) -> dict:
         "source": batch.source,
         "values_included": include_values,
         "risk": batch.risk,
-        "risk_summary": risk.SUMMARY[batch.risk],
+        "risk_summary": msg(risk.SUMMARY[batch.risk]),
         "risk_counts": batch.risk_counts(),
         "seconds": batch.seconds,
         "cancelled": batch.cancelled,
@@ -61,13 +62,14 @@ def build(batch: BatchResult, include_values: bool = False) -> dict:
                 "error": f.error,
                 "warnings": f.warnings,
                 "risk": f.risk,
-                "action": risk.ACTION[f.risk],
+                "action": msg(risk.ACTION[f.risk]),
                 "counts": f.counts(),
                 "findings": [
                     {
                         "category": x.label,
+                        "category_id": x.category,
                         "value": _value(x, include_values),
-                        "level": LEVEL_TEXT.get(x.level, x.level),
+                        "level": msg(LEVEL_TEXT.get(x.level, x.level)),
                         "severity": x.severity,
                         "location": x.location,
                         "reason": _reason(x, include_values),
@@ -82,6 +84,7 @@ def build(batch: BatchResult, include_values: bool = False) -> dict:
 
 
 def to_json(batch: BatchResult, include_values: bool = False) -> str:
+    """For andre programmer: alltid norske verdier, uavhengig av språket i grensesnittet."""
     return json.dumps(build(batch, include_values), ensure_ascii=False, indent=2)
 
 
@@ -96,39 +99,44 @@ CSV_HEADER = ["Fil", "Risiko", "Kategori", "Verdi", "Nivå", "Alvorlighet", "Hvo
 
 def to_csv(batch: BatchResult, include_values: bool = False) -> str:
     """Én rad per funn; filer uten funn får én rad. Semikolon og BOM, slik at Excel åpner den riktig."""
-    data = build(batch, include_values)
+    data = tr_deep(build(batch, include_values))
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";", lineterminator="\r\n")
-    w.writerow(CSV_HEADER)
+    w.writerow([tr(msg(h)) for h in CSV_HEADER])
     for f in data["files"]:
         if not f["findings"]:
-            note = f["error"] or ("Ikke kontrollert" if f["status"] == "not_checked" else "Ingen funn")
-            w.writerow([_cell(v) for v in (f["file"], f["risk"], "", "", "", "", "", note)])
+            note = f["error"] or tr(msg("Ikke kontrollert") if f["status"] == "not_checked" else msg("Ingen funn"))
+            w.writerow([_cell(v) for v in (f["file"], tr(msg(f["risk"])), "", "", "", "", "", note)])
         for x in f["findings"]:
-            w.writerow([_cell(v) for v in (f["file"], f["risk"], x["category"], x["value"], x["level"],
-                                           x["severity"], x["location"], x["reason"])])
+            w.writerow([_cell(v) for v in (f["file"], tr(msg(f["risk"])), x["category"], x["value"], x["level"],
+                                           tr(msg(x["severity"])), x["location"], x["reason"])])
     for s in data["skipped"]:
-        w.writerow([_cell(v) for v in (s["file"], "hoppet over", "", "", "", "", "", s["reason"])])
+        w.writerow([_cell(v) for v in (s["file"], tr(msg("hoppet over")), "", "", "", "", "", s["reason"])])
     return "\ufeff" + buf.getvalue()
 
 
 def to_html(batch: BatchResult, include_values: bool = False) -> str:
-    data = build(batch, include_values)
-    e = html.escape
+    data = tr_deep(build(batch, include_values))
+
+    def e(text) -> str:
+        return html.escape(tr(text))
+
+    def head(*names: str) -> str:
+        return "<tr>" + "".join(f"<th>{e(msg(n))}</th>" for n in names) + "</tr>"
 
     def badge(level: str) -> str:
-        return f'<span class="b" style="background:{_COLORS[level]}">{e(level)}</span>'
+        return f'<span class="b" style="background:{_COLORS[level]}">{e(msg(level))}</span>'
 
     rows = []
     for f in sorted(data["files"], key=lambda f: (-risk.order(f["risk"]), f["file"])):
-        counts = ", ".join(f"{e(k)}: {v}" for k, v in f["counts"].items()) or "Ingen funn"
+        counts = ", ".join(f"{e(k)}: {v}" for k, v in f["counts"].items()) or e(msg("Ingen funn"))
         if f["error"]:
             counts = e(f["error"])
         elif f["status"] == "not_checked":
-            counts += " · ikke kontrollert (ingen tekst funnet)"
+            counts += " · " + e(msg("ikke kontrollert (ingen tekst funnet)"))
         detail = ""
         if f["findings"]:
-            detail = "<details><summary>Vis funn</summary><table class='in'><tr><th>Kategori</th><th>Verdi</th><th>Nivå</th><th>Hvor</th><th>Begrunnelse</th></tr>" + "".join(
+            detail = f"<details><summary>{e(msg('Vis funn'))}</summary><table class='in'>" + head("Kategori", "Verdi", "Nivå", "Hvor", "Begrunnelse") + "".join(
                 f"<tr><td>{e(x['category'])}</td><td><code>{e(x['value'])}</code></td><td>{e(x['level'])}</td>"
                 f"<td>{e(x['location'])}</td><td class='m'>{e(x['reason'])}</td></tr>"
                 for x in f["findings"]
@@ -136,16 +144,21 @@ def to_html(batch: BatchResult, include_values: bool = False) -> str:
         rows.append(f"<tr><td>{e(f['file'])}</td><td>{badge(f['risk'])}</td><td>{counts}{detail}</td></tr>")
     skipped = ""
     if data["skipped"]:
-        skipped = "<h2>Hoppet over</h2><table><tr><th>Fil</th><th>Årsak</th></tr>" + "".join(
+        skipped = f"<h2>{e(msg('Hoppet over'))}</h2><table>" + head("Fil", "Årsak") + "".join(
             f"<tr><td>{e(s['file'])}</td><td>{e(s['reason'])}</td></tr>" for s in data["skipped"]
         ) + "</table>"
     counts = " · ".join(f"{badge(k)} {v}" for k, v in data["risk_counts"].items())
-    values_note = ("Funnverdiene står i klartekst. Behandle rapporten som sensitiv." if include_values
-                   else "Funnverdiene er maskert.")
+    values_note = (msg("Funnverdiene står i klartekst. Behandle rapporten som sensitiv.") if include_values
+                   else msg("Funnverdiene er maskert."))
+    files_note = msg("{n} filer på {seconds} s", n=len(data["files"]), seconds=data["seconds"])
+    cancelled = ""
+    if data["cancelled"]:
+        cancelled = (f"<p><b>{e(msg('Skanningen ble avbrutt.'))}</b> "
+                     f"{e(msg('Rapporten gjelder bare filene som ble skannet.'))}</p>")
     return f"""<!DOCTYPE html>
-<html lang="no"><head><meta charset="utf-8">
+<html lang="{language()}"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>Skannerapport – {e(data['source'])}</title>
+<title>{e(msg('Skannerapport'))} – {e(data['source'])}</title>
 <style>
 body {{ font:14px/1.5 system-ui,"Segoe UI",sans-serif; color:#1d2330; margin:24px; }}
 h1 {{ font-size:20px; margin:0 0 4px; }} h2 {{ font-size:16px; margin-top:24px; }}
@@ -155,14 +168,14 @@ th {{ font-size:12px; color:#5d6675; text-transform:uppercase; }}
 table.in {{ margin-top:6px; font-size:13px; }}
 .b {{ color:#fff; border-radius:999px; padding:1px 8px; font-size:12px; }}
 </style></head><body>
-<h1>Skannerapport: {e(data['source'])}</h1>
-<p class="m">XLENT scanner light {e(data['version'])} · {e(data['created'])} · {len(data['files'])} filer på {data['seconds']} s · {e(values_note)}</p>
-<p>Samlet: {badge(data['risk'])} {e(data['risk_summary'])}</p>
+<h1>{e(msg('Skannerapport'))}: {e(data['source'])}</h1>
+<p class="m">XLENT scanner light {e(data['version'])} · {e(data['created'])} · {e(files_note)} · {e(values_note)}</p>
+<p>{e(msg('Samlet'))}: {badge(data['risk'])} {e(data['risk_summary'])}</p>
 <p>{counts}</p>
-{"<p><b>Skanningen ble avbrutt.</b> Rapporten gjelder bare filene som ble skannet.</p>" if data["cancelled"] else ""}
-<table><tr><th>Fil</th><th>Risiko</th><th>Funn</th></tr>{"".join(rows)}</table>
+{cancelled}
+<table>{head("Fil", "Risiko", "Funn")}{"".join(rows)}</table>
 {skipped}
-<p class="m">Verktøyet finner ikke alt. Les gjennom dokumentene før deling.</p>
+<p class="m">{e(msg("Verktøyet finner ikke alt. Les gjennom dokumentene før deling."))}</p>
 </body></html>
 """
 
@@ -174,7 +187,7 @@ MEDIA = {".json": "application/json", ".csv": "text/csv", ".html": "text/html", 
 def render(batch: BatchResult, fmt: str, include_values: bool = False) -> str:
     fmt = fmt if fmt.startswith(".") else "." + fmt
     if fmt not in FORMATS:
-        raise ValueError(f"Ukjent rapportformat {fmt}. Bruk .html, .csv eller .json.")
+        raise ValueError(msg("Ukjent rapportformat {format}. Bruk .html, .csv eller .json.", format=fmt))
     return FORMATS[fmt](batch, include_values)
 
 

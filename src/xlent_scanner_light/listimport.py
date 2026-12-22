@@ -25,6 +25,7 @@ from xlent_scanner_light.extract import (
     check_spans,
     decode_text,
 )
+from xlent_scanner_light.i18n import join, msg
 from xlent_scanner_light.settings import MAX_ENTRIES, clean_entries
 from xlent_scanner_light.wordlists import load_lexicon, load_wordlists, normalize
 
@@ -111,19 +112,19 @@ def risk_reason(text: str) -> str | None:
     som regel spesifikke nok; det er korte og vanlige enkeltord som er problemet."""
     key = normalize(" ".join(text.split()))
     if not any(c.isalpha() for c in key):
-        return "bare tall eller tegn"
+        return msg("bare tall eller tegn")
     if len(key) <= 3:
-        return "svært kort"
+        return msg("svært kort")
     if " " in key:
         return None
     if key in _lexicon_words():
-        return "vanlig ord"
+        return msg("vanlig ord")
     words = load_wordlists()
     if words.is_place(key):
-        return "stedsnavn"
+        return msg("stedsnavn")
     info = words.first(key)
     if info is not None and info.bucket >= 3:
-        return "vanlig fornavn"
+        return msg("vanlig fornavn")
     return None
 
 
@@ -140,24 +141,25 @@ def read_list(path: str | Path, kind: str = "clients") -> ListFile:
     p = Path(path)
     suffix = p.suffix.lower()
     if suffix in _OLD_FORMATS:
-        raise UnsupportedFormat(f"Gamle {suffix}-filer støttes ikke. Åpne filen og lagre den som {_OLD_FORMATS[suffix]}.")
+        raise UnsupportedFormat(msg("Gamle {suffix}-filer støttes ikke. Åpne filen og lagre den som {new}.",
+                                    suffix=suffix, new=_OLD_FORMATS[suffix]))
     readers = {".xlsx": _xlsx, ".csv": _csv, ".docx": _docx, ".txt": _txt}
     if suffix not in readers:
-        raise UnsupportedFormat("Velg en Excel-fil (.xlsx), CSV-fil, Word-fil (.docx) eller tekstfil (.txt).")
+        raise UnsupportedFormat(msg("Velg en Excel-fil (.xlsx), CSV-fil, Word-fil (.docx) eller tekstfil (.txt)."))
     out = ListFile()
     try:
         readers[suffix](p, out)
     except (zipfile.BadZipFile, KeyError, ValueError) as exc:
         if isinstance(exc, UnsupportedFormat):
             raise
-        raise UnsupportedFormat("Filen kunne ikke leses. Er den passordbeskyttet eller skadet? "
-                                "Åpne den, lagre en kopi uten passord og prøv igjen.") from exc
+        raise UnsupportedFormat(msg("Filen kunne ikke leses. Er den passordbeskyttet eller skadet? "
+                                    "Åpne den, lagre en kopi uten passord og prøv igjen.")) from exc
     out.columns = [c for c in out.columns if c.values]
     if not out.columns:
-        raise UnsupportedFormat("Fant ingen tekst å hente i filen.")
+        raise UnsupportedFormat(msg("Fant ingen tekst å hente i filen."))
     out.columns.sort(key=lambda c: -_score(c, kind))  # stabil: ellers samme rekkefølge som i filen
     if len(out.columns) > MAX_COLUMNS:
-        out.notes.append(f"Filen har {len(out.columns)} kolonner. Bare {MAX_COLUMNS} vises.")
+        out.notes.append(msg("Filen har {n} kolonner. Bare {max} vises.", n=len(out.columns), max=MAX_COLUMNS))
         out.columns = out.columns[:MAX_COLUMNS]
     return out
 
@@ -230,7 +232,7 @@ def _table(rows: list[list[str]], where: str, out: ListFile) -> None:
     body = rows[head + 1:] if head is not None else rows
     for i in range(max(map(len, rows))):
         name = " ".join(header[i].split()) if i < len(header) else ""
-        label = ", ".join(x for x in (where, name or f"kolonne {_letter(i)}") if x)
+        label = join(x for x in (where, name or msg("kolonne {letter}", letter=_letter(i))) if x)
         out.columns.append(_column(label, name, (r[i] for r in body if i < len(r))))
 
 
@@ -255,10 +257,10 @@ def _xlsx(path: Path, out: ListFile) -> None:
             rows = []
             for n, row in enumerate(ws.iter_rows(values_only=True)):
                 if n >= MAX_ROWS:
-                    out.notes.append(f"Arket «{ws.title}» er langt. Bare de første {MAX_ROWS} radene er lest.")
+                    out.notes.append(msg("Arket «{sheet}» er langt. Bare de første {max} radene er lest.", sheet=ws.title, max=MAX_ROWS))
                     break
                 rows.append([_cell(v) for v in row])
-            _table(rows, f"Ark {ws.title}", out)
+            _table(rows, msg("Ark {sheet}", sheet=ws.title), out)
     finally:
         wb.close()
 
@@ -288,7 +290,7 @@ def _csv(path: Path, out: ListFile) -> None:
     else:
         rows = [[" ".join(c.split()) for c in row] for row in csv.reader(io.StringIO(text), delimiter=delimiter)]
     if len(rows) > MAX_ROWS:
-        out.notes.append(f"Filen er lang. Bare de første {MAX_ROWS} radene er lest.")
+        out.notes.append(msg("Filen er lang. Bare de første {max} radene er lest.", max=MAX_ROWS))
     _table(rows[:MAX_ROWS], "", out)
 
 
@@ -303,7 +305,7 @@ def _lines(lines: list[str], where: str, out: ListFile) -> None:
         lines = [_BULLET.sub("", ln) for ln in lines]
     kept = [ln for ln in lines if not _prose(ln.strip())]
     if len(kept) < len(lines):
-        out.notes.append(f"{len(lines) - len(kept)} avsnitt så ut som vanlig tekst og er ikke tatt med.")
+        out.notes.append(msg("{n} avsnitt så ut som vanlig tekst og er ikke tatt med.", n=len(lines) - len(kept)))
     header = ""
     if kept and _is_header(kept[0]):
         header, kept = kept[0].strip(" :"), kept[1:]
@@ -325,12 +327,12 @@ def _docx(path: Path, out: ListFile) -> None:
         style = (para.style.name or "").lower() if para.style is not None else ""
         if not style.startswith(("heading", "overskrift", "title", "tittel")):
             lines += para.text.split("\n")
-    _lines(lines, "Avsnitt og punktlister", out)
+    _lines(lines, msg("Avsnitt og punktlister"), out)
     for t, table in enumerate(d.tables, start=1):
         rows = [[" ".join(cell.text.split()) for cell in row.cells] for row in table.rows[:MAX_ROWS]]
-        _table(rows, f"Tabell {t}", out)
+        _table(rows, msg("Tabell {n}", n=t), out)
 
 
 def _txt(path: Path, out: ListFile) -> None:
     text, _enc = decode_text(path.read_bytes())
-    _lines(text.splitlines(), "Linjer", out)
+    _lines(text.splitlines(), msg("Linjer"), out)

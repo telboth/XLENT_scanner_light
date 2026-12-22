@@ -14,6 +14,8 @@ En ny funntype trenger en tekst i FINDINGS, og en ny gruppe i innstillingene en 
 """
 from __future__ import annotations
 
+from xlent_scanner_light.i18n import msg
+
 # Per kategori (Finding.category).
 FINDINGS = {
     "person_name": "Navn på en person. Programmet vurderer ordlister og ordene rundt, så uvanlige navn kan glippe og vanlige ord kan bli tatt med.",
@@ -110,4 +112,5 @@ TOPICS = {
 
 def all_texts() -> dict[str, str]:
     """Alle tekster med nøkkelen siden bruker («funn.email», «gruppe.url», «liste.deny»)."""
-    return {**{f"funn.{k}": v for k, v in FINDINGS.items()}, **{f"gruppe.{k}": v for k, v in GROUPS.items()}, **TOPICS}
+    texts = {**{f"funn.{k}": v for k, v in FINDINGS.items()}, **{f"gruppe.{k}": v for k, v in GROUPS.items()}, **TOPICS}
+    return {k: msg(v) for k, v in texts.items()}

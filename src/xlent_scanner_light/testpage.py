@@ -31,8 +31,19 @@ from xlent_scanner_light.extract import (
     UnsupportedFormat,
     extract,
     extract_text,
+    unsupported,
 )
 from xlent_scanner_light.helptexts import all_texts
+from xlent_scanner_light.i18n import (
+    join,
+    language,
+    msg,
+    set_language,
+    strings,
+    text_of,
+    tr,
+    tr_deep,
+)
 from xlent_scanner_light.instance import OpenQueue
 from xlent_scanner_light.listimport import (
     LIST_SUFFIXES,
@@ -47,8 +58,9 @@ from xlent_scanner_light.pattern_examples import (
     try_patterns,
 )
 from xlent_scanner_light.patterns import CATEGORIES
-from xlent_scanner_light.pseudonym import Mapping, document_text
+from xlent_scanner_light.pseudonym import Mapping, code_word, document_text
 from xlent_scanner_light.redact import copy_name, redact, targets_from_findings
+from xlent_scanner_light.report import LEVEL_TEXT
 from xlent_scanner_light.report import render as render_report
 from xlent_scanner_light.scan import (
     LABELS,
@@ -64,6 +76,7 @@ from xlent_scanner_light.settings import (
     MAX_ENTRIES,
     OPTIONAL_GROUPS,
     Settings,
+    app_data_dir,
     clean_entries,
     format_patterns_text,
     load_settings,
@@ -90,7 +103,7 @@ def finding_json(f: Finding) -> dict:
         "key": f.category,
         "kind": "name" if f.category == "person_name" else "email" if f.category == "email" else "other",
         "text": f.text,
-        "level": "sikker" if f.level == "sure" else "mulig",
+        "level": LEVEL_TEXT[f.level],
         "severity": f.severity,
         "score": f.score,
         "location": f.location,
@@ -99,6 +112,9 @@ def finding_json(f: Finding) -> dict:
         "block": f.block_index,
         "start": f.start,
         "end": f.end,
+        # Til tilbakemeldingen om feiltreff, som skal være lik uansett språk i grensesnittet.
+        "feedback": {"key": f.category, "level": LEVEL_TEXT[f.level], "score": f.score, "reason": str(f.reason),
+                     "signals": [{"name": str(n), "weight": w} for n, w in f.signals], "location": str(f.location)},
     }
 
 
@@ -129,7 +145,8 @@ def analyze_document(doc, settings: Settings | None = None) -> dict:
         "status": doc.status,
         "warnings": doc.warnings
         + (
-            [f"Dokumentet har {len(doc.blocks)} tekstblokker. Alle er analysert, men bare de første {MAX_SHOWN_BLOCKS} vises."]
+            [msg("Dokumentet har {n} tekstblokker. Alle er analysert, men bare de første {max} vises.",
+                 n=len(doc.blocks), max=MAX_SHOWN_BLOCKS)]
             if len(doc.blocks) > MAX_SHOWN_BLOCKS
             else []
         ),
@@ -142,7 +159,7 @@ def analyze_document(doc, settings: Settings | None = None) -> dict:
             "names_possible": sum(1 for f in found if f.category == "person_name" and f.level == "possible"),
             "other": {
                 label: n
-                for label in [LABELS[c] for c in (*CATEGORIES, "blacklist")]
+                for label in [msg(LABELS[c]) for c in (*CATEGORIES, "blacklist")]
                 if (n := sum(1 for f in found if f.label == label))
             },
         },
@@ -162,6 +179,8 @@ JSON_ROUTES = {
     "/job-status": "r_job_status",
     "/job-cancel": "r_job_cancel",
     "/batch-file": "r_batch_file",
+    "/batch-get": "r_batch_get",
+    "/language-set": "r_language_set",
     "/report": "r_report",
     "/redact-batch": "r_redact_batch",
     "/settings-get": "r_settings_get",
@@ -191,12 +210,12 @@ TIMED_ROUTES = {"/analyze-text", "/analyze-file", "/redact-file", "/scan-upload"
 
 def _friendly(exc: Exception) -> str:
     if isinstance(exc, FileNotFoundError):
-        return "Finner ikke mappen eller filen. Sjekk stien."
+        return msg("Finner ikke mappen eller filen. Sjekk stien.")
     if isinstance(exc, PermissionError):
-        return "Programmet har ikke tilgang til mappen eller filen."
+        return msg("Programmet har ikke tilgang til mappen eller filen.")
     if isinstance(exc, NotADirectoryError):
-        return "Stien er ikke en mappe."
-    return str(exc)
+        return msg("Stien er ikke en mappe.")
+    return text_of(exc)
 
 
 def batch_json(batch: BatchResult) -> dict:
@@ -218,7 +237,7 @@ def batch_json(batch: BatchResult) -> dict:
         "source": batch.source,
         "default_out": str(default_out) if default_out else "",
         "risk": batch.risk,
-        "risk_summary": risk.SUMMARY[batch.risk],
+        "risk_summary": msg(risk.SUMMARY[batch.risk]),
         "risk_counts": batch.risk_counts(),
         "seconds": batch.seconds,
         "cancelled": batch.cancelled,
@@ -262,7 +281,7 @@ class BatchState:
             if self._busy():
                 if extra_tmp:
                     shutil.rmtree(extra_tmp, ignore_errors=True)
-                raise UnsupportedFormat("En jobb kjører allerede. Vent eller avbryt den først.")
+                raise UnsupportedFormat(msg("En jobb kjører allerede. Vent eller avbryt den først."))
             self._reset()
             if extra_tmp:
                 self.extra_tmp.append(extra_tmp)
@@ -273,7 +292,7 @@ class BatchState:
             self.scanner = Scanner(load_settings())
             self._cancel = threading.Event()
             self.job = {"kind": "scan", "state": "running", "done": 0, "total": 0, "current": "",
-                        "source": sources[0].name if len(sources) == 1 else f"{len(sources)} valgte"}
+                        "source": sources[0].name if len(sources) == 1 else msg("{n} valgte", n=len(sources))}
             scanner, cancel = self.scanner, self._cancel
 
         def run():
@@ -296,9 +315,9 @@ class BatchState:
     def start_redact(self, out_dir: Path, include_possible: bool) -> dict:
         with self.lock:
             if self._busy():
-                raise UnsupportedFormat("En jobb kjører allerede. Vent eller avbryt den først.")
+                raise UnsupportedFormat(msg("En jobb kjører allerede. Vent eller avbryt den først."))
             if self.batch is None:
-                raise UnsupportedFormat("Skann en mappe først.")
+                raise UnsupportedFormat(msg("Skann en mappe først."))
             batch = self.batch
             self.job = {"kind": "redact", "state": "running", "done": 0, "total": len(batch.files), "current": ""}
 
@@ -327,13 +346,13 @@ class BatchState:
 
     def batch_for_report(self) -> BatchResult:
         if self.batch is None:
-            raise UnsupportedFormat("Skann en mappe først.")
+            raise UnsupportedFormat(msg("Skann en mappe først."))
         return self.batch
 
     def file_detail(self, index: int) -> dict:
         batch = self.batch_for_report()
         if not 0 <= index < len(batch.files):
-            raise UnsupportedFormat("Ukjent fil.")
+            raise UnsupportedFormat(msg("Ukjent fil."))
         return {"findings": [finding_json(x) for x in batch.files[index].findings]}
 
 
@@ -358,6 +377,8 @@ class Handler(BaseHTTPRequestHandler):
     # I programvinduet: hent vinduet frem, og avslutt programmet.
     show_window = None
     quit_app = None
+    # I programvinduet: oppdater menyen ved klokken og annet utenfor siden når språket byttes.
+    language_changed = None
 
     def log_message(self, fmt, *args):  # ingen logging av innhold
         pass
@@ -386,7 +407,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _json(self, status: int, data: dict) -> None:
-        self._send(status, json.dumps(data, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+        self._send(status, json.dumps(tr_deep(data), ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
 
     def do_GET(self):
         if not self._host_ok():
@@ -399,14 +420,15 @@ class Handler(BaseHTTPRequestHandler):
         if not self._page_key_ok():
             # Siden inneholder tokenet, og 127.0.0.1 kan nås av alle som er logget på maskinen.
             # Adressen med nøkkelen kjenner bare vinduet (eller nettleseren) programmet åpnet selv.
-            return self._send(HTTPStatus.FORBIDDEN, "Siden må åpnes fra programmet. Er programmet startet på nytt, "
-                              "bruk adressen det viser ved oppstart.".encode(), "text/plain; charset=utf-8")
+            return self._send(HTTPStatus.FORBIDDEN, tr(msg("Siden må åpnes fra programmet. Er programmet startet på nytt, "
+                              "bruk adressen det viser ved oppstart.")).encode(), "text/plain; charset=utf-8")
         nonce = secrets.token_urlsafe(16)
         page = PAGE.replace("__NONCE__", nonce).replace("__TOKEN__", self.token).replace("__VERSION__", __version__)
-        page = page.replace("__HELP__", json.dumps(all_texts(), ensure_ascii=False).replace("</", "<\\/"))
+        page = page.replace("__I18N__", json.dumps(self._language_json(), ensure_ascii=False).replace("</", "<\\/"))
+        page = page.replace("__DATA_DIR__", html.escape(str(app_data_dir())))
         page = page.replace("__APP__", "true" if self.app_mode else "false")
-        page = page.replace("__TITLE__", "XLENT scanner light" if self.app_mode else "XLENT scanner light – testside")
-        page = page.replace("__HEADING__", "Scanner light" if self.app_mode else "Scanner light – testside")
+        page = page.replace("__TITLE__", "XLENT scanner light" if self.app_mode else f"XLENT scanner light – {tr(msg('testside'))}")
+        page = page.replace("__HEADING__", "Scanner light" if self.app_mode else f"Scanner light – {tr(msg('testside'))}")
         page = page.replace("__SUFFIXES__", ", ".join(sorted(SUPPORTED_SUFFIXES)))
         self._send(HTTPStatus.OK, page.encode("utf-8"), "text/html; charset=utf-8", nonce)
 
@@ -417,23 +439,23 @@ class Handler(BaseHTTPRequestHandler):
             _log("Avvist forespørsel: siden er fra en tidligere oppstart, eller kom fra en annen side.")
             return self._json(
                 HTTPStatus.FORBIDDEN,
-                {"error": "Siden hører til en tidligere oppstart av testsiden. Bruk vinduet som åpnet seg sist."},
+                {"error": msg("Siden hører til en tidligere oppstart av testsiden. Bruk vinduet som åpnet seg sist.")},
             )
         if length > MAX_UPLOAD:
             self._drain(length)  # les ut hele forespørselen, ellers ser nettleseren et brutt samband
             _log(f"Avvist: filen er {length / 1e6:.1f} MB (grense {MAX_UPLOAD // 2**20} MB).")
             return self._json(
-                HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": f"Filen er større enn {MAX_UPLOAD // 2**20} MB."}
+                HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": msg("Filen er større enn {mb} MB.", mb=MAX_UPLOAD // 2**20)}
             )
         started = time.monotonic()
         try:
             if self.path in JSON_ROUTES:
                 if not (self.headers.get("Content-Type") or "").startswith("application/json"):
                     self._drain(length)
-                    return self._json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "Forventet JSON."})
+                    return self._json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": msg("Forventet JSON.")})
                 body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
                 if not isinstance(body, dict):
-                    raise UnsupportedFormat("Forventet et JSON-objekt.")
+                    raise UnsupportedFormat(msg("Forventet et JSON-objekt."))
                 return getattr(self, JSON_ROUTES[self.path])(body)
             if self.path in {"/analyze-file", "/redact-file", "/ai-encode-file"}:
                 # Filen strømmes rett til en midlertidig mappe og slettes når svaret er sendt.
@@ -444,7 +466,7 @@ class Handler(BaseHTTPRequestHandler):
                     if self.path == "/ai-encode-file":
                         doc = extract(src)
                         if doc.status == "not_checked":
-                            raise UnsupportedFormat("Filen har ingen tekst som kan leses, så den kan ikke gjøres klar.")
+                            raise UnsupportedFormat(msg("Filen har ingen tekst som kan leses, så den kan ikke gjøres klar."))
                         skip = set(unquote(self.headers.get("X-Skip") or "").split(","))
                         result = self._ai_encode(document_text(doc), doc, skip)
                         result["warnings"] = doc.warnings
@@ -467,7 +489,7 @@ class Handler(BaseHTTPRequestHandler):
             self._drain(length)
         except (UnsupportedFormat, NoDialog) as exc:
             _log(f"{self.path}: {exc}")
-            return self._json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+            return self._json(HTTPStatus.BAD_REQUEST, {"error": text_of(exc)})
         except (FileNotFoundError, NotADirectoryError, PermissionError, ValueError) as exc:
             _log(f"{self.path}: {type(exc).__name__}")
             return self._json(HTTPStatus.BAD_REQUEST, {"error": _friendly(exc)})
@@ -477,40 +499,54 @@ class Handler(BaseHTTPRequestHandler):
             _log(f"{self.path}: FEIL {type(exc).__name__} i {Path(tb.filename).name}:{tb.lineno} ({length / 1e6:.1f} MB)")
             return self._json(
                 HTTPStatus.INTERNAL_SERVER_ERROR,
-                {"error": f"Noe gikk galt ({type(exc).__name__}). Se vinduet der programmet kjører."},
+                {"error": msg("Noe gikk galt ({error}). Se vinduet der programmet kjører.", error=type(exc).__name__)},
             )
         finally:
             if self.path in TIMED_ROUTES:
                 _log(f"{self.path}: {length / 1e6:.1f} MB på {time.monotonic() - started:.2f} s")
-        return self._json(HTTPStatus.NOT_FOUND, {"error": "Ukjent adresse."})
+        return self._json(HTTPStatus.NOT_FOUND, {"error": msg("Ukjent adresse.")})
 
     # ------------------------------------------------------------ JSON-ruter
+    def _language_json(self) -> dict:
+        return {"language": language(), "strings": strings(language()), "help": tr_deep(all_texts())}
+
+    def r_language_set(self, body: dict):
+        set_language(str(body.get("language")))
+        if self.language_changed is not None:
+            self.language_changed()
+        return self._json(HTTPStatus.OK, self._language_json())
+
+    def r_batch_get(self, body: dict):
+        """Siste mappeskanning på nytt, når språket er byttet. Tom hvis det ikke finnes noen."""
+        batch = self.state.batch
+        return self._json(HTTPStatus.OK, {"result": batch_json(batch) if batch else None})
+
     def r_analyze_text(self, body: dict):
         text = body.get("text", "")
         if not isinstance(text, str):
-            raise UnsupportedFormat("Forventet tekst.")
+            raise UnsupportedFormat(msg("Forventet tekst."))
         return self._json(HTTPStatus.OK, analyze_document(extract_text(text), load_settings()))
 
     # Tekst til AI og tilbake (se pseudonym.py)
     def _ai_encode(self, text: str, doc, skip: set[str]) -> dict:
         settings = load_settings()
         r = self.mapping.pseudonymize(text, find_all(doc, settings), settings, skip)
-        return {"text": r.text, "replaced": r.replaced, "counts": r.counts, "remaining": r.remaining, "kept": r.kept,
+        return {"text": r.text, "names": {k: code_word(k) for k in {*r.counts, *skip} if k}, "replaced": r.replaced, "counts": r.counts, "remaining": r.remaining, "kept": r.kept,
                 "already": r.already, "codes": [{"code": c, "value": v} for c, v in r.codes], "total": len(self.mapping)}
 
     def r_ai_encode(self, body: dict):
         text, skip = body.get("text", ""), body.get("skip") or []
         if not isinstance(text, str) or not isinstance(skip, list) or not text.strip():
-            raise UnsupportedFormat("Lim inn tekst først.")
+            raise UnsupportedFormat(msg("Lim inn tekst først."))
         return self._json(HTTPStatus.OK, self._ai_encode(text, extract_text(text), {str(s) for s in skip}))
 
     def r_ai_restore(self, body: dict):
         text = body.get("text", "")
         if not isinstance(text, str) or not text.strip():
-            raise UnsupportedFormat("Lim inn svaret fra AI-tjenesten først.")
+            raise UnsupportedFormat(msg("Lim inn svaret fra AI-tjenesten først."))
         if not len(self.mapping):
-            raise UnsupportedFormat("Programmet har ingen koder å sette tilbake. Koblingen er tømt, eller "
-                                    "programmet er startet på nytt. Gjør klar den opprinnelige teksten på nytt.")
+            raise UnsupportedFormat(msg("Programmet har ingen koder å sette tilbake. Koblingen er tømt, eller "
+                                        "programmet er startet på nytt. Gjør klar den opprinnelige teksten på nytt."))
         r = self.mapping.restore(text)
         return self._json(HTTPStatus.OK, {"text": r.text, "html": r.html, "replaced": r.replaced, "unknown": r.unknown,
                                           "uncertain": r.uncertain, "unused": r.unused})
@@ -521,14 +557,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def r_pick_folder(self, body: dict):
         if self.folder_dialog is None:
-            return self._json(HTTPStatus.BAD_REQUEST, {"error": "Skriv inn stien til mappen."})
+            return self._json(HTTPStatus.BAD_REQUEST, {"error": msg("Skriv inn stien til mappen.")})
         path = self.folder_dialog()
         return self._json(HTTPStatus.OK, {"path": path or "", "cancelled": not path})
 
     def r_scan_start(self, body: dict):
         path = str(body.get("path") or "").strip().strip('"')
         if not path:
-            raise UnsupportedFormat("Velg eller skriv inn en mappe.")
+            raise UnsupportedFormat(msg("Velg eller skriv inn en mappe."))
         return self._json(HTTPStatus.OK, self.state.start_scan(Path(path), bool(body.get("recursive", True))))
 
     def r_job_status(self, body: dict):
@@ -547,7 +583,7 @@ class Handler(BaseHTTPRequestHandler):
         include_values = bool(body.get("include_values"))
         batch = self.state.batch_for_report()
         content = render_report(batch, fmt, include_values).encode("utf-8")
-        name = f"skannerapport_{time.strftime('%Y%m%d_%H%M')}.{fmt}"
+        name = f"{tr(msg('skannerapport'))}_{time.strftime('%Y%m%d_%H%M')}.{fmt}"
         return self._deliver(content, name)
 
     def r_redact_batch(self, body: dict):
@@ -557,12 +593,12 @@ class Handler(BaseHTTPRequestHandler):
             default = default_redact_dir(self.state.batch)
             out_dir = str(default) if default else ""
         if not out_dir:
-            raise UnsupportedFormat("Skriv inn mappen der de sladdede kopiene skal lagres.")
+            raise UnsupportedFormat(msg("Skriv inn mappen der de sladdede kopiene skal lagres."))
         return self._json(HTTPStatus.OK, self.state.start_redact(Path(out_dir), bool(body.get("include_possible", True))))
 
     def _settings_json(self, s: Settings) -> dict:
         return {**s.to_dict(), "problem": settings_problem(), "patterns_text": format_patterns_text(s.patterns), "path": str(settings_path()),
-                "groups": OPTIONAL_GROUPS, "examples": examples_json(), "feedback": len(feedback.entries())}
+                "groups": {k: msg(v) for k, v in OPTIONAL_GROUPS.items()}, "examples": examples_json(), "feedback": len(feedback.entries())}
 
     def r_settings_get(self, body: dict):
         return self._json(HTTPStatus.OK, self._settings_json(load_settings()))
@@ -583,7 +619,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             data = json.loads(str(body.get("content") or ""))
         except json.JSONDecodeError as exc:
-            raise ValueError("Filen er ikke gyldig JSON.") from exc
+            raise ValueError(msg("Filen er ikke gyldig JSON.")) from exc
         incoming = Settings.from_dict(data)
         check_speed(incoming.patterns)
         s = merge(load_settings(), incoming) if body.get("mode") == "merge" else incoming
@@ -593,7 +629,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def r_settings_export(self, body: dict):
         content = json.dumps(load_settings().to_dict(), ensure_ascii=False, indent=2).encode("utf-8")
-        return self._deliver(content, "xlent-scanner-light-innstillinger.json")
+        return self._deliver(content, f"xlent-scanner-light-{tr(msg('innstillinger'))}.json")
 
     def _deliver(self, content: bytes, name: str):
         """Lagre-dialog i programvinduet, nedlasting i nettleseren."""
@@ -615,7 +651,7 @@ class Handler(BaseHTTPRequestHandler):
     def r_allow_add(self, body: dict):
         text = str(body.get("text") or "").strip()
         if not text:
-            raise UnsupportedFormat("Mangler tekst.")
+            raise UnsupportedFormat(msg("Mangler tekst."))
         s = load_settings()
         s = Settings.from_dict({**s.to_dict(), "allow": [*s.allow, text]})
         save_settings(s)
@@ -629,7 +665,7 @@ class Handler(BaseHTTPRequestHandler):
         """Legger markert tekst i svartelisten. Teksten lagres bare i de lokale innstillingene."""
         text = " ".join(str(body.get("text") or "").split())
         if len(text) < 2 or len(text) > 100:
-            raise UnsupportedFormat("Marker mellom 2 og 100 tegn.")
+            raise UnsupportedFormat(msg("Marker mellom 2 og 100 tegn."))
         s = load_settings()
         if text.casefold() not in {d.casefold() for d in s.deny}:
             s = Settings.from_dict({**s.to_dict(), "deny": [*s.deny, text]})
@@ -644,10 +680,10 @@ class Handler(BaseHTTPRequestHandler):
         suffix = Path(unquote(self.headers.get("X-File-Name") or "")).suffix.lower()
         if kind not in LIST_NAMES:
             self._drain(length)
-            raise UnsupportedFormat("Ukjent liste.")
+            raise UnsupportedFormat(msg("Ukjent liste."))
         if length > MAX_LIST_BYTES:
             self._drain(length)
-            raise UnsupportedFormat(f"Filen er større enn {MAX_LIST_BYTES // 2**20} MB. Lag en fil med bare listen.")
+            raise UnsupportedFormat(msg("Filen er større enn {mb} MB. Lag en fil med bare listen.", mb=MAX_LIST_BYTES // 2**20))
         with tempfile.TemporaryDirectory(prefix="xlent-light-", ignore_cleanup_errors=True) as tmp:
             name, src = self._receive_file(Path(tmp), length, suffixes={*LIST_SUFFIXES, suffix})
             found = read_list(src, kind)
@@ -669,10 +705,10 @@ class Handler(BaseHTTPRequestHandler):
         """Legger bekreftede oppføringer til i en liste. Det som står der fra før, beholdes."""
         kind, raw = body.get("list"), body.get("values")
         if kind not in LIST_NAMES or not isinstance(raw, list):
-            raise UnsupportedFormat("Ukjent liste.")
+            raise UnsupportedFormat(msg("Ukjent liste."))
         values = clean_entries(raw, limit=2 * MAX_ENTRIES)
         if not values:
-            raise UnsupportedFormat("Ingen oppføringer å legge til.")
+            raise UnsupportedFormat(msg("Ingen oppføringer å legge til."))
         shorts, skipped = [], []
         if kind == "clients" and body.get("short_names"):
             for s in clean_entries(filter(None, map(short_name, values))):
@@ -681,8 +717,8 @@ class Handler(BaseHTTPRequestHandler):
         old = getattr(s, kind)
         merged = clean_entries([*old, *values, *shorts], limit=10 * MAX_ENTRIES)
         if len(merged) > MAX_ENTRIES:
-            raise UnsupportedFormat(f"{LIST_NAMES[kind]} ville fått {len(merged)} oppføringer. Grensen er {MAX_ENTRIES}. "
-                                    "Ingenting er lagt til.")
+            raise UnsupportedFormat(msg("{list} ville fått {n} oppføringer. Grensen er {max}. Ingenting er lagt til.",
+                                        list=msg(LIST_NAMES[kind]), n=len(merged), max=MAX_ENTRIES))
         save_settings(Settings.from_dict({**s.to_dict(), kind: merged}))
         added = merged[len(old):]
         short_keys = {x.casefold() for x in shorts} - {v.casefold() for v in values}
@@ -695,7 +731,7 @@ class Handler(BaseHTTPRequestHandler):
         return self._json(HTTPStatus.OK, try_patterns(str(body.get("patterns_text") or ""), str(body.get("text") or "")))
 
     def r_feedback_export(self, body: dict):
-        return self._deliver(feedback.export().encode("utf-8"), f"feiltreff_{time.strftime('%Y%m%d')}.json")
+        return self._deliver(feedback.export().encode("utf-8"), f"{tr(msg('feiltreff'))}_{time.strftime('%Y%m%d')}.json")
 
     def r_feedback_clear(self, body: dict):
         feedback.clear()
@@ -738,15 +774,15 @@ class Handler(BaseHTTPRequestHandler):
         """Innholdet i filen som nettopp ble åpnet utenfra. Siden kan ikke velge sti selv."""
         path, self.opener.file = self.opener.file, None
         if path is None:
-            raise UnsupportedFormat("Ingen fil å åpne.")
+            raise UnsupportedFormat(msg("Ingen fil å åpne."))
         if path.suffix.lower() not in SUPPORTED_SUFFIXES:
-            raise UnsupportedFormat(f"Filtypen {path.suffix.lower() or '(ingen)'} støttes ikke.")
+            raise unsupported(path.suffix.lower())
         if path.stat().st_size > MAX_UPLOAD:
-            raise UnsupportedFormat(f"Filen er større enn {MAX_UPLOAD // 2**20} MB.")
+            raise UnsupportedFormat(msg("Filen er større enn {mb} MB.", mb=MAX_UPLOAD // 2**20))
         try:
             content = path.read_bytes()
         except PermissionError as exc:
-            raise UnsupportedFormat("Får ikke lest filen. Er den åpen i Word eller Excel, lukk den først.") from exc
+            raise UnsupportedFormat(msg("Får ikke lest filen. Er den åpen i Word eller Excel, lukk den først.")) from exc
         return self._send(HTTPStatus.OK, content, "application/octet-stream")
 
     def _watch_json(self) -> dict:
@@ -766,7 +802,7 @@ class Handler(BaseHTTPRequestHandler):
     def r_watch_open(self, body: dict):
         path = self.watch.run.path_of(int(body.get("id", -1))) if self.watch.run else None
         if path is None:
-            raise UnsupportedFormat("Filen er ikke i listen lenger.")
+            raise UnsupportedFormat(msg("Filen er ikke i listen lenger."))
         if not path.exists():
             raise FileNotFoundError(str(path))
         self.opener.add([path], gather=False)
@@ -795,14 +831,14 @@ class Handler(BaseHTTPRequestHandler):
         suffix = Path(name).suffix.lower()
         if suffix not in suffixes:
             self._drain(length)
-            raise UnsupportedFormat(f"Filtypen {suffix or '(ingen)'} støttes ikke.")
+            raise unsupported(suffix)
         path = folder / (name if keep_name and name not in {".", ".."} else f"opplastet{suffix}")
         remaining = length
         with path.open("wb") as fh:
             while remaining > 0:
                 chunk = self.rfile.read(min(remaining, 1 << 20))
                 if not chunk:
-                    raise UnsupportedFormat("Opplastingen ble avbrutt.")
+                    raise UnsupportedFormat(msg("Opplastingen ble avbrutt."))
                 fh.write(chunk)
                 remaining -= len(chunk)
         return name, path
@@ -823,12 +859,14 @@ class Handler(BaseHTTPRequestHandler):
             "warnings": rep.warnings,
         }
         if not rep.ok:
+            residue = join(rep.residue_where[:10], "; ")
+            if len(rep.residue_where) > 10:
+                residue = msg("{items} og {n} til", items=residue, n=len(rep.residue_where) - 10)
             return self._json(
                 HTTPStatus.UNPROCESSABLE_ENTITY,
-                {"error": "Sladdingen er ikke komplett, så kopien er ikke lagret. Disse funnene står fortsatt i "
-                          f"kopien: {'; '.join(rep.residue_where[:10])}"
-                          + (f" og {len(rep.residue_where) - 10} til" if len(rep.residue_where) > 10 else "")
-                          + ". Legg dem i hvitelisten hvis de ikke er sensitive, eller meld fra om feilen.",
+                {"error": msg("Sladdingen er ikke komplett, så kopien er ikke lagret. Disse funnene står fortsatt i "
+                              "kopien: {where}. Legg dem i hvitelisten hvis de ikke er sensitive, eller meld fra om feilen.",
+                              where=residue),
                  "residue": rep.residue_where},
             )
         new_name = copy_name(name, rep.targets)
@@ -840,7 +878,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(HTTPStatus.OK, {**report, "cancelled": True})
             target = Path(target)
             if target.resolve() == src.resolve():
-                raise UnsupportedFormat("Kopien kan ikke lagres over filen som ble sladdet.")
+                raise UnsupportedFormat(msg("Kopien kan ikke lagres over filen som ble sladdet."))
             shutil.copyfile(dst, target)
             _log(f"Sladdet kopi lagret ({dst.stat().st_size / 1e6:.1f} MB).")
             return self._json(HTTPStatus.OK, {**report, "saved": str(target)})
@@ -849,7 +887,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(dst.stat().st_size))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("X-Redaction-Report", quote(json.dumps(report, ensure_ascii=False)))
+        self.send_header("X-Redaction-Report", quote(json.dumps(tr_deep(report), ensure_ascii=False)))
         self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quote(new_name)}")
         self.end_headers()
         with dst.open("rb") as fh:

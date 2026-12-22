@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 
 from xlent_scanner_light import __version__
+from xlent_scanner_light.i18n import Msg, msg
 from xlent_scanner_light.settings import app_data_dir
 
 FILE_NAME = "tilbakemelding.jsonl"
@@ -35,6 +36,13 @@ def shape(text: str) -> str:
 
 def without_quotes(text: str) -> str:
     """Begrunnelser kan sitere dokumentet, f.eks. kolonneoverskriften i «kolonne «...»»."""
+    if isinstance(text, Msg) and text.args:
+        # Verdiene i anførselstegn byttes ut før teksten settes sammen, så det virker på alle språk.
+        quoted = set(re.findall(r"\{(\w+)\}", " ".join(re.findall(r"«[^»]*»", text.template))))
+        return msg(text.template, **{k: "…" if k in quoted else without_quotes(v) if isinstance(v, str) else v
+                                     for k, v in text.args.items()})
+    if isinstance(text, Msg):
+        return text  # en fast tekst siterer ikke dokumentet
     return re.sub(r"«.*»", "«…»", text, flags=re.DOTALL)
 
 

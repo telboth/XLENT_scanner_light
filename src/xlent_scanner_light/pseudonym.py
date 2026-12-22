@@ -15,6 +15,7 @@ import threading
 from dataclasses import dataclass
 
 from xlent_scanner_light.extract import TABLE_CELL, Document
+from xlent_scanner_light.i18n import msg, tr, variants
 from xlent_scanner_light.names import _ambiguous
 from xlent_scanner_light.redact import targets_from_findings
 from xlent_scanner_light.settings import Settings
@@ -82,6 +83,8 @@ _ALIASES = {
 }
 _WORDS = {label.casefold(): label for label in {*LABELS.values(), OTHER}}
 _WORDS.update({a: label for label, aliases in _ALIASES.items() for a in aliases})
+# Kodeordet følger språket i grensesnittet, og kjennes igjen på alle språk etter et bytte.
+_WORDS.update({v.casefold(): label for label in {*LABELS.values(), OTHER} for v in variants(label).values()})
 _WORD_RX = "|".join(re.escape(w) for w in sorted(_WORDS, key=len, reverse=True))
 _GAP = r"[ \t\u00a0\u202f_-]{0,2}"  # ikke linjeskift: «Person\n1. punkt» er en liste
 # «Person 1», «person-1», «PERSON 1s», «Person **1**», «Person 1's». Hele tallet leses alltid,
@@ -103,6 +106,10 @@ _UNIT_AFTER = re.compile(
 _PARTICLES = frozenset("van von der den de da di du la le af av bin ibn al el".split())
 
 
+def code_word(label: str) -> str:
+    return tr(msg(label))
+
+
 @dataclass(eq=False)
 class Entity:
     label: str
@@ -114,7 +121,7 @@ class Entity:
 
     @property
     def code(self) -> str:
-        return f"{self.label} {self.n}"
+        return f"{code_word(self.label)} {self.n}"
 
 
 @dataclass

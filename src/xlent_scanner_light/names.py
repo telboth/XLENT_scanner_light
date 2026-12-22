@@ -24,6 +24,7 @@ from xlent_scanner_light.extract import (
     Block,
     Document,
 )
+from xlent_scanner_light.i18n import msg
 from xlent_scanner_light.patterns import email_local_parts
 from xlent_scanner_light.wordlists import (
     fold_ascii,
@@ -176,7 +177,7 @@ class _Cand:
         return sum(w for _, w in self.signals)
 
     def add(self, name: str, weight: float) -> None:
-        self.signals.append((name, weight))
+        self.signals.append((msg(name), weight))
 
 
 @cache
@@ -498,9 +499,9 @@ def _score_structure(c: _Cand, blocks: list[Block], i_prev_closing: set[int]) ->
     block = blocks[c.block_index]
     if block.kind == TABLE_CELL and block.column_header:
         if _NAME_HEADERS.search(block.column_header):
-            c.add(f"kolonne «{block.column_header}»", 4)
+            c.add(msg("kolonne «{header}»", header=block.column_header), 4)
         elif _NON_NAME_HEADERS.search(block.column_header):
-            c.add(f"kolonne «{block.column_header}»", -4)
+            c.add(msg("kolonne «{header}»", header=block.column_header), -4)
     if c.reversed:
         c.add("«Etternavn, Fornavn»", 1)
     if block.kind == EMAIL_HEADER and block.text[c.end :].lstrip().startswith("<"):

@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass
 
 from xlent_scanner_light.extract import Document
+from xlent_scanner_light.i18n import msg
 
 # Merkede felt: ledetekst + kolon/nummertegn + verdi frem til linje- eller setningsslutt.
 _FIELD_LABELS = [
@@ -142,13 +143,13 @@ def detect_medical(doc: Document, person_blocks: set[int]) -> list[MedicalHit]:
             out.append(MedicalHit(text[s:e], level, reason, i, s, e))
 
         for m in _ICD_RE.finditer(text):
-            add(m.start("v"), m.end("v"), "sure", "diagnosekode (ICD-10)")
+            add(m.start("v"), m.end("v"), "sure", msg("diagnosekode (ICD-10)"))
         for m in _FIELD_RE.finditer(text):
-            add(m.start("v"), m.end("v"), "sure", "merket helsefelt")
+            add(m.start("v"), m.end("v"), "sure", msg("merket helsefelt"))
         # Tabellcelle under en kolonne som «Diagnose» eller «Legemiddel».
         if b.column_header and _HEADER_RE.match(b.column_header.strip()) and text.strip():
             s0 = len(text) - len(text.lstrip())
-            add(s0, len(text.rstrip()), "sure", f"helsefelt (kolonne «{b.column_header.strip()}»)")
+            add(s0, len(text.rstrip()), "sure", msg("helsefelt (kolonne «{header}»)", header=b.column_header.strip()))
         named = i in person_blocks
         person_word = bool(_PERSON_WORDS.search(text)) or bool(_PERSONAL_STATE_RE.search(text))
         if not (named or person_word):
@@ -160,7 +161,7 @@ def detect_medical(doc: Document, person_blocks: set[int]) -> list[MedicalHit]:
             if _TOPIC_AFTER.match(rest if rest.strip() else nxt):
                 continue
             if named:
-                add(m.start(), m.end(), "sure", "helseopplysning om navngitt person")
+                add(m.start(), m.end(), "sure", msg("helseopplysning om navngitt person"))
             else:
-                add(m.start(), m.end(), "possible", "helseopplysning om person (uten navn)")
+                add(m.start(), m.end(), "possible", msg("helseopplysning om person (uten navn)"))
     return out

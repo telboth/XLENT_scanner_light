@@ -209,6 +209,7 @@ def scan_file(path: str | Path, rel: str | None = None, settings: Settings | Non
         doc = extract(p)
         res.status, res.warnings = doc.status, list(doc.warnings)
         res.findings = find_all(doc, settings)
+        res.warnings = list(doc.warnings)  # også meldinger om egne mønstre som ikke ble ferdige
     except Exception as exc:  # én ødelagt fil skal ikke stoppe en mappeskanning
         tb = traceback.extract_tb(exc.__traceback__)
         res.status = "error"

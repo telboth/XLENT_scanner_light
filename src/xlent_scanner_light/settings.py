@@ -10,12 +10,17 @@ Miljøvariabelen XLENT_LIGHT_DATA_DIR overstyrer mappen (brukes i tester).
 from __future__ import annotations
 
 import fnmatch
+import itertools
 import json
 import os
 import re
+import shutil
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
+
+# Som «re», men med tidsgrense: et uheldig eget mønster skal ikke kunne henge programmet.
+import regex as regex_engine
 
 FILE_NAME = "innstillinger.json"
 SCHEMA_VERSION = 1
@@ -59,7 +64,7 @@ def settings_path() -> Path:
     return app_data_dir() / FILE_NAME
 
 
-def _clean(values, limit: int = MAX_ENTRIES) -> list[str]:
+def clean_entries(values, limit: int = MAX_ENTRIES) -> list[str]:
     """Trimmer, fjerner tomme og like (uten hensyn til store/små bokstaver), beholder rekkefølgen."""
     out: list[str] = []
     seen: set[str] = set()
@@ -95,8 +100,8 @@ class CustomPattern:
         if not isinstance(self.ignore_case, bool):
             raise ValueError(f"Mønsteret «{self.name}»: ignore_case må være true eller false.")
         try:
-            self.compiled = re.compile(self.regex, re.IGNORECASE if self.ignore_case else 0)
-        except re.error as exc:
+            self.compiled = regex_engine.compile(self.regex, regex_engine.IGNORECASE if self.ignore_case else 0)
+        except regex_engine.error as exc:
             raise ValueError(f"Mønsteret «{self.name}» er ugyldig: {exc}") from exc
         if self.compiled.fullmatch(""):
             raise ValueError(f"Mønsteret «{self.name}» passer på tom tekst og ville gitt treff overalt.")
@@ -125,10 +130,10 @@ class Settings:
     redact_companies: bool = False
 
     def __post_init__(self) -> None:
-        self.allow = _clean(self.allow)
-        self.deny = _clean(self.deny)
-        self.ignore = _clean(self.ignore)
-        self.clients = _clean(self.clients)
+        self.allow = clean_entries(self.allow)
+        self.deny = clean_entries(self.deny)
+        self.ignore = clean_entries(self.ignore)
+        self.clients = clean_entries(self.clients)
         self.patterns = [p if isinstance(p, CustomPattern) else CustomPattern(**_pattern_kwargs(p)) for p in self.patterns]
         if len(self.patterns) > MAX_PATTERNS:
             raise ValueError(f"Høyst {MAX_PATTERNS} egendefinerte mønstre.")
@@ -136,7 +141,7 @@ class Settings:
         if len(names) != len(set(names)):
             raise ValueError("To mønstre har samme navn.")
         # «ethnicity» var et eget valg før 0.5; nå er det en del av «special».
-        self.disabled = [g for g in _clean(["special" if g == "ethnicity" else g for g in self.disabled])
+        self.disabled = [g for g in clean_entries(["special" if g == "ethnicity" else g for g in self.disabled])
                          if g in OPTIONAL_GROUPS]
         self.redact_possible = bool(self.redact_possible)
         self.redact_companies = bool(self.redact_companies)
@@ -279,27 +284,84 @@ def _key(text: str) -> str:
 def _deny_regex(words: list[str]):
     if not words:
         return None
-    alts = sorted((re.escape(w).replace(r"\ ", r"\s+") for w in words), key=len, reverse=True)
-    return re.compile(r"(?<!\w)(?:" + "|".join(alts) + r")(?!\w)", re.IGNORECASE)
+    return re.compile(r"(?<!\w)" + _alternatives(sorted({w.lower() for w in words})) + r"(?!\w)", re.IGNORECASE)
+
+
+def _alternatives(words: list[str]) -> str:
+    """Uttrykk for en sortert liste der ord med lik start deler den («(?:fjord(?:lys|vik))»). En vanlig
+    liste med | prøver hvert ord i hver posisjon og blir treg med tusenvis av kunder.
+    Lengste ord vinner, fordi fortsettelsen prøves før slutten."""
+    if len(words) == 1:
+        return re.escape(words[0]).replace(r"\ ", r"\s+")
+    parts, optional = [], words[0] == ""
+    for _first, group in itertools.groupby(words[1:] if optional else words, key=lambda w: w[0]):
+        same = list(group)
+        prefix = os.path.commonprefix(same)
+        rest = [w[len(prefix):] for w in same]
+        parts.append(re.escape(prefix).replace(r"\ ", r"\s+") + (_alternatives(rest) if len(rest) > 1 else ""))
+    return "(?:" + "|".join(parts) + ")" + ("?" if optional else "")
+
+
+def _without_bad_patterns(data) -> Settings | None:
+    """Innstillingene uten mønstre som ikke lar seg bruke, eller None hvis feilen er en annen."""
+    if not isinstance(data, dict) or not isinstance(data.get("patterns"), list):
+        return None
+    good = []
+    for p in data["patterns"]:
+        try:
+            CustomPattern(**_pattern_kwargs(p))
+            good.append(p)
+        except (ValueError, TypeError):
+            continue
+    try:
+        return Settings.from_dict({**data, "patterns": good})
+    except (ValueError, TypeError):
+        return None
+
+
+# Melding til brukeren når innstillingsfilen var skadet. Vises til neste lagring, slik at
+# svarteliste og kundeliste ikke forsvinner i stillhet.
+_problem = ""
+
+
+def settings_problem() -> str:
+    return _problem
 
 
 def load_settings(path: Path | None = None) -> Settings:
     """Leser innstillingene. Mangler filen, brukes standardverdier.
     Er filen ødelagt, flyttes den til .bak og standardverdier brukes."""
+    global _problem
     p = path or settings_path()
     if not p.exists():
         return Settings()
+    data = None
     try:
-        return Settings.from_dict(json.loads(p.read_text(encoding="utf-8")))
+        data = json.loads(p.read_text(encoding="utf-8"))
+        return Settings.from_dict(data)
     except (ValueError, TypeError, UnicodeDecodeError):
+        kept = _without_bad_patterns(data)
+        if kept is not None:  # ett ugyldig mønster skal ikke koste brukeren listene
+            try:
+                shutil.copyfile(p, p.with_suffix(".json.bak"))
+                save_settings(kept, p)
+            except OSError:
+                pass
+            _problem = (f"Ett eller flere egne mønstre kunne ikke brukes og er tatt ut. Listene dine er beholdt. "
+                        f"Den gamle filen er lagret som {p.with_suffix('.json.bak')}.")
+            return kept
         try:
             p.replace(p.with_suffix(".json.bak"))
         except OSError:
             pass
+        _problem = ("Innstillingsfilen var skadet, så hviteliste, svarteliste, kundeliste og egne mønstre er tomme. "
+                    f"Importer en eksport hvis du har en. Den skadede filen er lagret som {p.with_suffix('.json.bak')}.")
         return Settings()
 
 
 def save_settings(settings: Settings, path: Path | None = None) -> Path:
+    global _problem
+    _problem = ""
     p = path or settings_path()
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_suffix(".json.tmp")

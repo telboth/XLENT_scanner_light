@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import ipaddress
 import re
+import time
+from collections.abc import Iterable
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
@@ -34,6 +36,8 @@ REDACT_ON_REQUEST = {"company"}
 
 # Grense per egendefinert mønster, som vern mot mønstre som treffer nesten alt.
 MAX_CUSTOM_MATCHES = 200
+# Sekunder et eget mønster kan bruke på ett dokument.
+CUSTOM_TIMEOUT = 3.0
 
 
 @dataclass
@@ -333,21 +337,40 @@ def _list_hits(doc: Document, rx: re.Pattern | None, category: str, reason: str)
     ]
 
 
+def match_pattern(pattern, texts: Iterable[str], limit: int) -> tuple[list[tuple[int, int, int]], bool]:
+    """Treff som (tekstnummer, start, slutt), og om hele teksten ble gjennomgått. Et mønster kan
+    være skrevet slik at det i praksis aldri blir ferdig; da stoppes det etter CUSTOM_TIMEOUT."""
+    out: list[tuple[int, int, int]] = []
+    deadline = time.monotonic() + CUSTOM_TIMEOUT
+    try:
+        for i, text in enumerate(texts):
+            left = deadline - time.monotonic()
+            if left <= 0:
+                return out, False
+            for m in pattern.compiled.finditer(text, timeout=left, concurrent=True):
+                if not m.group(0).strip():
+                    continue
+                if len(out) >= limit:
+                    return out, False
+                out.append((i, m.start(), m.end()))
+    except TimeoutError:
+        return out, False
+    return out, True
+
+
 def _custom_hits(doc: Document, patterns) -> list[Hit]:
     out: list[Hit] = []
     for p in patterns:
-        n = 0
-        for i, b in enumerate(doc.blocks):
-            for m in p.compiled.finditer(b.text):
-                if not m.group(0).strip():
-                    continue
-                out.append(Hit(f"custom:{p.name}", m.group(0), "sure", "egendefinert mønster", i, m.start(), m.end(),
-                               severity=p.severity, label=f"Egendefinert: {p.name}"))
-                n += 1
-                if n >= MAX_CUSTOM_MATCHES:
-                    break
-            if n >= MAX_CUSTOM_MATCHES:
-                break
+        spans, complete = match_pattern(p, (b.text for b in doc.blocks), MAX_CUSTOM_MATCHES)
+        for i, start, end in spans:
+            out.append(Hit(f"custom:{p.name}", doc.blocks[i].text[start:end], "sure", "egendefinert mønster", i, start, end,
+                           severity=p.severity, label=f"Egendefinert: {p.name}"))
+        if not complete:
+            why = (f"ga flere enn {MAX_CUSTOM_MATCHES} treff" if len(spans) >= MAX_CUSTOM_MATCHES
+                   else "brukte for lang tid og ble stoppet")
+            warning = f"Mønsteret «{p.name}» {why}. Resten av dokumentet er ikke sjekket med det."
+            if warning not in doc.warnings:
+                doc.warnings.append(warning)
     return out
 
 

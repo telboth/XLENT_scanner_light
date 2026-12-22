@@ -22,7 +22,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
 from pathlib import Path
-from urllib.parse import quote, unquote
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from xlent_scanner_light import __version__, desktop, dialogs, feedback, risk
 from xlent_scanner_light.dialogs import NoDialog
@@ -41,7 +41,11 @@ from xlent_scanner_light.listimport import (
     risk_reason,
     short_name,
 )
-from xlent_scanner_light.pattern_examples import examples_json, try_patterns
+from xlent_scanner_light.pattern_examples import (
+    check_speed,
+    examples_json,
+    try_patterns,
+)
 from xlent_scanner_light.patterns import CATEGORIES
 from xlent_scanner_light.pseudonym import Mapping, document_text
 from xlent_scanner_light.redact import copy_name, redact, targets_from_findings
@@ -340,6 +344,7 @@ def _log(msg: str) -> None:
 class Handler(BaseHTTPRequestHandler):
     server_version = "xlent-light-test"
     token: str = ""
+    page_key: str = ""  # må stå i adressen for å få siden, som inneholder tokenet
     # I programvinduet: funksjon som viser en lagre-dialog og returnerer valgt sti (eller None).
     save_dialog = None
     # I programvinduet: funksjon som viser en mappevelger og returnerer valgt sti (eller None).
@@ -361,13 +366,22 @@ class Handler(BaseHTTPRequestHandler):
         host = (self.headers.get("Host") or "").split(":")[0]
         return host in {"127.0.0.1", "localhost"}
 
-    def _send(self, status: int, body: bytes, ctype: str) -> None:
+    def _page_key_ok(self) -> bool:
+        key = parse_qs(urlsplit(self.path).query).get("key", [""])[0]
+        return secrets.compare_digest(key.encode("utf-8"), self.page_key.encode("utf-8"))
+
+    def _send(self, status: int, body: bytes, ctype: str, nonce: str = "") -> None:
         self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'")
+        self.send_header("Content-Security-Policy", 
+                         "default-src 'self'; style-src 'unsafe-inline'; "
+                         f"script-src {f"'nonce-{nonce}'" if nonce else "'none'"}; "
+                         "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
         self.end_headers()
         self.wfile.write(body)
 
@@ -382,13 +396,19 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(HTTPStatus.OK, LOGO, "image/svg+xml")
         if route != "/":
             return self._send(HTTPStatus.NOT_FOUND, b"Not found", "text/plain")
-        page = PAGE.replace("__TOKEN__", self.token).replace("__VERSION__", __version__)
+        if not self._page_key_ok():
+            # Siden inneholder tokenet, og 127.0.0.1 kan nås av alle som er logget på maskinen.
+            # Adressen med nøkkelen kjenner bare vinduet (eller nettleseren) programmet åpnet selv.
+            return self._send(HTTPStatus.FORBIDDEN, "Siden må åpnes fra programmet. Er programmet startet på nytt, "
+                              "bruk adressen det viser ved oppstart.".encode(), "text/plain; charset=utf-8")
+        nonce = secrets.token_urlsafe(16)
+        page = PAGE.replace("__NONCE__", nonce).replace("__TOKEN__", self.token).replace("__VERSION__", __version__)
         page = page.replace("__HELP__", json.dumps(all_texts(), ensure_ascii=False).replace("</", "<\\/"))
         page = page.replace("__APP__", "true" if self.app_mode else "false")
         page = page.replace("__TITLE__", "XLENT scanner light" if self.app_mode else "XLENT scanner light – testside")
         page = page.replace("__HEADING__", "Scanner light" if self.app_mode else "Scanner light – testside")
         page = page.replace("__SUFFIXES__", ", ".join(sorted(SUPPORTED_SUFFIXES)))
-        self._send(HTTPStatus.OK, page.encode("utf-8"), "text/html; charset=utf-8")
+        self._send(HTTPStatus.OK, page.encode("utf-8"), "text/html; charset=utf-8", nonce)
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length") or 0)
@@ -397,7 +417,7 @@ class Handler(BaseHTTPRequestHandler):
             _log("Avvist forespørsel: siden er fra en tidligere oppstart, eller kom fra en annen side.")
             return self._json(
                 HTTPStatus.FORBIDDEN,
-                {"error": "Siden hører til en tidligere oppstart av testsiden. Last inn siden på nytt (F5)."},
+                {"error": "Siden hører til en tidligere oppstart av testsiden. Bruk vinduet som åpnet seg sist."},
             )
         if length > MAX_UPLOAD:
             self._drain(length)  # les ut hele forespørselen, ellers ser nettleseren et brutt samband
@@ -554,6 +574,7 @@ class Handler(BaseHTTPRequestHandler):
         if "patterns_text" in body:
             current["patterns"] = parse_patterns_text(str(body["patterns_text"]))
         s = Settings.from_dict(current)
+        check_speed(s.patterns)
         save_settings(s)
         _log("Innstillinger lagret.")
         return self._json(HTTPStatus.OK, self._settings_json(s))
@@ -564,6 +585,7 @@ class Handler(BaseHTTPRequestHandler):
         except json.JSONDecodeError as exc:
             raise ValueError("Filen er ikke gyldig JSON.") from exc
         incoming = Settings.from_dict(data)
+        check_speed(incoming.patterns)
         s = merge(load_settings(), incoming) if body.get("mode") == "merge" else incoming
         save_settings(s)
         _log("Innstillinger importert.")
@@ -844,10 +866,15 @@ class Server(ThreadingHTTPServer):
         self.RequestHandlerClass.mapping.clear()
 
 
+def page_url(server: Server) -> str:
+    return f"http://{HOST}:{server.server_address[1]}/?key={server.RequestHandlerClass.page_key}"
+
+
 def serve(port: int = 0, open_browser: bool = True, save_dialog=None, folder_dialog=None) -> Server:
     """Starter den lokale serveren. Med ``save_dialog`` kjører siden som programvindu:
     tilfeldig port, og filer lagres via dialoger i stedet for nedlasting."""
-    attrs = {"token": secrets.token_urlsafe(24), "app_mode": save_dialog is not None, "state": BatchState(),
+    attrs = {"token": secrets.token_urlsafe(24), "page_key": secrets.token_urlsafe(24),
+             "app_mode": save_dialog is not None, "state": BatchState(),
              "mapping": Mapping(),
              "opener": OpenQueue(),
              # Testsiden i nettleseren skal ikke overta oppsettet til det installerte programmet.
@@ -862,7 +889,7 @@ def serve(port: int = 0, open_browser: bool = True, save_dialog=None, folder_dia
         server = Server((HOST, preferred), handler)
     except OSError:  # porten er opptatt: la systemet velge
         server = Server((HOST, 0), handler)
-    url = f"http://{HOST}:{server.server_address[1]}/"
+    url = page_url(server)
     if save_dialog is None:
         print(f"XLENT scanner light testside: {url}  (Ctrl+C for å avslutte)")
     if open_browser:

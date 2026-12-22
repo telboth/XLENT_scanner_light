@@ -33,6 +33,11 @@ def shape(text: str) -> str:
     return out if len(out) <= MAX_SHAPE else out[:MAX_SHAPE] + "…"
 
 
+def without_quotes(text: str) -> str:
+    """Begrunnelser kan sitere dokumentet, f.eks. kolonneoverskriften i «kolonne «...»»."""
+    return re.sub(r"«.*»", "«…»", text, flags=re.DOTALL)
+
+
 def _location_kind(location: str) -> str:
     """Bare typen plassering («Side», «Avsnitt», «Ark», «Topptekst»), ikke nummer eller arknavn."""
     m = re.match(r"[^\W\d_]+", location or "")
@@ -43,15 +48,17 @@ def record(finding: dict) -> dict:
     """Lagrer én tilbakemelding. ``finding`` har feltene fra testsidens funnliste."""
     text = str(finding.get("text") or "")
     signals = finding.get("signals") or []
+    category = str(finding.get("key") or finding.get("category") or "")
     entry = {
         "time": time.strftime("%Y-%m-%d %H:%M"),
         "version": __version__,
-        "category": str(finding.get("key") or finding.get("category") or "")[:60],
+        # Navnet på et eget mønster kan være et kunde- eller prosjektnavn.
+        "category": "custom" if category.startswith(("custom:", "Egendefinert")) else category[:60],
         "level": str(finding.get("level") or "")[:20],
         "score": finding.get("score") if isinstance(finding.get("score"), (int, float)) else None,
-        "reason": str(finding.get("reason") or "")[:200],
+        "reason": without_quotes(str(finding.get("reason") or ""))[:200],
         "signals": [
-            {"name": str(s.get("name", ""))[:80], "weight": s.get("weight")}
+            {"name": without_quotes(str(s.get("name", "")))[:80], "weight": s.get("weight")}
             for s in signals[:20] if isinstance(s, dict)
         ],
         "shape": shape(text),

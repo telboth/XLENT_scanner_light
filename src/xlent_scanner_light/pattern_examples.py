@@ -104,6 +104,19 @@ def try_patterns(patterns_text: str, text: str) -> dict:
     return {"patterns": results, "html": "\n".join(_mark(ln, marks.get(n, [])) for n, ln in enumerate(lines))}
 
 
+# Tekster som avslører mønstre med eksplosiv kjøretid, som «(a+)+$».
+_PROBES = tuple(u * (3000 // len(u)) + "!" for u in ("a", "A", "1", " ", "a ", "A1", "1.", "-", "ab-"))
+
+
+def check_speed(patterns: list[CustomPattern]) -> None:
+    """Avviser svært trege mønstre når de lagres eller importeres. Ikke brukt ved lesing av
+    innstillingene; der stoppes et tregt mønster av tidsgrensen i match_pattern()."""
+    for p in patterns:
+        if not match_pattern(p, _PROBES, limit=1_000_000)[1]:
+            raise ValueError(f"Mønsteret «{p.name}» er for tregt og er ikke lagret. Unngå gjentakelse inne i "
+                             "gjentakelse, som (a+)+.")
+
+
 def _mark(line: str, spans: list[tuple[int, int]]) -> str:
     out, pos = [], 0
     for start, end in sorted(spans, key=lambda s: (s[0], -s[1])):

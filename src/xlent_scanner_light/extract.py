@@ -17,6 +17,7 @@ import csv
 import email
 import io
 import re
+import zipfile
 from dataclasses import dataclass, field
 from email import policy
 from pathlib import Path
@@ -59,7 +60,45 @@ class Document:
 
 
 class UnsupportedFormat(ValueError):
-    pass
+    """Filen kan ikke leses. Meldingen kan vises til brukeren og har aldri dokumentinnhold."""
+
+
+# Word-, Excel- og PowerPoint-filer er ZIP-arkiver. En liten fil kan pakkes ut til mange GB
+# og ta alt minnet på maskinen, så størrelsen kontrolleres før innholdet leses.
+OFFICE_MAX_TOTAL = 1024 * 1024 * 1024
+OFFICE_MAX_PART = {".docx": 100 * 2**20, ".pptx": 100 * 2**20, ".xlsx": 500 * 2**20}
+OFFICE_MAX_RATIO = 200  # gjelder deler over 10 MB
+MAX_SPANNED_CELLS = 1_000_000  # Word-tabeller: python-docx lager én celle per spennt kolonne
+
+
+def check_office(path: Path | io.BytesIO, suffix: str) -> None:
+    try:
+        with zipfile.ZipFile(path) as zf:
+            infos = zf.infolist()
+    except (zipfile.BadZipFile, OSError):
+        return  # ikke en gyldig Office-fil: leseren gir sin egen feil
+    for i in infos:
+        is_xml = i.filename.lower().endswith((".xml", ".rels", ".vml"))
+        too_dense = i.file_size > 10 * 2**20 and i.file_size > OFFICE_MAX_RATIO * max(i.compress_size, 1)
+        if is_xml and (i.file_size > OFFICE_MAX_PART[suffix] or too_dense):
+            raise UnsupportedFormat("Filen er uvanlig stor når den pakkes ut, og er ikke lest.")
+    if sum(i.file_size for i in infos) > OFFICE_MAX_TOTAL:
+        raise UnsupportedFormat("Filen er uvanlig stor når den pakkes ut, og er ikke lest.")
+
+
+def check_spans(d) -> None:
+    from docx.oxml.ns import qn
+
+    total = 0
+    for part in d.part.package.iter_parts():
+        root = getattr(part, "element", None)
+        if root is None:
+            continue
+        for el in root.iter(qn("w:gridSpan"), qn("w:gridBefore"), qn("w:gridAfter")):
+            value = el.get(qn("w:val")) or "0"
+            total += min(int(value), MAX_SPANNED_CELLS + 1) if value.isdecimal() and len(value) < 100 else 0
+            if total > MAX_SPANNED_CELLS:
+                raise UnsupportedFormat("Filen har en tabell med ugyldig oppsett, og er ikke lest.")
 
 
 def extract(path: str | Path, name: str | None = None) -> Document:
@@ -78,6 +117,8 @@ def extract(path: str | Path, name: str | None = None) -> Document:
     }
     if suffix not in readers:
         raise UnsupportedFormat(f"Filtypen {suffix or '(ingen)'} støttes ikke")
+    if suffix in OFFICE_MAX_PART:
+        check_office(p, suffix)
     doc = Document(path=str(p), format=suffix.lstrip("."))
     readers[suffix](p, doc)
     if suffix in {".docx", ".xlsx", ".pptx"}:
@@ -88,6 +129,7 @@ def extract(path: str | Path, name: str | None = None) -> Document:
 
 def extract_bytes(data: bytes, fmt: str, depth: int = 0) -> Document:
     """En Office-fil som ligger inne i en annen fil."""
+    check_office(io.BytesIO(data), f".{fmt}")
     doc = Document(path="", format=fmt)
     {"docx": _docx, "xlsx": _xlsx, "pptx": _pptx}[fmt](io.BytesIO(data), doc)
     _office_hidden(data, doc, depth)
@@ -170,6 +212,7 @@ def _docx(path: Path | io.BytesIO, doc: Document) -> None:
     from docx import Document as Docx
 
     d = Docx(_source(path))
+    check_spans(d)
     for i, section in enumerate(d.sections, start=1):
         for para in section.header.paragraphs:
             _add(doc, _para_text(para), PAGE_HEADER, f"Topptekst, seksjon {i}")
@@ -195,19 +238,31 @@ def _xlsx(path: Path | io.BytesIO, doc: Document) -> None:
     try:
         for ws in wb.worksheets:
             header: dict[int, str] = {}
-            for r, row in enumerate(ws.iter_rows(values_only=True), start=1):
-                for c, value in enumerate(row, start=1):
-                    if value is None:
-                        continue
-                    text = str(value)
-                    loc = f"Ark {ws.title}!{get_column_letter(c)}{r}"
-                    if r == 1:
-                        header[c] = text.strip()
-                        _add(doc, text, TABLE_CELL, loc)
-                    else:
-                        _add(doc, text, TABLE_CELL, loc, column_header=header.get(c) or None)
+            for r, c, value in _xlsx_cells(wb, ws):
+                if value is None:
+                    continue
+                text = str(value)
+                loc = f"Ark {ws.title}!{get_column_letter(c)}{r}"
+                if r == 1:
+                    header[c] = text.strip()
+                    _add(doc, text, TABLE_CELL, loc)
+                else:
+                    _add(doc, text, TABLE_CELL, loc, column_header=header.get(c) or None)
     finally:
         wb.close()
+
+
+def _xlsx_cells(wb, ws):
+    """(rad, kolonne, verdi) for cellene som finnes i filen. ``ws.iter_rows`` fyller ut alle tomme
+    celler, og da låser én forvillet celle nederst til høyre i arket (XFD1048576) programmet."""
+    from openpyxl.worksheet._reader import WorkSheetParser
+
+    with ws._get_source() as src:
+        parser = WorkSheetParser(src, ws._shared_strings, data_only=True, epoch=wb.epoch,
+                                 date_formats=wb._date_formats, timedelta_formats=wb._timedelta_formats)
+        for _, row in parser.parse():
+            for cell in row:
+                yield cell["row"], cell["column"], cell["value"]
 
 
 def _pptx(path: Path | io.BytesIO, doc: Document) -> None:

@@ -196,7 +196,7 @@ _LEGAL_FORMS = [
     "GmbH", "AG", "KG", "BV", "B.V.", "NV", "N.V.", "SAS", "SARL", "Srl", "S.r.l.", "SpA", "S.p.A.",
 ]
 _LF = "|".join(re.escape(f) for f in sorted(_LEGAL_FORMS, key=len, reverse=True))
-_CO_TOKEN = rf"(?!(?:{_LF})(?![\w/]))[A-ZÆØÅÄÖÜÉ0-9][\wÆØÅæøåÄÖÜäöüÉé&.'’-]*"
+_CO_TOKEN = rf"(?!(?:{_LF})(?![\w/]))[A-ZÆØÅÄÖÜÉ0-9][\wÆØÅæøåÄÖÜäöüÉé&.'’-]{{0,60}}"
 _CO_LINK = r"(?:og|and|och|&|of|for|i|av|af|von|de|der|the)"
 _COMPANY_RE = re.compile(
     rf"(?<![\w&])((?:{_CO_TOKEN})(?:[ \u00a0](?:{_CO_LINK}[ \u00a0])?{_CO_TOKEN}){{0,5}})"
@@ -253,7 +253,7 @@ _SHARE_HOST = re.compile(
 )
 # Del av en delingslenke uten domene, f.eks. når en PDF har brutt lenken over to linjer.
 _SHARE_FRAGMENT_RE = re.compile(
-    r"(?<![\w/.])(?:[\w-]+\.)*[a-z]{2,}/(?:file|document|spreadsheets|presentation|forms|drawings)/d/[\w-]{10,}[^\s<>\"')\]]*",
+    r"(?<![\w/.])(?:[\w-]{1,63}\.){0,8}[a-z]{2,24}/(?:file|document|spreadsheets|presentation|forms|drawings)/d/[\w-]{10,}[^\s<>\"')\]]*",
     re.IGNORECASE,
 )
 _SHARE_REASON = "delingslenke (kan gi tilgang til alle som har lenken)"

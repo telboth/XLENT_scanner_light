@@ -11,13 +11,16 @@ Krever tillegget ``app``: ``uv sync --extra app``.
 """
 from __future__ import annotations
 
+import shutil
 import sys
+import tempfile
 import threading
 from pathlib import Path
 
 from xlent_scanner_light import __version__, desktop
 from xlent_scanner_light.instance import Instance
-from xlent_scanner_light.testpage import serve
+from xlent_scanner_light.settings import app_data_dir
+from xlent_scanner_light.testpage import page_url, serve
 
 TITLE = "XLENT scanner light"
 
@@ -48,8 +51,6 @@ def _folder_dialog_for(window):
 
 def selftest() -> int:
     """Røyktest uten vindu, brukt i bygg-pipelinen: analyse og sladding av syntetisk tekst."""
-    import tempfile
-
     from xlent_scanner_light.extract import extract_text
     from xlent_scanner_light.names import detect_names
     from xlent_scanner_light.patterns import detect_patterns
@@ -121,10 +122,26 @@ def main(argv: list[str] | None = None) -> int:
     if outcome == "failed":
         desktop.message_box("Programmet kjører allerede, men svarer ikke. Avslutt det i Oppgavebehandling og prøv igjen.")
         return 1
+    system_tmp = tempfile.tempdir
+    own_tmp = _use_own_temp()
     try:
         return _run_window(instance, [Path(p) for p in paths], minimized)
     finally:
+        tempfile.tempdir = system_tmp
+        shutil.rmtree(own_tmp, ignore_errors=True)
         instance.close()
+
+
+def _use_own_temp() -> Path:
+    """Midlertidige filer kan være hele dokumenter. De slettes etter bruk, men blir liggende hvis
+    programmet eller maskinen stopper brått. Derfor får programmet sin egen midlertidige mappe,
+    som tømmes ved hver oppstart. Kalles bare av den som holder låsen (se instance.py)."""
+    base = Path(tempfile.gettempdir()) if sys.platform == "win32" else app_data_dir()
+    own = base / "xlent-scanner-light-midlertidig"
+    shutil.rmtree(own, ignore_errors=True)
+    own.mkdir(mode=0o700, parents=True, exist_ok=True)
+    tempfile.tempdir = str(own)
+    return own
 
 
 def _run_window(instance: Instance, paths: list[Path], minimized: bool) -> int:
@@ -146,7 +163,7 @@ def _run_window(instance: Instance, paths: list[Path], minimized: bool) -> int:
             return 0  # startet med Windows, men mappevakten er slått av: ingenting å gjøre
         if paths:
             opener.add(paths)
-        url = f"http://127.0.0.1:{server.server_address[1]}/"
+        url = page_url(server)
         window = webview.create_window(f"{TITLE} {__version__}", url, width=1320, height=900, min_size=(900, 600),
                                        hidden=minimized)
         holder["ask"] = _save_dialog_for(window)

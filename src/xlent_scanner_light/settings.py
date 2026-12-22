@@ -93,7 +93,7 @@ class CustomPattern:
         self.severity = str(self.severity).strip().lower()
         if not self.name:
             raise ValueError("Et mønster mangler navn.")
-        if not self.regex or len(self.regex) > MAX_REGEX_LEN:
+        if not isinstance(self.regex, str) or not self.regex or len(self.regex) > MAX_REGEX_LEN:
             raise ValueError(f"Mønsteret «{self.name}» må ha et regulært uttrykk på 1 til {MAX_REGEX_LEN} tegn.")
         if self.severity not in SEVERITIES:
             raise ValueError(f"Mønsteret «{self.name}»: alvorlighet må være {', '.join(SEVERITIES)}.")
@@ -262,7 +262,8 @@ def format_patterns_text(patterns: list[CustomPattern]) -> str:
 
 def merge(base: Settings, incoming: Settings) -> Settings:
     """Slår sammen importerte innstillinger med eksisterende: lister legges sammen
-    (uten duplikater), mønstre med samme navn erstattes av de importerte."""
+    (uten duplikater), mønstre med samme navn erstattes av de importerte. En importert fil kan
+    ikke slå av detektorer eller sladding som er på hos brukeren; det krever «Erstatt alt»."""
     by_name = {p.name.casefold(): p for p in base.patterns}
     by_name.update({p.name.casefold(): p for p in incoming.patterns})
     return Settings(
@@ -271,9 +272,9 @@ def merge(base: Settings, incoming: Settings) -> Settings:
         ignore=base.ignore + incoming.ignore,
         clients=base.clients + incoming.clients,
         patterns=list(by_name.values()),
-        disabled=incoming.disabled,
-        redact_possible=incoming.redact_possible,
-        redact_companies=incoming.redact_companies,
+        disabled=[g for g in base.disabled if g in incoming.disabled],
+        redact_possible=base.redact_possible or incoming.redact_possible,
+        redact_companies=base.redact_companies or incoming.redact_companies,
     )
 
 
